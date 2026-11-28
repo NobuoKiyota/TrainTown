@@ -1069,17 +1069,17 @@
         } catch (e) {}
       }
 
-      function sndPlace() { tone(520, 0.1, 'triangle', 0.22, 0, 880); }
-      function sndRotate() { tone(340, 0.06, 'square', 0.07); tone(520, 0.06, 'square', 0.06, 0.05); }
-      function sndErase() { tone(240, 0.13, 'triangle', 0.16, 0, 130); }
-      function sndToggle() { tone(700, 0.07, 'sine', 0.16); tone(990, 0.09, 'sine', 0.16, 0.07); }
-      function sndCoin() { tone(990, 0.08, 'square', 0.08); tone(1320, 0.14, 'square', 0.08, 0.07); }
-      function sndBuy() { tone(660, 0.09, 'triangle', 0.16); tone(880, 0.09, 'triangle', 0.16, 0.09); tone(1100, 0.14, 'triangle', 0.16, 0.18); }
+      function sndPlace() { tone(520, 0.1, 'triangle', 0.09, 0, 880); }
+      function sndRotate() { tone(340, 0.06, 'square', 0.035); tone(520, 0.06, 'square', 0.03, 0.05); }
+      function sndErase() { tone(240, 0.13, 'triangle', 0.07, 0, 130); }
+      function sndToggle() { tone(700, 0.07, 'sine', 0.07); tone(990, 0.09, 'sine', 0.07, 0.07); }
+      function sndCoin() { tone(990, 0.08, 'square', 0.035); tone(1320, 0.14, 'square', 0.035, 0.07); }
+      function sndBuy() { tone(660, 0.09, 'triangle', 0.065); tone(880, 0.09, 'triangle', 0.065, 0.09); tone(1100, 0.14, 'triangle', 0.065, 0.18); }
       var chugAlt = false;
       function sndChug() {
         chugAlt = !chugAlt;
         // MP3走行音（TrainRun01〜04.mp3）が再生中のときは合成チャグ音を控えめにして馴染ませる
-        var v = (SM.runPlaying) ? 0.015 : 0.04;
+        var v = (SM.runPlaying) ? 0.008 : 0.018;
         tone(chugAlt ? 150 : 185, 0.07, 'triangle', v);
       }
 
@@ -1107,8 +1107,8 @@
         bgmInInterval: false,
         bgmIntervalTimer: null,
         BGM_INTERVAL_MS: 15000,
-        BGM_VOL_NORMAL: 0.34,
-        BGM_VOL_BUILD: 0.18,
+        BGM_VOL_NORMAL: 0.56,
+        BGM_VOL_BUILD: 0.32,
 
         // 2. 走行音（TrainRun01〜04.mp3）
         runFiles: [
@@ -1233,7 +1233,7 @@
             lpf.frequency.exponentialRampToValueAtTime(2400, t0 + (atk || 0.05));
             lpf.frequency.exponentialRampToValueAtTime(800, t0 + dur + 0.1);
 
-            var peak = (freqs.length > 1 ? 0.11 : 0.16) * (idx === 1 ? 0.9 : 1);
+            var peak = (freqs.length > 1 ? 0.055 : 0.08) * (idx === 1 ? 0.9 : 1);
             g.gain.setValueAtTime(0.0001, t0);
             g.gain.linearRampToValueAtTime(peak, t0 + (atk || 0.05) + idx * 0.012);
             g.gain.setValueAtTime(peak * 0.92, t0 + Math.max(0.06, dur - 0.05));
@@ -1266,8 +1266,8 @@
             lpf.type = 'lowpass';
             lpf.frequency.setValueAtTime(2600, t0);
             g.gain.setValueAtTime(0.0001, t0);
-            g.gain.linearRampToValueAtTime(0.095, t0 + 0.015);
-            g.gain.setValueAtTime(0.085, t0 + Math.max(0.03, dur - 0.04));
+            g.gain.linearRampToValueAtTime(0.045, t0 + 0.015);
+            g.gain.setValueAtTime(0.04, t0 + Math.max(0.03, dur - 0.04));
             g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.05);
             o.connect(lpf); lpf.connect(g); g.connect(ctx.destination);
             o.start(t0); o.stop(t0 + dur + 0.07);
@@ -1275,20 +1275,29 @@
         } catch (e) {}
       }
 
-      function sndWhistle() {
+      function sndWhistle(force) {
         if (typeof muted !== 'undefined' && muted) return;
         var now = performance.now();
-        if (now - SM.lastHornTime < 120) return; // 二重発火ガード
+        var isForced = (force === true) || SM.hornForceNext;
+        SM.hornForceNext = false;
+
+        if (!isForced) {
+          // 連続鳴動ガード（最低3秒空ける）＋ 1分未満なら35%に間引く（初回・1分経過後は100%）
+          if (SM.lastHornTime && (now - SM.lastHornTime) < 3000) return;
+          if (!shouldPlayWithCooldown(SM.lastHornTime, 0.35)) return;
+        } else {
+          if (now - SM.lastHornTime < 150) return; // 手動ボタン連打の二重発火のみ防止
+        }
         SM.lastHornTime = now;
 
         probeHornFilesOnce();
 
-        // SE/Horn01.mp3 等が見つかっている場合はそこからランダムで再生
+        // SM.hornCandidateFiles に登録されたMP3が見つかっている場合はそこからランダムで再生
         if (SM.availableHorns.length > 0) {
           var src = SM.availableHorns[Math.floor(Math.random() * SM.availableHorns.length)];
           try {
             var ha = new Audio(src);
-            ha.volume = 0.65;
+            ha.volume = 0.32;
             var p = ha.play();
             if (p && p.catch) p.catch(function () { playRandomSynthHorn(); });
             return;
@@ -1617,8 +1626,13 @@
         }, true);
 
         // ② 右側ドックの走っている電車チップをタップしたときも警笛をランダム吹鳴！
+        // ③ 画面の警笛ボタン（#whistleBtn）を直接押したときは間引かず必ず鳴らす
         document.addEventListener('click', function (e) {
           if (!e.target || !e.target.closest) return;
+          if (e.target.closest('#whistleBtn')) {
+            SM.hornForceNext = true;
+            return;
+          }
           var chip = e.target.closest('.dock-chip');
           if (chip && !chip.classList.contains('parked') && !chip.classList.contains('placing')) {
             sndWhistle();
@@ -1892,8 +1906,8 @@
         } else if (name === 'station-stop') {
           // 駅到着＆収入時の心地よいチャイム
           var big = detail.kind === 'station_big';
-          tone(big ? 880 : 784, 0.09, 'triangle', 0.14);
-          tone(big ? 1175 : 1046, 0.15, 'triangle', 0.14, 0.08);
+          tone(big ? 880 : 784, 0.09, 'triangle', 0.06);
+          tone(big ? 1175 : 1046, 0.15, 'triangle', 0.06, 0.08);
         } else if (name === 'departure-bell') {
           playDepartureBell(detail);
         } else if (name === 'train-depart') {
@@ -1904,16 +1918,16 @@
           if (detail && detail.id != null) stopCrossingLoop(detail.id);
         } else if (name === 'switch') {
           // ポイント切替のガチャン音
-          tone(190, 0.045, 'square', 0.09, 0, 120);
+          tone(190, 0.045, 'square', 0.04, 0, 120);
         } else if (name === 'grow-start') {
           // 工事開始のトントン音
-          tone(280, 0.05, 'square', 0.06);
-          tone(320, 0.05, 'square', 0.06, 0.09);
+          tone(280, 0.05, 'square', 0.028);
+          tone(320, 0.05, 'square', 0.028, 0.09);
         } else if (name === 'grow-complete') {
           // 建物完成ファンファーレ
-          tone(587, 0.08, 'triangle', 0.13);
-          tone(740, 0.08, 'triangle', 0.13, 0.08);
-          tone(880, 0.14, 'triangle', 0.14, 0.16);
+          tone(587, 0.08, 'triangle', 0.055);
+          tone(740, 0.08, 'triangle', 0.055, 0.08);
+          tone(880, 0.14, 'triangle', 0.06, 0.16);
         } else if (name === 'new-map') {
           stopAllCrossings();
         } else if (name === 'view') {
