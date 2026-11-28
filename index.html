@@ -6485,7 +6485,7 @@
           // でんしゃ： もちあげていたら おく。タップだけなら その でんしゃを カメラで おいかける
           if (trainPick) {
             if (trainPick.lifted) dropTrain();
-            else { var ti = trainPick.i; trainPick = null; if (followIdx === ti) stopFollow(); else startFollow(ti); tone(700, 0.06, 'sine', 0.1); }
+            else { var ti = trainPick.i; trainPick = null; if (followIdx === ti) stopFollow(); else startFollow(ti); /* 音は sound-module の 警笛（sndWhistle）に まかせる */ }
           }
           // ドックで えらんだ でんしゃの おき場所まち： せんろ以外を タップしたら おしえる
           if (trainPlaceIdx >= 0 && panStart && !panStart.moved) toast('🛤️ せんろを タップしてね');
@@ -6843,7 +6843,7 @@
               renderTrainDock();
               return;
             }
-            if (followIdx === i) { stopFollow(); tone(500, 0.06, 'sine', 0.1); }
+            if (followIdx === i) { stopFollow(); /* 音は sound-module の 警笛に まかせる */ }
             else startFollow(i);
           });
           item.appendChild(chip);
