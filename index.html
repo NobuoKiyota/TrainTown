@@ -1146,9 +1146,9 @@
         lastBellTime: 0,      // 最後に発車ベルを鳴らした時刻 (ms)
         SE_COOLDOWN_MS: 60000, // 1分経過で再び100%鳴るようにリセット
 
-        // 5. 環境音（これから用意する SE/Rain.mp3 等があれば自動使用、無ければWebAudio合成雨音）
+        // 5. 環境音（SE/Rain.ogg 等があれば自動使用、無ければWebAudio合成雨音）
         envCandidateFiles: {
-          rain: 'SE/Rain.mp3',
+          rain: 'SE/Rain.ogg',
           morning: 'SE/Env_morning.mp3',
           day: 'SE/Env_day.mp3',
           evening: 'SE/Env_evening.mp3',
@@ -1156,6 +1156,8 @@
         },
         envStatus: {}, // 'ok' | 'missing'
         rainAudio: null,
+        rainFadeTimer: null,
+        RAIN_TARGET_VOL: 0.28,
         timeEnvAudio: null,
         currentTimeEnvKey: '',
         synthRainNodes: null
@@ -1470,15 +1472,54 @@
         } catch (e) {}
       }
 
+      function clearRainFade() {
+        if (SM.rainFadeTimer) {
+          clearInterval(SM.rainFadeTimer);
+          SM.rainFadeTimer = null;
+        }
+      }
+
+      function fadeRainAudio(targetVol, durationMs, pauseOnZero) {
+        if (!SM.rainAudio) return;
+        clearRainFade();
+        var startVol = SM.rainAudio.volume;
+        var diff = targetVol - startVol;
+        if (Math.abs(diff) < 0.005) {
+          SM.rainAudio.volume = targetVol;
+          if (pauseOnZero && targetVol <= 0) {
+            try { SM.rainAudio.pause(); } catch (e) {}
+          }
+          return;
+        }
+        var steps = Math.max(1, Math.round(durationMs / 50));
+        var step = 0;
+        SM.rainFadeTimer = setInterval(function () {
+          step++;
+          var t = Math.min(1, step / steps);
+          try {
+            SM.rainAudio.volume = Math.max(0, Math.min(1, startVol + diff * t));
+          } catch (e) {}
+          if (step >= steps) {
+            clearRainFade();
+            if (pauseOnZero && targetVol <= 0 && SM.rainAudio) {
+              try { SM.rainAudio.pause(); } catch (e) {}
+            }
+          }
+        }, 50);
+      }
+
       function syncEnvironmentAudio() {
         if (!SM.unlocked || (typeof muted !== 'undefined' && muted)) {
-          if (SM.rainAudio) { try { SM.rainAudio.pause(); } catch (e) {} }
+          clearRainFade();
+          if (SM.rainAudio) {
+            try { SM.rainAudio.volume = 0; SM.rainAudio.pause(); } catch (e) {}
+          }
           if (SM.timeEnvAudio) { try { SM.timeEnvAudio.pause(); } catch (e) {} }
           stopSynthRain();
           return;
         }
 
-        // 雨音の同期（SE/Rain.mp3 があれば再生、無ければWebAudioのやさしい雨音）
+        // 雨音の同期（SE/Rain.ogg をループ再生＋フェードイン・フェードアウト、無ければWebAudioのやさしい雨音）
         if (SM.env.rain) {
           if (SM.envStatus.rain === 'missing') {
             startSynthRain();
@@ -1486,22 +1527,37 @@
             if (!SM.rainAudio) {
               SM.rainAudio = new Audio(SM.envCandidateFiles.rain);
               SM.rainAudio.loop = true;
-              SM.rainAudio.volume = 0.25;
+              SM.rainAudio.volume = 0;
               SM.rainAudio.addEventListener('error', function () {
+                clearRainFade();
                 SM.envStatus.rain = 'missing';
                 if (SM.env.rain && !(typeof muted !== 'undefined' && muted)) startSynthRain();
               });
             }
-            var pr = SM.rainAudio.play();
-            if (pr && pr.catch) {
-              pr.catch(function () {
-                SM.envStatus.rain = 'missing';
-                if (SM.env.rain) startSynthRain();
-              });
+            if (SM.rainAudio.paused) {
+              try { SM.rainAudio.volume = 0; } catch (e) {}
+              var pr = SM.rainAudio.play();
+              if (pr && pr.then) {
+                pr.then(function () {
+                  if (SM.env.rain && !(typeof muted !== 'undefined' && muted)) {
+                    fadeRainAudio(SM.RAIN_TARGET_VOL, 1800, false);
+                  }
+                }).catch(function () {
+                  SM.envStatus.rain = 'missing';
+                  if (SM.env.rain) startSynthRain();
+                });
+              } else {
+                fadeRainAudio(SM.RAIN_TARGET_VOL, 1800, false);
+              }
+            } else {
+              // フェードアウト途中にまた雨が降った場合も滑らかに戻す
+              fadeRainAudio(SM.RAIN_TARGET_VOL, 1200, false);
             }
           }
         } else {
-          if (SM.rainAudio) { try { SM.rainAudio.pause(); } catch (e) {} }
+          if (SM.rainAudio && !SM.rainAudio.paused) {
+            fadeRainAudio(0, 2000, true);
+          }
           stopSynthRain();
         }
 
