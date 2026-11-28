@@ -1838,6 +1838,8 @@
         st.dwell = info.kind === 'station_big' ? 3.2 : 2.6;
         st.accel = true;
         tr.lastStationKey = info.key;
+        tr.lastStop = { x: info.sx, y: info.sy, kind: info.kind };
+        st.bellDone = false;
         notifySound('station-stop', { kind: info.kind, gain: info.gain });
         tr.cellsSinceStop = 0;
         money += info.gain;
@@ -1851,7 +1853,17 @@
         var st = tr.st;
         if (tr.cool > 0) tr.cool -= dt;
         if (st.wait > 0) { st.wait -= dt; return; }
-        if (st.dwell > 0) { st.dwell -= dt; return; }
+        if (st.dwell > 0) {
+          st.dwell -= dt;
+          var ls = tr.lastStop || { x: st.x, y: st.y, kind: 'station' };
+          // はっしゃ まえに ときどき 発車ベル（プルルル）。ならすか どうかは 4かいに 1かいくらい
+          if (!st.bellDone && st.dwell <= 1.8) {
+            st.bellDone = true;
+            if (Math.random() < 0.4) { var bi = soundPos(ls.x, ls.y); bi.kind = ls.kind; notifySound('departure-bell', bi); }
+          }
+          if (st.dwell <= 0) { var di = soundPos(ls.x, ls.y); di.kind = ls.kind; notifySound('train-depart', di); }
+          return;
+        }
         if (st.plannedFor !== key(st.x, st.y)) planStationStop(tr);
         // えきに ちかづくと ゆっくり、とまって、ゆっくり はっしゃ
         var factor = 1;
@@ -4143,6 +4155,146 @@
         g.fillStyle = col[1]; g.fillRect(sx + m, sy + m, W - m * 2, (H - m * 2) * 0.5);
         return sy;
       }
+      /* ---------- ふみきり（じどう）： まちの なかの まっすぐな せんろに、ひとが わたりそうな ところへ かってに つく ----------
+         せんろ・たてものが かわると つけなおす（ほぞん データには はいらない）。でんしゃが ちかづくと ランプが ひかり、しゃだんきが おりる */
+      var crossings = [], crossSig = '', crossAt = 0;
+      function crossingSig() { return Object.keys(rails).length + '/' + Object.keys(buildings).length + '/' + COLS; }
+      function computeCrossings() {
+        var keep = {};
+        crossings.forEach(function (c) { keep[c.k] = c; });
+        var cand = [];
+        for (var k in rails) {
+          var cell = rails[k];
+          if (cell.t !== 's') continue;
+          var p = k.split(','), x = +p[0], y = +p[1];
+          if (terrAt(x, y) !== '.') continue;
+          var hz = cell.r % 2 === 0;
+          // せんろの まえと うしろも せんろ（まっすぐ 3マス いじょう）
+          if (!rails[key(x + (hz ? 1 : 0), y + (hz ? 0 : 1))] || !rails[key(x - (hz ? 1 : 0), y - (hz ? 0 : 1))]) continue;
+          // りょうがわが あいている（みちが とおせる）
+          var ax = x + (hz ? 0 : 1), ay = y + (hz ? 1 : 0), bx = x - (hz ? 0 : 1), by = y - (hz ? 1 : 0);
+          if (!cellFreeFor(ax, ay, null) || !cellFreeFor(bx, by, null)) continue;
+          // まちの ちかく ほど よい（たてもの・えき が ちかい）
+          var score = 0;
+          for (var bk in buildings) {
+            var bp = bk.split(','), bs = bSize(buildings[bk]);
+            var d = rectDist(x, y, 1, 1, +bp[0], +bp[1], bs.w, bs.h);
+            if (d <= 4) score += isStationKind(buildings[bk].kind) ? 3 : 1;
+          }
+          if (score < 1) continue;
+          cand.push({ k: k, x: x, y: y, hz: hz, score: score + (keep[k] ? 2 : 0) + hash2(x, y) * 0.5 });
+        }
+        cand.sort(function (a, b) { return b.score - a.score; });
+        var out = [], maxN = Math.max(1, Math.floor(Object.keys(rails).length / 12));
+        cand.forEach(function (c) {
+          if (out.length >= maxN) return;
+          if (out.some(function (o) { return Math.max(Math.abs(o.x - c.x), Math.abs(o.y - c.y)) < 8; })) return;
+          var old = keep[c.k];
+          out.push({ k: c.k, x: c.x, y: c.y, hz: c.hz, on: old ? old.on : false, arm: old ? old.arm : 0 });
+        });
+        crossings = out;
+      }
+      function ensureCrossings() {
+        var s = crossingSig(), now = performance.now();
+        if (s !== crossSig || now - crossAt > 4000) { crossSig = s; crossAt = now; computeCrossings(); }
+      }
+      // おとの がわが つかう： いまの カメラの まんなか（マス単位）
+      function soundPos(x, y) {
+        var ts = TILE * cam.zoom, ccx = cam.x + viewW / ts / 2, ccy = cam.y + viewH / ts / 2;
+        var vis = x >= cam.x - 0.5 && x <= cam.x + viewW / ts + 0.5 && y >= cam.y - 0.5 && y <= cam.y + viewH / ts + 0.5;
+        return { x: x, y: y, dist: Math.hypot(x + 0.5 - ccx, y + 0.5 - ccy), visible: vis && !document.getElementById('mapView').hidden, zoom: cam.zoom };
+      }
+      // まいフレーム： でんしゃが ちかい ふみきりを うごかす（はいる／でる ときに おとへ しらせる）
+      function updateCrossings(dt) {
+        ensureCrossings();
+        var poses = [];
+        trains.forEach(function (tr) { if (tr.st) carPoses(tr).forEach(function (p) { poses.push(p); }); });
+        crossings.forEach(function (c) {
+          var cx = (c.x + 0.5) * TILE, cy = (c.y + 0.5) * TILE, near = false;
+          for (var i = 0; i < poses.length; i++) if (Math.hypot(poses[i].x - cx, poses[i].y - cy) < TILE * 2.6) { near = true; break; }
+          if (near !== c.on) {
+            c.on = near;
+            var info = soundPos(c.x, c.y); info.id = c.k;
+            notifySound(near ? 'crossing-start' : 'crossing-stop', info);
+          }
+          c.arm += ((c.on ? 1 : 0) - c.arm) * Math.min(1, dt * 3);
+        });
+      }
+      function crossingSide(c) {
+        // みちの むき： せんろが よこ なら みちは たて
+        return c.hz ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0]];
+      }
+      // みち（せんろの したに える）
+      function drawCrossingRoads(g, ts, x0, y0, x1, y1) {
+        crossings.forEach(function (c) {
+          if (c.x < x0 - 2 || c.x > x1 + 2 || c.y < y0 - 2 || c.y > y1 + 2) return;
+          var cx = (c.x + 0.5 - cam.x) * ts, cy = (c.y + 0.5 - cam.y) * ts;
+          g.save(); g.translate(cx, cy); if (!c.hz) g.rotate(Math.PI / 2);
+          // みちは たて（ローカル y）に のびる
+          g.fillStyle = '#8e969d'; g.fillRect(-ts * 0.36, -ts * 1.5, ts * 0.72, ts * 3);
+          g.fillStyle = '#5f676e'; g.fillRect(-ts * 0.5, -ts * 0.42, ts * 1.0, ts * 0.84);
+          g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = Math.max(1, ts * 0.03);
+          g.beginPath(); g.moveTo(-ts * 0.33, -ts * 1.5); g.lineTo(-ts * 0.33, -ts * 0.5); g.moveTo(ts * 0.33, -ts * 1.5); g.lineTo(ts * 0.33, -ts * 0.5);
+          g.moveTo(-ts * 0.33, ts * 0.5); g.lineTo(-ts * 0.33, ts * 1.5); g.moveTo(ts * 0.33, ts * 0.5); g.lineTo(ts * 0.33, ts * 1.5); g.stroke();
+          // とまれの せん
+          g.lineWidth = Math.max(2, ts * 0.06);
+          g.beginPath(); g.moveTo(-ts * 0.33, -ts * 0.72); g.lineTo(ts * 0.33, -ts * 0.72); g.moveTo(-ts * 0.33, ts * 0.72); g.lineTo(ts * 0.33, ts * 0.72); g.stroke();
+          g.restore();
+        });
+      }
+      // しゃだんき・ふみきりの ランプ（いちばん うえに える）
+      function drawCrossingGates(g, ts, now, x0, y0, x1, y1) {
+        crossings.forEach(function (c) {
+          if (c.x < x0 - 2 || c.x > x1 + 2 || c.y < y0 - 2 || c.y > y1 + 2) return;
+          var cx = (c.x + 0.5 - cam.x) * ts, cy = (c.y + 0.5 - cam.y) * ts;
+          var blink = c.on && Math.floor(now / 380) % 2 === 0;
+          if (LOD) {
+            g.fillStyle = c.on ? (blink ? '#ff3b3b' : '#7a1d1d') : '#ffd23f';
+            g.beginPath(); g.arc(cx, cy, ts * 0.22, 0, 7); g.fill();
+            return;
+          }
+          // 2つの けいほうき（みちの りょうがわ、せんろを はさんで たいかくに）
+          [[1, -1], [-1, 1]].forEach(function (sg) {
+            var px = sg[0] * ts * 0.48, py = sg[1] * ts * 0.62;
+            // はしら・ばつじるし・ランプ（ポストは まっすぐ たてに える）
+            var wx = cx + (c.hz ? px : -py), wy = cy + (c.hz ? py : px);
+            g.fillStyle = 'rgba(30,50,40,0.25)'; g.beginPath(); g.ellipse(wx + ts * 0.04, wy + ts * 0.02, ts * 0.1, ts * 0.04, 0, 0, 7); g.fill();
+            g.fillStyle = '#e6e6e6'; g.fillRect(wx - ts * 0.025, wy - ts * 0.62, ts * 0.05, ts * 0.62);
+            g.fillStyle = '#1d1d1d'; g.fillRect(wx - ts * 0.025, wy - ts * 0.3, ts * 0.05, ts * 0.06);
+            g.save(); g.translate(wx, wy - ts * 0.6);
+            [Math.PI / 5, -Math.PI / 5].forEach(function (ra) {
+              g.save(); g.rotate(ra);
+              g.fillStyle = '#ffd23f'; g.fillRect(-ts * 0.2, -ts * 0.04, ts * 0.4, ts * 0.08);
+              g.fillStyle = '#1d1d1d'; g.fillRect(-ts * 0.08, -ts * 0.04, ts * 0.06, ts * 0.08); g.fillRect(ts * 0.06, -ts * 0.04, ts * 0.06, ts * 0.08);
+              g.restore();
+            });
+            g.restore();
+            g.fillStyle = '#1d1d1d'; roundRectPath(g, wx - ts * 0.17, wy - ts * 0.48, ts * 0.34, ts * 0.13, ts * 0.06); g.fill();
+            [[-0.09, blink], [0.09, c.on && !blink]].forEach(function (lp) {
+              g.fillStyle = lp[1] ? '#ff3b3b' : '#5a1a1a';
+              g.beginPath(); g.arc(wx + ts * lp[0], wy - ts * 0.415, ts * 0.05, 0, 7); g.fill();
+              if (lp[1]) { g.fillStyle = 'rgba(255,60,60,0.3)'; g.beginPath(); g.arc(wx + ts * lp[0], wy - ts * 0.415, ts * 0.13, 0, 7); g.fill(); }
+            });
+          });
+          // しゃだんかん（はしらの うえに える）
+          [[1, -1], [-1, 1]].forEach(function (sg) {
+            g.save(); g.translate(cx, cy); if (!c.hz) g.rotate(Math.PI / 2);
+            var px = sg[0] * ts * 0.48, py = sg[1] * ts * 0.62;
+            // しゃだんかん（みちを ふさぐ よこぼう。あがって いる ときは たて）
+            var ang = (1 - c.arm) * (Math.PI / 2);
+            g.save(); g.translate(px, py); g.rotate(ang);
+            var len = ts * 0.86;
+            for (var s = 0; s < 6; s++) { g.fillStyle = s % 2 ? '#1d1d1d' : '#ffd23f'; g.fillRect(-sg[0] * len * s / 6 - (sg[0] > 0 ? len / 6 : 0), -ts * 0.025, len / 6, ts * 0.05); }
+            g.restore();
+            g.restore();
+          });
+        });
+      }
+      // ほかの スクリプト（おとの がわ）から よめる じょうほう
+      window.densha = {
+        cameraCenter: function () { var ts = TILE * cam.zoom; return { x: cam.x + viewW / ts / 2, y: cam.y + viewH / ts / 2, zoom: cam.zoom, mapVisible: !document.getElementById('mapView').hidden }; },
+        activeCrossings: function () { return crossings.filter(function (c) { return c.on; }).map(function (c) { var i = soundPos(c.x, c.y); i.id = c.k; return i; }); }
+      };
       var GRASS = ['#8ed081', '#8bce7e', '#90d283', '#8dcf80'];
       function drawBoard(now) {
         var g = bctx, ts = TILE * cam.zoom;
@@ -4247,6 +4399,8 @@
           for (y = y0; y <= y1 + 1; y++) { g.moveTo(Math.max(0, mx0), (y - cam.y) * ts); g.lineTo(Math.min(viewW, mx0 + mW), (y - cam.y) * ts); }
           g.stroke();
         }
+        ensureCrossings();
+        drawCrossingRoads(g, ts, x0, y0, x1, y1);
         // レール（たてものより 先： 高い たてものが うしろの せんろに すこし かさなって 立体的に みえる）
         for (var k3 in rails) {
           var p3 = k3.split(','), rx = +p3[0], ry = +p3[1];
@@ -4454,6 +4608,7 @@
           drawTrainCars(g, hcars, ts, htr, now, true);
           g.restore();
         }
+        drawCrossingGates(g, ts, now, x0, y0, x1, y1);
         drawEnvironment(g, ts, now, x0, y0, x1, y1);
         drawSwitchFx(g, ts, now);
         drawEdgeGlow(g);
@@ -6809,6 +6964,7 @@
           cam.x = clamp(pos.x / TILE - (viewW / ts) / 2, -2, COLS - 2);
           cam.y = clamp(pos.y / TILE - (viewH / ts) / 2, -2, ROWS - 2);
         }
+        updateCrossings(dt);
         if (!document.getElementById('mapView').hidden) { edgeScrollStep(dt); drawBoard(now); }
         if (!document.getElementById('trainsView').hidden) drawPreview();
         requestAnimationFrame(loop);
