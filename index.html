@@ -1114,8 +1114,10 @@
         RUN_VOL_INTERVAL: 0.42, // BGMの15秒インターバル中はしっかり聴かせる
         RUN_VOL_WITH_BGM: 0.16, // BGM再生中はうっすら重ねる
 
-        // 3. 警笛（これから用意する SE/Horn01.mp3〜 があれば優先、無ければランダム合成警笛）
+        // 3. 警笛（SE/内の警笛MP3を優先、無ければランダム合成警笛）
         hornCandidateFiles: [
+          'SE/TrainHorn_aw2_std_305Hz.mp3',
+          'SE/TrainHorn_ef66_freight_262Hz.mp3',
           'SE/Horn01.mp3',
           'SE/Horn02.mp3',
           'SE/Horn03.mp3',
@@ -1127,7 +1129,13 @@
         hornsProbed: false,
         lastHornTime: 0,
 
-        // 4. 環境音（これから用意する SE/Rain.mp3 等があれば自動使用、無ければWebAudio合成雨音）
+        // 4. 踏切（カンカン）・発車ベル（プルルルル）
+        crossings: {},        // { [id]: { audio, synthTimer, vol, phase } }
+        crossingPollTimer: null,
+        crossingFileMissing: false,
+        bellFileMissing: {},  // { normal: bool, big: bool }
+
+        // 5. 環境音（これから用意する SE/Rain.mp3 等があれば自動使用、無ければWebAudio合成雨音）
         envCandidateFiles: {
           rain: 'SE/Rain.mp3',
           morning: 'SE/Env_morning.mp3',
@@ -1554,6 +1562,196 @@
         }, true);
       })();
 
+      /* ---------- 6. 踏切（カンカン）＆ 発車ベル（距離減衰つき） ---------- */
+      function calcSpatialVol(dist, visible, maxVol) {
+        if (typeof muted !== 'undefined' && muted) return 0;
+        if (visible === false) return 0;
+        var d = typeof dist === 'number' ? dist : 0;
+        if (d >= 12) return 0;
+        var norm = Math.max(0, 1 - d / 12);
+        return maxVol * Math.pow(norm, 1.6);
+      }
+
+      function playSynthCrossingStrike(entry) {
+        if (!entry || entry.vol <= 0.004) return;
+        if (typeof muted !== 'undefined' && muted) return;
+        entry.phase = entry.phase ? 0 : 1;
+        var f = entry.phase ? 705 : 760;
+        var v = entry.vol * 0.45;
+        tone(f, 0.22, 'triangle', v);
+        tone(f * 2.002, 0.14, 'sine', v * 0.45);
+      }
+
+      function ensureCrossingAudio(entry) {
+        if (entry.audio || entry.synthTimer) return;
+        if (!SM.crossingFileMissing) {
+          try {
+            var a = new Audio('SE/Crossing.mp3');
+            a.loop = true;
+            a.volume = entry.vol;
+            a.addEventListener('error', function () {
+              SM.crossingFileMissing = true;
+              entry.audio = null;
+              if (SM.crossings[entry.id] === entry && !entry.synthTimer) {
+                playSynthCrossingStrike(entry);
+                entry.synthTimer = setInterval(function () { playSynthCrossingStrike(entry); }, 580);
+              }
+            });
+            entry.audio = a;
+            var p = a.play();
+            if (p && p.catch) {
+              p.catch(function () {
+                // 自動再生制限等で再生できない場合はフォールバックしない（次回ポーリングで再試行可能）
+              });
+            }
+            return;
+          } catch (e) {
+            SM.crossingFileMissing = true;
+          }
+        }
+        playSynthCrossingStrike(entry);
+        entry.synthTimer = setInterval(function () { playSynthCrossingStrike(entry); }, 580);
+      }
+
+      function updateCrossingEntryVol(entry, vol) {
+        entry.vol = vol;
+        if (entry.audio) {
+          if (vol <= 0.003) {
+            if (!entry.audio.paused) { try { entry.audio.pause(); } catch (e) {} }
+          } else {
+            entry.audio.volume = vol;
+            if (entry.audio.paused && SM.unlocked && !(typeof muted !== 'undefined' && muted)) {
+              try {
+                var p = entry.audio.play();
+                if (p && p.catch) p.catch(function () {});
+              } catch (e) {}
+            }
+          }
+        }
+      }
+
+      function startCrossingLoop(d) {
+        if (!d || d.id == null) return;
+        var id = String(d.id);
+        var vol = calcSpatialVol(d.dist, d.visible, 0.16); // BGMより控えめ
+        var entry = SM.crossings[id];
+        if (!entry) {
+          entry = { id: id, audio: null, synthTimer: null, vol: vol, phase: 0 };
+          SM.crossings[id] = entry;
+          if (SM.unlocked && vol > 0.003) ensureCrossingAudio(entry);
+        } else {
+          updateCrossingEntryVol(entry, vol);
+          if (SM.unlocked && vol > 0.003) ensureCrossingAudio(entry);
+        }
+        ensureCrossingPolling();
+      }
+
+      function stopCrossingLoop(id) {
+        var key = String(id);
+        var entry = SM.crossings[key];
+        if (!entry) return;
+        delete SM.crossings[key];
+        if (entry.audio) {
+          try { entry.audio.pause(); entry.audio.src = ''; } catch (e) {}
+          entry.audio = null;
+        }
+        if (entry.synthTimer) {
+          clearInterval(entry.synthTimer);
+          entry.synthTimer = null;
+        }
+        if (Object.keys(SM.crossings).length === 0 && SM.crossingPollTimer) {
+          clearInterval(SM.crossingPollTimer);
+          SM.crossingPollTimer = null;
+        }
+      }
+
+      function stopAllCrossings() {
+        Object.keys(SM.crossings).forEach(function (id) { stopCrossingLoop(id); });
+      }
+
+      function pollCrossingsDistance() {
+        var ids = Object.keys(SM.crossings);
+        if (!ids.length) {
+          if (SM.crossingPollTimer) { clearInterval(SM.crossingPollTimer); SM.crossingPollTimer = null; }
+          return;
+        }
+        if (!window.densha || typeof window.densha.activeCrossings !== 'function') return;
+        var active = window.densha.activeCrossings() || [];
+        var activeMap = {};
+        for (var i = 0; i < active.length; i++) {
+          activeMap[String(active[i].id)] = active[i];
+        }
+        ids.forEach(function (id) {
+          var info = activeMap[id];
+          if (!info) {
+            stopCrossingLoop(id);
+            return;
+          }
+          var vol = calcSpatialVol(info.dist, info.visible, 0.16);
+          var entry = SM.crossings[id];
+          if (entry) {
+            updateCrossingEntryVol(entry, vol);
+            if (SM.unlocked && vol > 0.003) ensureCrossingAudio(entry);
+          }
+        });
+      }
+
+      function ensureCrossingPolling() {
+        if (SM.crossingPollTimer) return;
+        SM.crossingPollTimer = setInterval(pollCrossingsDistance, 250);
+      }
+
+      function playSynthDepartureBell(isBig, vol) {
+        var count = isBig ? 16 : 12;
+        var interval = isBig ? 0.065 : 0.055;
+        for (var i = 0; i < count; i++) {
+          var f = isBig ? (i % 2 === 0 ? 1046.5 : 1318.5) : 1190;
+          tone(f, 0.07, 'triangle', vol * 0.42, i * interval);
+        }
+        if (isBig) {
+          tone(1046.5, 0.35, 'triangle', vol * 0.45, count * interval);
+          tone(1318.5, 0.35, 'triangle', vol * 0.40, count * interval + 0.06);
+          tone(1568.0, 0.38, 'triangle', vol * 0.45, count * interval + 0.12);
+        }
+      }
+
+      function playDepartureBell(d) {
+        if (!SM.unlocked || (typeof muted !== 'undefined' && muted)) return;
+        var isBig = d && d.kind === 'station_big';
+        var vol = calcSpatialVol(d ? d.dist : 0, d ? d.visible : true, isBig ? 0.36 : 0.30);
+        if (vol <= 0.005) return;
+
+        var key = isBig ? 'big' : 'normal';
+        var src = isBig ? 'SE/BellBig.mp3' : 'SE/Bell.mp3';
+        if (!SM.bellFileMissing[key]) {
+          try {
+            var ba = new Audio(src);
+            ba.volume = vol;
+            ba.addEventListener('error', function () {
+              SM.bellFileMissing[key] = true;
+              playSynthDepartureBell(isBig, vol);
+            });
+            var p = ba.play();
+            if (p && p.catch) {
+              p.catch(function () { playSynthDepartureBell(isBig, vol); });
+            }
+            return;
+          } catch (e) {
+            SM.bellFileMissing[key] = true;
+          }
+        }
+        playSynthDepartureBell(isBig, vol);
+      }
+
+      function playTrainDepartSignal(d) {
+        if (!SM.unlocked || (typeof muted !== 'undefined' && muted)) return;
+        var vol = calcSpatialVol(d ? d.dist : 0, d ? d.visible : true, 0.13);
+        if (vol <= 0.005) return;
+        // 発車の合図：短い控えめな空気笛「プッ」
+        tone(312, 0.16, 'triangle', vol * 0.7, 0, 325);
+        tone(392, 0.16, 'triangle', vol * 0.55, 0.01, 405);
+      }
+
       /* ---------- ゲーム本体からの通知フック ---------- */
       function soundEvent(name, detail) {
         detail = detail || {};
@@ -1573,6 +1771,14 @@
           var big = detail.kind === 'station_big';
           tone(big ? 880 : 784, 0.09, 'triangle', 0.14);
           tone(big ? 1175 : 1046, 0.15, 'triangle', 0.14, 0.08);
+        } else if (name === 'departure-bell') {
+          playDepartureBell(detail);
+        } else if (name === 'train-depart') {
+          playTrainDepartSignal(detail);
+        } else if (name === 'crossing-start') {
+          startCrossingLoop(detail);
+        } else if (name === 'crossing-stop') {
+          if (detail && detail.id != null) stopCrossingLoop(detail.id);
         } else if (name === 'switch') {
           // ポイント切替のガチャン音
           tone(190, 0.045, 'square', 0.09, 0, 120);
@@ -1585,19 +1791,24 @@
           tone(587, 0.08, 'triangle', 0.13);
           tone(740, 0.08, 'triangle', 0.13, 0.08);
           tone(880, 0.14, 'triangle', 0.14, 0.16);
+        } else if (name === 'new-map') {
+          stopAllCrossings();
         } else if (name === 'view') {
           SM.currentView = detail.id || 'mapView';
           syncTrainRunLoop();
+          pollCrossingsDistance();
         } else if (name === 'mute') {
           if (detail.muted) {
             if (SM.bgmAudio) { try { SM.bgmAudio.pause(); } catch (e) {} }
             SM.bgmPlaying = false;
             stopTrainRunLoop();
             syncEnvironmentAudio();
+            pollCrossingsDistance();
           } else {
             syncBgmVolume();
             syncTrainRunLoop();
             syncEnvironmentAudio();
+            pollCrossingsDistance();
           }
         }
       }
