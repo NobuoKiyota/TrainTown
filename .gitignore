@@ -2,3 +2,10 @@
 *-kiroku-*.json
 densha-*.json
 train*.json
+
+# 重たいWAV元データとAIアーカイブはリポジトリに含めない（MP3のみ管理）
+BGM/wav/
+BGM/*.wav
+SE/*.wav
+ai_archives/
+.claude/
