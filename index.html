@@ -1133,11 +1133,9 @@
         hornsProbed: false,
         lastHornTime: 0,
 
-        // 4. 踏切（カンカン）・発車ベル（プルルルル）
-        crossings: {},        // { [id]: { audio, panner, synthTimer, vol, pan, phase } }
+        // 4. 踏切（カンカン）・発車ベル（プルルルル）― SE/Crossing.mp3, SE/Bell.mp3 固定
+        crossings: {},        // { [id]: { audio, panner, vol, pan } }
         crossingPollTimer: null,
-        crossingFileMissing: false,
-        bellFileMissing: false,
         lastCrossingTime: 0,  // 最後に踏切を鳴らした時刻 (ms)
         lastBellTime: 0,      // 最後に発車ベルを鳴らした時刻 (ms)
         SE_COOLDOWN_MS: 60000, // 1分経過で再び100%鳴るようにリセット
@@ -1690,45 +1688,17 @@
         return Math.random() < repeatProb;
       }
 
-      function playSynthCrossingStrike(entry) {
-        if (!entry || entry.vol <= 0.004) return;
-        if (typeof muted !== 'undefined' && muted) return;
-        entry.phase = entry.phase ? 0 : 1;
-        var f = entry.phase ? 705 : 760;
-        var v = entry.vol * 0.45;
-        tone(f, 0.22, 'triangle', v, 0, 0, entry.pan);
-        tone(f * 2.002, 0.14, 'sine', v * 0.45, 0, 0, entry.pan);
-      }
-
       function ensureCrossingAudio(entry) {
-        if (entry.audio || entry.synthTimer) return;
-        if (!SM.crossingFileMissing) {
-          try {
-            var a = new Audio('SE/Crossing.mp3');
-            a.loop = true;
-            a.volume = entry.vol;
-            entry.panner = attachPannerToAudio(a, entry.pan);
-            a.addEventListener('error', function () {
-              SM.crossingFileMissing = true;
-              entry.audio = null;
-              entry.panner = null;
-              if (SM.crossings[entry.id] === entry && !entry.synthTimer) {
-                playSynthCrossingStrike(entry);
-                entry.synthTimer = setInterval(function () { playSynthCrossingStrike(entry); }, 580);
-              }
-            });
-            entry.audio = a;
-            var p = a.play();
-            if (p && p.catch) {
-              p.catch(function () {});
-            }
-            return;
-          } catch (e) {
-            SM.crossingFileMissing = true;
-          }
-        }
-        playSynthCrossingStrike(entry);
-        entry.synthTimer = setInterval(function () { playSynthCrossingStrike(entry); }, 580);
+        if (entry.audio) return;
+        try {
+          var a = new Audio('SE/Crossing.mp3');
+          a.loop = true;
+          a.volume = entry.vol;
+          entry.panner = attachPannerToAudio(a, entry.pan);
+          entry.audio = a;
+          var p = a.play();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
       }
 
       function updateCrossingEntrySpatial(entry, vol, pan) {
@@ -1831,20 +1801,6 @@
         SM.crossingPollTimer = setInterval(pollCrossingsDistance, 250);
       }
 
-      function playSynthDepartureBell(isBig, vol, pan) {
-        var count = isBig ? 16 : 12;
-        var interval = isBig ? 0.065 : 0.055;
-        for (var i = 0; i < count; i++) {
-          var f = isBig ? (i % 2 === 0 ? 1046.5 : 1318.5) : 1190;
-          tone(f, 0.07, 'triangle', vol * 0.42, i * interval, 0, pan);
-        }
-        if (isBig) {
-          tone(1046.5, 0.35, 'triangle', vol * 0.45, count * interval, 0, pan);
-          tone(1318.5, 0.35, 'triangle', vol * 0.40, count * interval + 0.06, 0, pan);
-          tone(1568.0, 0.38, 'triangle', vol * 0.45, count * interval + 0.12, 0, pan);
-        }
-      }
-
       function playDepartureBell(d) {
         if (!SM.unlocked || (typeof muted !== 'undefined' && muted)) return;
         var isBig = d && d.kind === 'station_big';
@@ -1856,25 +1812,13 @@
         SM.lastBellTime = performance.now();
 
         var pan = calcSpatialPan(d ? d.x : undefined);
-        if (!SM.bellFileMissing) {
-          try {
-            var ba = new Audio('SE/Bell.mp3');
-            ba.volume = vol;
-            attachPannerToAudio(ba, pan);
-            ba.addEventListener('error', function () {
-              SM.bellFileMissing = true;
-              playSynthDepartureBell(isBig, vol, pan);
-            });
-            var p = ba.play();
-            if (p && p.catch) {
-              p.catch(function () { playSynthDepartureBell(isBig, vol, pan); });
-            }
-            return;
-          } catch (e) {
-            SM.bellFileMissing = true;
-          }
-        }
-        playSynthDepartureBell(isBig, vol, pan);
+        try {
+          var ba = new Audio('SE/Bell.mp3');
+          ba.volume = vol;
+          attachPannerToAudio(ba, pan);
+          var p = ba.play();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
       }
 
       function playTrainDepartSignal(d) {
