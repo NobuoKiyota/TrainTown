@@ -1029,8 +1029,8 @@
          1. BGMランダムプレイリスト（BGM/townBGM01〜07.mp3、曲間15秒インターバル）
          2. 走行音（SE/TrainRun01〜04.mp3、インターバル中は音量を上げてつなぎ、BGM中は控えめ）
          3. 警笛ランダム再生（マップ上の電車タップ・ドックの電車タップ・警笛ボタン等で吹鳴）
-            - SE/Horn01.mp3 等が追加されれば自動でランダム再生し、無ければ6種の物理モデル合成警笛からランダム吹鳴
-         4. 環境音（雨 SE/Rain.mp3、朝・昼・夕・夜 SE/Env_morning.mp3 等が追加されれば自動再生＋WebAudio雨音フォールバック）
+            - SM.hornCandidateFiles に列挙した SE/ の警笛ファイルからランダム再生し、無ければ6種の物理モデル合成警笛からランダム吹鳴
+         4. 環境音（雨 SE/Rain.ogg、時間帯の音は SM.envCandidateFiles に足せば自動再生＋WebAudio雨音フォールバック）
          ===================================================================== */
       var AC = null;
       function ac() {
@@ -1123,16 +1123,11 @@
         RUN_VOL_INTERVAL: 0.42, // BGMの15秒インターバル中はしっかり聴かせる
         RUN_VOL_WITH_BGM: 0.16, // BGM再生中はうっすら重ねる
 
-        // 3. 警笛（SE/内の警笛MP3を優先、無ければランダム合成警笛）
+        // 3. 警笛（SE/ に実際に置いてある警笛ファイルだけを列挙。無い/読めないときはランダム合成警笛）
+        //    警笛を追加したら、ここに 'SE/ファイル名.mp3' を1行足す（存在しないファイルは書かない＝404を出さない）
         hornCandidateFiles: [
           'SE/TrainHorn_aw2_std_305Hz.mp3',
-          'SE/TrainHorn_ef66_freight_262Hz.mp3',
-          'SE/Horn01.mp3',
-          'SE/Horn02.mp3',
-          'SE/Horn03.mp3',
-          'SE/Horn04.mp3',
-          'SE/Horn05.mp3',
-          'SE/Horn06.mp3'
+          'SE/TrainHorn_ef66_freight_262Hz.mp3'
         ],
         availableHorns: [],
         hornsProbed: false,
@@ -1147,13 +1142,10 @@
         lastBellTime: 0,      // 最後に発車ベルを鳴らした時刻 (ms)
         SE_COOLDOWN_MS: 60000, // 1分経過で再び100%鳴るようにリセット
 
-        // 5. 環境音（SE/Rain.ogg 等があれば自動使用、無ければWebAudio合成雨音）
+        // 5. 環境音（実際に置いてあるファイルだけを列挙。無ければWebAudio合成雨音／時間帯音はなし）
+        //    時間帯の環境音を作ったら morning / day / evening / night: 'SE/Env_xxx.mp3' を足す
         envCandidateFiles: {
-          rain: 'SE/Rain.ogg',
-          morning: 'SE/Env_morning.mp3',
-          day: 'SE/Env_day.mp3',
-          evening: 'SE/Env_evening.mp3',
-          night: 'SE/Env_night.mp3'
+          rain: 'SE/Rain.ogg'
         },
         envStatus: {}, // 'ok' | 'missing'
         rainAudio: null,
@@ -1359,7 +1351,11 @@
       }
 
       function syncBgmVolume() {
-        if (!SM.bgmAudio) return;
+        if (!SM.bgmAudio) {
+          // 初回タップ（unlock）時は bgmAudio がまだ無いので、ここで1曲目を始める
+          if (SM.unlocked && !(typeof muted !== 'undefined' && muted) && !SM.bgmInInterval) startBgmTrack();
+          return;
+        }
         if (typeof muted !== 'undefined' && muted) {
           try { SM.bgmAudio.pause(); } catch (e) {}
           SM.bgmPlaying = false;
