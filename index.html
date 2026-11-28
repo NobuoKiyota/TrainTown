@@ -121,6 +121,15 @@
         display: flex; align-items: center; justify-content: center;
       }
       .dock-wrench:active { transform: translateY(2px); box-shadow: none; }
+      .dock-rev {
+        position: absolute; left: -6px; bottom: -6px;
+        width: 27px; height: 27px; border-radius: 50%; padding: 0;
+        font-size: 13px; line-height: 1;
+        background: #fff; border: 2px solid #23405a;
+        box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .dock-rev:active { transform: translateY(2px); box-shadow: none; }
 
       .toast {
         position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
@@ -144,8 +153,10 @@
         border: 3px solid var(--line); cursor: pointer; box-shadow: var(--shadow);
         touch-action: manipulation;
       }
-      .follow-bar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 112px; z-index: 6; display: flex; justify-content: center; }
-      .follow-off { width: auto; height: 52px; border-radius: 16px; padding: 0 20px; font-size: 16px; background: var(--stop); color: #fff; border-color: #d63d5c; }
+      .follow-bar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 112px; z-index: 6; display: flex; justify-content: center; gap: 8px; }
+      .follow-off { width: auto; height: 52px; border-radius: 16px; padding: 0 18px; font-size: 15px; background: var(--stop); color: #fff; border-color: #d63d5c; }
+      .follow-rev { width: auto; height: 52px; border-radius: 16px; padding: 0 16px; font-size: 15px; background: #fff; color: #23405a; border: 3px solid #23405a; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2); font-weight: 800; cursor: pointer; }
+      .follow-rev:active { transform: translateY(2px); box-shadow: none; }
       .follow-bar[hidden] { display: none; }
 
       /* ---- 透明な 十字キー（マップ右下・常時表示） ---- */
@@ -723,6 +734,7 @@
             <button class="tbtn" id="growBtn" aria-label="まちが かってに そだつ"><span class="big-emoji">🏗️</span><span class="lb">まち</span></button>
           </div>
           <div class="follow-bar" id="followBar" hidden>
+            <button class="follow-rev" id="followRev">🔄 ぎゃくむき</button>
             <button class="follow-off" id="followOff">📷 カメラを やめる</button>
           </div>
           <div class="mode-start" id="modeStartWrap">
@@ -7005,6 +7017,25 @@
         renderTrainDock();
       }
       document.getElementById('followOff').addEventListener('click', stopFollow);
+      function reverseTrain(i) {
+        var tr = trains[i];
+        if (!tr || !tr.st || tr.parked) { toast('✋ おやすみちゅうだよ'); return; }
+        if (!swapTrainEnds(tr)) {
+          var st = tr.st;
+          var nf = st.to, nt = st.from;
+          st.from = nf; st.to = nt;
+          st.t = clamp(1 - st.t, 0.01, 0.99);
+          st.stopPlan = null;
+          st.plannedFor = '__turn__';
+        }
+        tr.st.wait = 0.15;
+        sndToggle();
+        toast('🔄 はんたいむきに したよ');
+        saveSoon();
+      }
+      document.getElementById('followRev').addEventListener('click', function () {
+        if (followIdx >= 0) reverseTrain(followIdx);
+      });
 
       /* ---------- 画面右の でんしゃドック ---------- */
       // はしっている でんしゃを 小さく ならべる。タップ＝カメラ ON/OFF、🔧＝その でんしゃの 編集へ
@@ -7061,6 +7092,17 @@
             tone(700, 0.06, 'sine', 0.1);
           });
           item.appendChild(wrench);
+          if (!tr.parked && tr.st) {
+            var revBtn = document.createElement('button');
+            revBtn.className = 'dock-rev';
+            revBtn.textContent = '🔄';
+            revBtn.setAttribute('aria-label', (tr.name ? tr.name + ' ごう' : 'れっしゃ' + (i + 1) + 'ごう') + ' の むきを ぎゃくにする');
+            revBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              reverseTrain(i);
+            });
+            item.appendChild(revBtn);
+          }
           dock.appendChild(item);
         });
       }
@@ -7506,7 +7548,10 @@
           var bCam = document.createElement('button');
           bCam.className = 'mini-btn'; bCam.textContent = '📷 カメラ';
           bCam.addEventListener('click', function () { startFollow(i); });
-          row.appendChild(sw); row.appendChild(nm); row.appendChild(bSel); row.appendChild(bFace); row.appendChild(bCam);
+          var bRev = document.createElement('button');
+          bRev.className = 'mini-btn'; bRev.textContent = '🔄 ぎゃく';
+          bRev.addEventListener('click', function () { reverseTrain(i); });
+          row.appendChild(sw); row.appendChild(nm); row.appendChild(bSel); row.appendChild(bFace); row.appendChild(bCam); row.appendChild(bRev);
           list.appendChild(row);
         });
         document.getElementById('buyTrainBtn').style.opacity = trains.length >= MAX_TRAINS ? 0.5 : 1;
