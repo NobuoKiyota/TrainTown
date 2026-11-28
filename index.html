@@ -970,6 +970,7 @@
           <button class="big-btn" id="mapYes128" style="background:#4361ee;border-color:#2f49bd;">🗺️🗺️ ひろい</button>
         </div>
         <div class="row" style="margin-top:8px;">
+          <button class="big-btn" id="mapRestart" style="background:#f4842b;border-color:#c8651a;">🌱 さいしょから</button>
           <button class="big-btn sub" id="mapNo">やめる</button>
         </div>
       </div>
@@ -7099,6 +7100,37 @@
         saveSoon();
       }
       mapModal.addEventListener('click', function (e) { if (e.target === mapModal) mapModal.hidden = true; });
+      // さいしょから やりなおす： マップ・でんしゃ・おかね・しげん・じかんを はじめて あそぶ ときと おなじに もどす
+      // （きろくの スロットや ずかんは のこる）。こどもの さくひんが きえるので かならず かくにんする
+      document.getElementById('mapRestart').addEventListener('click', function () {
+        mapModal.hidden = true;
+        askConfirm('🌱 さいしょから やりなおす？<br />マップ・でんしゃ・おかねが ぜんぶ さいしょに もどるよ。<br />のこしたい ときは 先に 💾きろく へ ほぞんしてね', restartGame);
+      });
+      function restartGame() {
+        if (buildMode) exitBuild();
+        stopFollow();
+        if (pendingTrace) resolveTrace('cancel');
+        var size = COLS;
+        genMap(size);
+        trains = [newTrain(TRAIN_COLORS[0], '', null)];
+        selTrain = 0;
+        money = 400; wood = 50; stone = 50; iron = 50;
+        gameSec = 120; snowCover = 0; autoGrow = false; growTick = 0; // あさ から はじめる
+        floats = []; traceSkips = []; trainPlaceIdx = -1; trainPick = null;
+        movingB = null; moveOrigin = null; movingW = null;
+        mapUndoStack = []; mapRedoStack = [];
+        cam.zoom = 1;
+        setZoom(cam.zoom);
+        ensureTrains();
+        lastShown.m = -1; lastShown.w = -1; lastShown.s = -1; lastShown.i = -1; lastShown.p = -1;
+        syncHUD(); syncGrowBtn(); syncClock();
+        renderTrainDock();
+        notifySound('new-map', { size: size });
+        showView('mapView');
+        save();
+        sndWhistle();
+        toast('🌱 さいしょから スタート！');
+      }
 
       /* ---------- えきの なまえ（ダブルタップで つける） ---------- */
       var stationModal = document.getElementById('stationModal');
@@ -8728,6 +8760,7 @@
         genMap();
         trains = [newTrain(TRAIN_COLORS[0], '', null)];
         money = 400; wood = 50; stone = 50; iron = 50;
+        gameSec = 120; // はじめて あそぶ ときは あさ から
         save();
       } else {
         // おみやげ（上限つき・やさしい待ち）
