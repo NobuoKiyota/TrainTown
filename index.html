@@ -4925,9 +4925,76 @@
         if (closed && out.length > 3 && Math.abs(tail.x - first.x) + Math.abs(tail.y - first.y) === 1) out.push({ x: first.x, y: first.y });
         return out;
       }
+      // せんろが おけない マス（たてもの・林・木や岩 など）。すでに ある せんろは つなげるので OK
+      function traceBlockedCell(x, y) {
+        if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return true;
+        return !rails[key(x, y)] && traceCellBlocked(x, y);
+      }
+      // きれいに した 線が おけない マスに あたったら、まわりの おける マスを とおる いちばん みじかい まわりみちで つなぐ。
+      // じぶんの 線とは まじわらない。みつからない ところは そのまま（✕ に なる）
+      function routeAround(path) {
+        if (!path || path.length < 2) return path;
+        var closed = path.length > 3 && path[0].x === path[path.length - 1].x && path[0].y === path[path.length - 1].y;
+        var body = closed ? path.slice(0, -1) : path.slice();
+        var minX = COLS, minY = ROWS, maxX = 0, maxY = 0;
+        body.forEach(function (c) { minX = Math.min(minX, c.x); minY = Math.min(minY, c.y); maxX = Math.max(maxX, c.x); maxY = Math.max(maxY, c.y); });
+        minX = Math.max(0, minX - 8); minY = Math.max(0, minY - 8); maxX = Math.min(COLS - 1, maxX + 8); maxY = Math.min(ROWS - 1, maxY + 8);
+        var out = [], used = {};
+        function push(c) { out.push({ x: c.x, y: c.y }); used[key(c.x, c.y)] = 1; }
+        function bfs(from, to, avoid) {
+          var prev = {}, q2 = [from], qi = 0, fk = key(from.x, from.y), tk = key(to.x, to.y);
+          prev[fk] = null;
+          while (qi < q2.length) {
+            var c = q2[qi++], ck = key(c.x, c.y);
+            if (ck === tk) {
+              var seq = [], kk = tk;
+              while (kk && kk !== fk) { var p = kk.split(','); seq.unshift({ x: +p[0], y: +p[1] }); kk = prev[kk]; }
+              return seq;
+            }
+            for (var d = 0; d < 4; d++) {
+              var nx = c.x + DX[d], ny = c.y + DY[d], nk = key(nx, ny);
+              if (nx < minX || nx > maxX || ny < minY || ny > maxY || nk in prev) continue;
+              if (nk !== tk && (traceBlockedCell(nx, ny) || used[nk] || avoid[nk])) continue;
+              prev[nk] = ck; q2.push({ x: nx, y: ny });
+            }
+          }
+          return null;
+        }
+        var i = 0;
+        while (i < body.length) {
+          var c = body[i];
+          if (!traceBlockedCell(c.x, c.y)) { push(c); i++; continue; }
+          var j = i;
+          while (j < body.length && traceBlockedCell(body[j].x, body[j].y)) j++;
+          if (!out.length || j >= body.length) {
+            // はじめや おわりが おけない ときは、その ぶんは つくらない
+            if (!out.length && j < body.length) { i = j; continue; }
+            break;
+          }
+          var avoid = {};
+          for (var r = j + 1; r < body.length; r++) avoid[key(body[r].x, body[r].y)] = 1;
+          var seq = bfs(out[out.length - 1], body[j], avoid);
+          if (seq && seq.length <= (j - i + 1) * 4 + 10) { seq.forEach(push); i = j + 1; }
+          else { for (var s = i; s <= j; s++) push(body[s]); i = j + 1; }
+        }
+        if (closed && out.length > 3) {
+          var tail = out[out.length - 1], head = out[0];
+          if (Math.abs(tail.x - head.x) + Math.abs(tail.y - head.y) === 1) out.push({ x: head.x, y: head.y });
+          else {
+            var back = bfs(tail, head, {});
+            if (back) back.forEach(function (b) { out.push({ x: b.x, y: b.y }); });
+          }
+        }
+        return out;
+      }
+      function pathHasBlocked(path) { return path.some(function (c) { return traceBlockedCell(c.x, c.y); }); }
+      function samePath(a, b) { return a.length === b.length && a.every(function (c, i) { return c.x === b[i].x && c.y === b[i].y; }); }
       function handleTraceEnd(tp) {
-        if (tp && tp.length >= 6 && traceRevisits(tp) >= 1) {
-          pendingTrace = { orig: tp, tidy: tidyTrace(tp) };
+        var messy = tp && tp.length >= 6 && traceRevisits(tp) >= 1;
+        var blocked = tp && tp.length >= 3 && pathHasBlocked(tp);
+        var tidy = (messy || blocked) ? routeAround(tidyTrace(tp)) : null;
+        if (messy || (blocked && tidy && !samePath(tidy, tp))) {
+          pendingTrace = { orig: tp, tidy: tidy };
           document.getElementById('traceChoice').hidden = false;
           tone(660, 0.07, 'sine', 0.1); tone(880, 0.07, 'sine', 0.1, 0.08);
           return;
