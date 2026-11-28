@@ -1045,7 +1045,7 @@
         } catch (e) { return null; }
       }
 
-      function tone(freq, dur, type, vol, delay, slideTo) {
+      function tone(freq, dur, type, vol, delay, slideTo, pan) {
         var ctx = ac(); if (!ctx) return;
         try {
           var t0 = ctx.currentTime + (delay || 0);
@@ -1055,7 +1055,15 @@
           g.gain.setValueAtTime(0.0001, t0);
           g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.015);
           g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-          o.connect(g); g.connect(ctx.destination);
+          o.connect(g);
+          if (typeof pan === 'number' && Math.abs(pan) > 0.02 && ctx.createStereoPanner) {
+            var pNode = ctx.createStereoPanner();
+            pNode.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), t0);
+            g.connect(pNode);
+            pNode.connect(ctx.destination);
+          } else {
+            g.connect(ctx.destination);
+          }
           o.start(t0); o.stop(t0 + dur + 0.05);
         } catch (e) {}
       }
@@ -1130,10 +1138,13 @@
         lastHornTime: 0,
 
         // 4. 踏切（カンカン）・発車ベル（プルルルル）
-        crossings: {},        // { [id]: { audio, synthTimer, vol, phase } }
+        crossings: {},        // { [id]: { audio, panner, synthTimer, vol, pan, phase } }
         crossingPollTimer: null,
         crossingFileMissing: false,
-        bellFileMissing: {},  // { normal: bool, big: bool }
+        bellFileMissing: false,
+        lastCrossingTime: 0,  // 最後に踏切を鳴らした時刻 (ms)
+        lastBellTime: 0,      // 最後に発車ベルを鳴らした時刻 (ms)
+        SE_COOLDOWN_MS: 60000, // 1分経過で再び100%鳴るようにリセット
 
         // 5. 環境音（これから用意する SE/Rain.mp3 等があれば自動使用、無ければWebAudio合成雨音）
         envCandidateFiles: {
@@ -1562,7 +1573,7 @@
         }, true);
       })();
 
-      /* ---------- 6. 踏切（カンカン）＆ 発車ベル（距離減衰つき） ---------- */
+      /* ---------- 6. 踏切（カンカン）＆ 発車ベル（距離減衰・左右パン・1分クールダウン付き） ---------- */
       function calcSpatialVol(dist, visible, maxVol) {
         if (typeof muted !== 'undefined' && muted) return 0;
         if (visible === false) return 0;
@@ -1572,14 +1583,54 @@
         return maxVol * Math.pow(norm, 1.6);
       }
 
+      // 画面中央（リスナー）から見て対象が左なら負・右なら正のパン値 (-0.85〜+0.85)
+      function calcSpatialPan(x) {
+        try {
+          if (typeof x !== 'number' || !window.densha || typeof window.densha.cameraCenter !== 'function') return 0;
+          var c = window.densha.cameraCenter();
+          if (!c || typeof c.x !== 'number') return 0;
+          var dx = x - c.x;
+          return Math.max(-0.85, Math.min(0.85, dx / 7.5));
+        } catch (e) { return 0; }
+      }
+
+      // HTTP/HTTPS環境では Audio 要素にも StereoPannerNode を接続（file://直開き時はCORS無音化を防ぐため通常再生）
+      function attachPannerToAudio(audio, panVal) {
+        if (typeof location !== 'undefined' && location.protocol === 'file:') return null;
+        var ctx = ac();
+        if (!ctx || !ctx.createMediaElementSource || !ctx.createStereoPanner) return null;
+        try {
+          var src = ctx.createMediaElementSource(audio);
+          var panner = ctx.createStereoPanner();
+          panner.pan.setValueAtTime(panVal || 0, ctx.currentTime);
+          src.connect(panner);
+          panner.connect(ctx.destination);
+          return panner;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function updatePannerValue(panner, panVal) {
+        if (!panner || !AC) return;
+        try { panner.pan.setTargetAtTime(panVal || 0, AC.currentTime, 0.05); } catch (e) {}
+      }
+
+      // 初回または前回鳴動から1分経過していれば100%、それ以外は低確率に間引く
+      function shouldPlayWithCooldown(lastTime, repeatProb) {
+        var now = performance.now();
+        if (!lastTime || (now - lastTime) >= SM.SE_COOLDOWN_MS) return true;
+        return Math.random() < repeatProb;
+      }
+
       function playSynthCrossingStrike(entry) {
         if (!entry || entry.vol <= 0.004) return;
         if (typeof muted !== 'undefined' && muted) return;
         entry.phase = entry.phase ? 0 : 1;
         var f = entry.phase ? 705 : 760;
         var v = entry.vol * 0.45;
-        tone(f, 0.22, 'triangle', v);
-        tone(f * 2.002, 0.14, 'sine', v * 0.45);
+        tone(f, 0.22, 'triangle', v, 0, 0, entry.pan);
+        tone(f * 2.002, 0.14, 'sine', v * 0.45, 0, 0, entry.pan);
       }
 
       function ensureCrossingAudio(entry) {
@@ -1589,9 +1640,11 @@
             var a = new Audio('SE/Crossing.mp3');
             a.loop = true;
             a.volume = entry.vol;
+            entry.panner = attachPannerToAudio(a, entry.pan);
             a.addEventListener('error', function () {
               SM.crossingFileMissing = true;
               entry.audio = null;
+              entry.panner = null;
               if (SM.crossings[entry.id] === entry && !entry.synthTimer) {
                 playSynthCrossingStrike(entry);
                 entry.synthTimer = setInterval(function () { playSynthCrossingStrike(entry); }, 580);
@@ -1600,9 +1653,7 @@
             entry.audio = a;
             var p = a.play();
             if (p && p.catch) {
-              p.catch(function () {
-                // 自動再生制限等で再生できない場合はフォールバックしない（次回ポーリングで再試行可能）
-              });
+              p.catch(function () {});
             }
             return;
           } catch (e) {
@@ -1613,8 +1664,10 @@
         entry.synthTimer = setInterval(function () { playSynthCrossingStrike(entry); }, 580);
       }
 
-      function updateCrossingEntryVol(entry, vol) {
+      function updateCrossingEntrySpatial(entry, vol, pan) {
         entry.vol = vol;
+        entry.pan = pan;
+        updatePannerValue(entry.panner, pan);
         if (entry.audio) {
           if (vol <= 0.003) {
             if (!entry.audio.paused) { try { entry.audio.pause(); } catch (e) {} }
@@ -1633,14 +1686,21 @@
       function startCrossingLoop(d) {
         if (!d || d.id == null) return;
         var id = String(d.id);
+        var existing = SM.crossings[id];
+        if (!existing) {
+          // 既に別の踏切が鳴っていない場合も含め、1分以内なら確率15%に抑える（初回・1分経過後は100%）
+          if (!shouldPlayWithCooldown(SM.lastCrossingTime, 0.15)) return;
+          SM.lastCrossingTime = performance.now();
+        }
         var vol = calcSpatialVol(d.dist, d.visible, 0.16); // BGMより控えめ
-        var entry = SM.crossings[id];
+        var pan = calcSpatialPan(d.x);
+        var entry = existing;
         if (!entry) {
-          entry = { id: id, audio: null, synthTimer: null, vol: vol, phase: 0 };
+          entry = { id: id, audio: null, panner: null, synthTimer: null, vol: vol, pan: pan, phase: 0 };
           SM.crossings[id] = entry;
           if (SM.unlocked && vol > 0.003) ensureCrossingAudio(entry);
         } else {
-          updateCrossingEntryVol(entry, vol);
+          updateCrossingEntrySpatial(entry, vol, pan);
           if (SM.unlocked && vol > 0.003) ensureCrossingAudio(entry);
         }
         ensureCrossingPolling();
@@ -1650,10 +1710,12 @@
         var key = String(id);
         var entry = SM.crossings[key];
         if (!entry) return;
+        SM.lastCrossingTime = performance.now();
         delete SM.crossings[key];
         if (entry.audio) {
           try { entry.audio.pause(); entry.audio.src = ''; } catch (e) {}
           entry.audio = null;
+          entry.panner = null;
         }
         if (entry.synthTimer) {
           clearInterval(entry.synthTimer);
@@ -1688,9 +1750,10 @@
             return;
           }
           var vol = calcSpatialVol(info.dist, info.visible, 0.16);
+          var pan = calcSpatialPan(info.x);
           var entry = SM.crossings[id];
           if (entry) {
-            updateCrossingEntryVol(entry, vol);
+            updateCrossingEntrySpatial(entry, vol, pan);
             if (SM.unlocked && vol > 0.003) ensureCrossingAudio(entry);
           }
         });
@@ -1701,55 +1764,62 @@
         SM.crossingPollTimer = setInterval(pollCrossingsDistance, 250);
       }
 
-      function playSynthDepartureBell(isBig, vol) {
+      function playSynthDepartureBell(isBig, vol, pan) {
         var count = isBig ? 16 : 12;
         var interval = isBig ? 0.065 : 0.055;
         for (var i = 0; i < count; i++) {
           var f = isBig ? (i % 2 === 0 ? 1046.5 : 1318.5) : 1190;
-          tone(f, 0.07, 'triangle', vol * 0.42, i * interval);
+          tone(f, 0.07, 'triangle', vol * 0.42, i * interval, 0, pan);
         }
         if (isBig) {
-          tone(1046.5, 0.35, 'triangle', vol * 0.45, count * interval);
-          tone(1318.5, 0.35, 'triangle', vol * 0.40, count * interval + 0.06);
-          tone(1568.0, 0.38, 'triangle', vol * 0.45, count * interval + 0.12);
+          tone(1046.5, 0.35, 'triangle', vol * 0.45, count * interval, 0, pan);
+          tone(1318.5, 0.35, 'triangle', vol * 0.40, count * interval + 0.06, 0, pan);
+          tone(1568.0, 0.38, 'triangle', vol * 0.45, count * interval + 0.12, 0, pan);
         }
       }
 
       function playDepartureBell(d) {
         if (!SM.unlocked || (typeof muted !== 'undefined' && muted)) return;
         var isBig = d && d.kind === 'station_big';
-        var vol = calcSpatialVol(d ? d.dist : 0, d ? d.visible : true, isBig ? 0.36 : 0.30);
+        var vol = calcSpatialVol(d ? d.dist : 0, d ? d.visible : true, isBig ? 0.36 : 0.28);
         if (vol <= 0.005) return;
 
-        var key = isBig ? 'big' : 'normal';
-        var src = isBig ? 'SE/BellBig.mp3' : 'SE/Bell.mp3';
-        if (!SM.bellFileMissing[key]) {
+        // 初回・1分経過後は100%、1分以内なら20%に間引く
+        if (!shouldPlayWithCooldown(SM.lastBellTime, 0.20)) return;
+        SM.lastBellTime = performance.now();
+
+        var pan = calcSpatialPan(d ? d.x : undefined);
+        if (!SM.bellFileMissing) {
           try {
-            var ba = new Audio(src);
+            var ba = new Audio('SE/Bell.mp3');
             ba.volume = vol;
+            attachPannerToAudio(ba, pan);
             ba.addEventListener('error', function () {
-              SM.bellFileMissing[key] = true;
-              playSynthDepartureBell(isBig, vol);
+              SM.bellFileMissing = true;
+              playSynthDepartureBell(isBig, vol, pan);
             });
             var p = ba.play();
             if (p && p.catch) {
-              p.catch(function () { playSynthDepartureBell(isBig, vol); });
+              p.catch(function () { playSynthDepartureBell(isBig, vol, pan); });
             }
             return;
           } catch (e) {
-            SM.bellFileMissing[key] = true;
+            SM.bellFileMissing = true;
           }
         }
-        playSynthDepartureBell(isBig, vol);
+        playSynthDepartureBell(isBig, vol, pan);
       }
 
       function playTrainDepartSignal(d) {
         if (!SM.unlocked || (typeof muted !== 'undefined' && muted)) return;
         var vol = calcSpatialVol(d ? d.dist : 0, d ? d.visible : true, 0.13);
         if (vol <= 0.005) return;
+        // 発車合図も1分以内は25%に抑える
+        if (!shouldPlayWithCooldown(SM.lastBellTime, 0.25)) return;
+        var pan = calcSpatialPan(d ? d.x : undefined);
         // 発車の合図：短い控えめな空気笛「プッ」
-        tone(312, 0.16, 'triangle', vol * 0.7, 0, 325);
-        tone(392, 0.16, 'triangle', vol * 0.55, 0.01, 405);
+        tone(312, 0.16, 'triangle', vol * 0.7, 0, 325, pan);
+        tone(392, 0.16, 'triangle', vol * 0.55, 0.01, 405, pan);
       }
 
       /* ---------- ゲーム本体からの通知フック ---------- */
