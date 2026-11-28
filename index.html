@@ -1146,8 +1146,13 @@
           rain: 'SE/Rain.ogg'
         },
         envStatus: {}, // 'ok' | 'missing'
-        rainAudio: null,
-        rainFadeTimer: null,
+        rainTracks: [null, null],
+        rainActiveIdx: 0,
+        rainCrossfading: false,
+        rainMasterVol: 0,
+        rainTargetVol: 0,
+        rainLastTick: 0,
+        rainRafId: null,
         RAIN_TARGET_VOL: 0.28,
         timeEnvAudio: null,
         currentTimeEnvKey: '',
@@ -1476,92 +1481,148 @@
         } catch (e) {}
       }
 
-      function clearRainFade() {
-        if (SM.rainFadeTimer) {
-          clearInterval(SM.rainFadeTimer);
-          SM.rainFadeTimer = null;
+      function ensureRainTracks() {
+        for (var i = 0; i < 2; i++) {
+          if (!SM.rainTracks[i]) {
+            var a = new Audio(SM.envCandidateFiles.rain);
+            a.loop = false;
+            a.preload = 'auto';
+            a.volume = 0;
+            a.addEventListener('error', function () {
+              stopRainLoopImmediate();
+              SM.envStatus.rain = 'missing';
+              if (SM.env.rain && !(typeof muted !== 'undefined' && muted)) startSynthRain();
+            });
+            SM.rainTracks[i] = a;
+          }
         }
       }
 
-      function fadeRainAudio(targetVol, durationMs, pauseOnZero) {
-        if (!SM.rainAudio) return;
-        clearRainFade();
-        var startVol = SM.rainAudio.volume;
-        var diff = targetVol - startVol;
-        if (Math.abs(diff) < 0.005) {
-          SM.rainAudio.volume = targetVol;
-          if (pauseOnZero && targetVol <= 0) {
-            try { SM.rainAudio.pause(); } catch (e) {}
+      function stopRainLoopImmediate() {
+        if (SM.rainRafId) {
+          cancelAnimationFrame(SM.rainRafId);
+          SM.rainRafId = null;
+        }
+        SM.rainCrossfading = false;
+        SM.rainMasterVol = 0;
+        SM.rainTargetVol = 0;
+        for (var i = 0; i < 2; i++) {
+          if (SM.rainTracks[i]) {
+            try { SM.rainTracks[i].pause(); SM.rainTracks[i].volume = 0; } catch (e) {}
           }
+        }
+      }
+
+      function tickRainCrossfade(nowMs) {
+        if (!SM.unlocked || (typeof muted !== 'undefined' && muted)) {
+          stopRainLoopImmediate();
           return;
         }
-        var steps = Math.max(1, Math.round(durationMs / 50));
-        var step = 0;
-        SM.rainFadeTimer = setInterval(function () {
-          step++;
-          var t = Math.min(1, step / steps);
+        var dt = SM.rainLastTick ? Math.min(0.1, (nowMs - SM.rainLastTick) / 1000) : 0.016;
+        SM.rainLastTick = nowMs;
+
+        // 全体のフェードイン (1.8秒) / フェードアウト (2.0秒)
+        if (SM.rainMasterVol < SM.rainTargetVol) {
+          SM.rainMasterVol = Math.min(SM.rainTargetVol, SM.rainMasterVol + (SM.RAIN_TARGET_VOL / 1.8) * dt);
+        } else if (SM.rainMasterVol > SM.rainTargetVol) {
+          SM.rainMasterVol = Math.max(SM.rainTargetVol, SM.rainMasterVol - (SM.RAIN_TARGET_VOL / 2.0) * dt);
+        }
+
+        if (SM.rainTargetVol <= 0 && SM.rainMasterVol <= 0.001) {
+          stopRainLoopImmediate();
+          return;
+        }
+
+        var curIdx = SM.rainActiveIdx;
+        var nextIdx = 1 - curIdx;
+        var cur = SM.rainTracks[curIdx];
+        var next = SM.rainTracks[nextIdx];
+        if (!cur || !next) {
+          SM.rainRafId = requestAnimationFrame(tickRainCrossfade);
+          return;
+        }
+
+        var dur = (cur.duration && isFinite(cur.duration)) ? cur.duration : 0;
+        // ファイル長に応じたクロスフェード幅（1.67秒なら約0.6秒、長いファイルなら1.4秒）
+        var xfadeSec = dur > 0.5 ? Math.min(1.4, Math.max(0.35, dur * 0.38)) : 0.55;
+
+        // 終端が近づいたらもう片方のトラックを先頭から重ねて再生開始
+        if (!SM.rainCrossfading && dur > 0.5 && cur.currentTime >= (dur - xfadeSec)) {
+          SM.rainCrossfading = true;
           try {
-            SM.rainAudio.volume = Math.max(0, Math.min(1, startVol + diff * t));
+            next.currentTime = 0;
+            next.volume = 0;
+            var pn = next.play();
+            if (pn && pn.catch) pn.catch(function () {});
           } catch (e) {}
-          if (step >= steps) {
-            clearRainFade();
-            if (pauseOnZero && targetVol <= 0 && SM.rainAudio) {
-              try { SM.rainAudio.pause(); } catch (e) {}
-            }
+        }
+
+        if (SM.rainCrossfading) {
+          var prog = Math.min(1, (next.currentTime || 0) / xfadeSec);
+          // 等パワー・クロスフェード（音量の谷を作らない）
+          var gainCur = Math.cos(prog * Math.PI * 0.5);
+          var gainNext = Math.sin(prog * Math.PI * 0.5);
+          try {
+            cur.volume = Math.max(0, Math.min(1, SM.rainMasterVol * gainCur));
+            next.volume = Math.max(0, Math.min(1, SM.rainMasterVol * gainNext));
+          } catch (e) {}
+
+          if (prog >= 1 || cur.ended) {
+            try { cur.pause(); cur.volume = 0; } catch (e) {}
+            SM.rainActiveIdx = nextIdx;
+            SM.rainCrossfading = false;
           }
-        }, 50);
+        } else {
+          try { cur.volume = Math.max(0, Math.min(1, SM.rainMasterVol)); } catch (e) {}
+          // 万が一クロスフェード前に終わってしまった場合の保険
+          if (cur.ended) {
+            try {
+              cur.currentTime = 0;
+              var pr2 = cur.play();
+              if (pr2 && pr2.catch) pr2.catch(function () {});
+            } catch (e) {}
+          }
+        }
+
+        SM.rainRafId = requestAnimationFrame(tickRainCrossfade);
       }
 
       function syncEnvironmentAudio() {
         if (!SM.unlocked || (typeof muted !== 'undefined' && muted)) {
-          clearRainFade();
-          if (SM.rainAudio) {
-            try { SM.rainAudio.volume = 0; SM.rainAudio.pause(); } catch (e) {}
-          }
+          stopRainLoopImmediate();
           if (SM.timeEnvAudio) { try { SM.timeEnvAudio.pause(); } catch (e) {} }
           stopSynthRain();
           return;
         }
 
-        // 雨音の同期（SE/Rain.ogg をループ再生＋フェードイン・フェードアウト、無ければWebAudioのやさしい雨音）
+        // 雨音の同期（2トラック交互クロスフェードで継ぎ目ゼロのループ再生＋フェードイン/アウト）
         if (SM.env.rain) {
           if (SM.envStatus.rain === 'missing') {
             startSynthRain();
           } else {
-            if (!SM.rainAudio) {
-              SM.rainAudio = new Audio(SM.envCandidateFiles.rain);
-              SM.rainAudio.loop = true;
-              SM.rainAudio.volume = 0;
-              SM.rainAudio.addEventListener('error', function () {
-                clearRainFade();
-                SM.envStatus.rain = 'missing';
-                if (SM.env.rain && !(typeof muted !== 'undefined' && muted)) startSynthRain();
-              });
+            ensureRainTracks();
+            SM.rainTargetVol = SM.RAIN_TARGET_VOL;
+            var cur = SM.rainTracks[SM.rainActiveIdx];
+            if (cur && cur.paused) {
+              try {
+                cur.currentTime = 0;
+                cur.volume = 0;
+                var pr = cur.play();
+                if (pr && pr.catch) {
+                  pr.catch(function () {
+                    SM.envStatus.rain = 'missing';
+                    if (SM.env.rain) startSynthRain();
+                  });
+                }
+              } catch (e) {}
             }
-            if (SM.rainAudio.paused) {
-              try { SM.rainAudio.volume = 0; } catch (e) {}
-              var pr = SM.rainAudio.play();
-              if (pr && pr.then) {
-                pr.then(function () {
-                  if (SM.env.rain && !(typeof muted !== 'undefined' && muted)) {
-                    fadeRainAudio(SM.RAIN_TARGET_VOL, 1800, false);
-                  }
-                }).catch(function () {
-                  SM.envStatus.rain = 'missing';
-                  if (SM.env.rain) startSynthRain();
-                });
-              } else {
-                fadeRainAudio(SM.RAIN_TARGET_VOL, 1800, false);
-              }
-            } else {
-              // フェードアウト途中にまた雨が降った場合も滑らかに戻す
-              fadeRainAudio(SM.RAIN_TARGET_VOL, 1200, false);
+            if (!SM.rainRafId) {
+              SM.rainLastTick = performance.now();
+              SM.rainRafId = requestAnimationFrame(tickRainCrossfade);
             }
           }
         } else {
-          if (SM.rainAudio && !SM.rainAudio.paused) {
-            fadeRainAudio(0, 2000, true);
-          }
+          SM.rainTargetVol = 0;
           stopSynthRain();
         }
 
