@@ -1,0 +1,4 @@
+# 子どものセーブデータは公開リポジトリに含めない
+*-kiroku-*.json
+densha-*.json
+train*.json
