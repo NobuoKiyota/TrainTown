@@ -1048,13 +1048,15 @@
 
       function tone(freq, dur, type, vol, delay, slideTo, pan) {
         var ctx = ac(); if (!ctx) return;
+        var scaledVol = (vol || 0.15) * (typeof SM !== 'undefined' ? SM.seScale : 1);
+        if (scaledVol <= 0.0002) return;
         try {
           var t0 = ctx.currentTime + (delay || 0);
           var o = ctx.createOscillator(), g = ctx.createGain();
           o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
           if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
           g.gain.setValueAtTime(0.0001, t0);
-          g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.015);
+          g.gain.exponentialRampToValueAtTime(scaledVol, t0 + 0.015);
           g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
           o.connect(g);
           if (typeof pan === 'number' && Math.abs(pan) > 0.02 && ctx.createStereoPanner) {
@@ -1109,6 +1111,8 @@
         BGM_INTERVAL_MS: 15000,
         BGM_VOL_NORMAL: 0.56,
         BGM_VOL_BUILD: 0.32,
+        bgmScale: 1.0, // 0.0〜1.0（音ボタンで調整）
+        seScale: 1.0,  // 0.0〜1.0（音ボタンで調整）
 
         // 2. 走行音（TrainRun01〜04.mp3）
         runFiles: [
@@ -1297,10 +1301,12 @@
 
         // SM.hornCandidateFiles に登録されたMP3が見つかっている場合はそこからランダムで再生
         if (SM.availableHorns.length > 0) {
+          var hVol = 0.32 * SM.seScale;
+          if (hVol <= 0.002) return;
           var src = SM.availableHorns[Math.floor(Math.random() * SM.availableHorns.length)];
           try {
             var ha = new Audio(src);
-            ha.volume = 0.32;
+            ha.volume = hVol;
             var p = ha.play();
             if (p && p.catch) p.catch(function () { playRandomSynthHorn(); });
             return;
@@ -1334,7 +1340,11 @@
         }
         var src = nextBgmSrc();
         SM.bgmAudio.src = src;
-        SM.bgmAudio.volume = SM.inBuild ? SM.BGM_VOL_BUILD : SM.BGM_VOL_NORMAL;
+        SM.bgmAudio.volume = (SM.inBuild ? SM.BGM_VOL_BUILD : SM.BGM_VOL_NORMAL) * SM.bgmScale;
+        if (SM.bgmScale <= 0.005) {
+          SM.bgmPlaying = false;
+          return;
+        }
         var p = SM.bgmAudio.play();
         if (p && p.then) {
           p.then(function () {
@@ -1373,9 +1383,17 @@
           SM.bgmPlaying = false;
           return;
         }
-        SM.bgmAudio.volume = SM.inBuild ? SM.BGM_VOL_BUILD : SM.BGM_VOL_NORMAL;
+        var targetVol = (SM.inBuild ? SM.BGM_VOL_BUILD : SM.BGM_VOL_NORMAL) * SM.bgmScale;
+        if (SM.bgmScale <= 0.005) {
+          try { SM.bgmAudio.pause(); } catch (e) {}
+          SM.bgmPlaying = false;
+          return;
+        }
+        SM.bgmAudio.volume = targetVol;
         if (SM.unlocked && !SM.bgmPlaying && !SM.bgmInInterval) {
           startBgmTrack();
+        } else if (SM.bgmAudio.paused && SM.bgmPlaying) {
+          try { var p = SM.bgmAudio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
         }
       }
 
@@ -1410,7 +1428,7 @@
         }
         SM.runAudio.src = nextRunSrc();
         // BGMが15秒インターバルで休止中は走行音を主役に、BGM再生中は控えめにする
-        SM.runAudio.volume = SM.bgmPlaying ? SM.RUN_VOL_WITH_BGM : SM.RUN_VOL_INTERVAL;
+        SM.runAudio.volume = (SM.bgmPlaying ? SM.RUN_VOL_WITH_BGM : SM.RUN_VOL_INTERVAL) * SM.seScale;
         var p = SM.runAudio.play();
         if (p && p.then) {
           p.then(function () { SM.runPlaying = true; }).catch(function () { SM.runPlaying = false; });
@@ -1432,7 +1450,7 @@
           return;
         }
         if (SM.runAudio && SM.runPlaying) {
-          SM.runAudio.volume = SM.bgmPlaying ? SM.RUN_VOL_WITH_BGM : SM.RUN_VOL_INTERVAL;
+          SM.runAudio.volume = (SM.bgmPlaying ? SM.RUN_VOL_WITH_BGM : SM.RUN_VOL_INTERVAL) * SM.seScale;
         } else {
           playNextTrainRun();
         }
@@ -1601,7 +1619,7 @@
             startSynthRain();
           } else {
             ensureRainTracks();
-            SM.rainTargetVol = SM.RAIN_TARGET_VOL;
+            SM.rainTargetVol = SM.RAIN_TARGET_VOL * SM.seScale;
             var cur = SM.rainTracks[SM.rainActiveIdx];
             if (cur && cur.paused) {
               try {
@@ -1706,7 +1724,7 @@
         var d = typeof dist === 'number' ? dist : 0;
         if (d >= 12) return 0;
         var norm = Math.max(0, 1 - d / 12);
-        return maxVol * Math.pow(norm, 1.6);
+        return maxVol * Math.pow(norm, 1.6) * SM.seScale;
       }
 
       // 画面中央（リスナー）から見て対象が左なら負・右なら正のパン値 (-0.85〜+0.85)
@@ -1960,6 +1978,164 @@
         SM.env = { time: state.time || 'day', rain: !!state.rain };
         syncEnvironmentAudio();
       }
+
+      /* ---------- 7. おとボタン（#soundBtn）音量バランス調整ポップアップ ---------- */
+      (function setupSoundBalanceUI() {
+        var VOL_STORE_KEY = 'densha-sound-vol-v1';
+        try {
+          var saved = JSON.parse(localStorage.getItem(VOL_STORE_KEY) || 'null');
+          if (saved) {
+            if (typeof saved.bgm === 'number') SM.bgmScale = Math.max(0, Math.min(1, saved.bgm));
+            if (typeof saved.se === 'number') SM.seScale = Math.max(0, Math.min(1, saved.se));
+          }
+        } catch (e) {}
+
+        function saveVolPrefs() {
+          try {
+            localStorage.setItem(VOL_STORE_KEY, JSON.stringify({ bgm: SM.bgmScale, se: SM.seScale }));
+          } catch (e) {}
+        }
+
+        function applyAllVolumes() {
+          syncBgmVolume();
+          syncTrainRunLoop();
+          if (SM.env && SM.env.rain) {
+            SM.rainTargetVol = SM.RAIN_TARGET_VOL * SM.seScale;
+          }
+          pollCrossingsDistance();
+          saveVolPrefs();
+        }
+
+        var popup = null;
+        var bgmInput = null, seInput = null, bgmPct = null, sePct = null, muteBtn = null;
+
+        function syncPopupUI() {
+          if (!popup) return;
+          var isMuted = (typeof muted !== 'undefined' && muted);
+          if (bgmInput) bgmInput.value = Math.round(SM.bgmScale * 100);
+          if (seInput) seInput.value = Math.round(SM.seScale * 100);
+          if (bgmPct) bgmPct.textContent = Math.round(SM.bgmScale * 100) + '%';
+          if (sePct) sePct.textContent = Math.round(SM.seScale * 100) + '%';
+          if (muteBtn) {
+            muteBtn.textContent = isMuted ? '🔊 おとを つける' : '🔇 おとを けす';
+            muteBtn.style.background = isMuted ? '#3fa34d' : '#ef5d7a';
+          }
+        }
+
+        function ensurePopup() {
+          if (popup) return popup;
+          popup = document.createElement('div');
+          popup.id = 'smVolPopup';
+          popup.hidden = true;
+          popup.style.cssText = [
+            'position:fixed', 'top:64px', 'right:12px', 'z-index:9999',
+            'width:270px', 'max-width:calc(100vw - 24px)',
+            'background:#fffdf7', 'color:#23405a',
+            'border:3px solid #4361ee', 'border-radius:18px',
+            'box-shadow:0 10px 28px rgba(0,0,0,0.22)',
+            'padding:14px 16px', 'font-family:inherit',
+            'display:flex', 'flex-direction:column', 'gap:12px'
+          ].join(';');
+
+          popup.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;">' +
+              '<span>🔊 おとの バランス</span>' +
+              '<button id="smVolClose" type="button" style="border:none;background:#e8eef7;color:#23405a;border-radius:10px;padding:4px 10px;font-weight:700;cursor:pointer;font-size:13px;">とじる</button>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:4px;">' +
+              '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">' +
+                '<span>🎵 ミュージック (BGM)</span><span id="smBgmPct">100%</span>' +
+              '</div>' +
+              '<input id="smBgmRange" type="range" min="0" max="100" step="5" value="100" style="width:100%;height:26px;accent-color:#4361ee;cursor:pointer;">' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:4px;">' +
+              '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">' +
+                '<span>🚃 こうかおん (SE)</span><span id="smSePct">100%</span>' +
+              '</div>' +
+              '<input id="smSeRange" type="range" min="0" max="100" step="5" value="100" style="width:100%;height:26px;accent-color:#ff8a3d;cursor:pointer;">' +
+            '</div>' +
+            '<button id="smMuteBtn" type="button" style="border:none;border-radius:12px;padding:10px;color:#fff;font-weight:800;font-size:14px;cursor:pointer;"></button>';
+
+          document.body.appendChild(popup);
+          bgmInput = popup.querySelector('#smBgmRange');
+          seInput = popup.querySelector('#smSeRange');
+          bgmPct = popup.querySelector('#smBgmPct');
+          sePct = popup.querySelector('#smSePct');
+          muteBtn = popup.querySelector('#smMuteBtn');
+
+          bgmInput.addEventListener('input', function () {
+            SM.bgmScale = parseFloat(bgmInput.value) / 100;
+            if (typeof muted !== 'undefined' && muted && SM.bgmScale > 0) {
+              muted = false;
+              var si = document.getElementById('soundIcon');
+              if (si) si.textContent = '🔊';
+              soundEvent('mute', { muted: false });
+            }
+            syncPopupUI();
+            applyAllVolumes();
+          });
+
+          seInput.addEventListener('input', function () {
+            SM.seScale = parseFloat(seInput.value) / 100;
+            if (typeof muted !== 'undefined' && muted && SM.seScale > 0) {
+              muted = false;
+              var si = document.getElementById('soundIcon');
+              if (si) si.textContent = '🔊';
+              soundEvent('mute', { muted: false });
+            }
+            syncPopupUI();
+            applyAllVolumes();
+          });
+
+          seInput.addEventListener('change', function () {
+            if (SM.seScale > 0.05) tone(700, 0.07, 'sine', 0.10);
+          });
+
+          muteBtn.addEventListener('click', function () {
+            if (typeof muted !== 'undefined') {
+              muted = !muted;
+              var si = document.getElementById('soundIcon');
+              if (si) si.textContent = muted ? '🔇' : '🔊';
+              soundEvent('mute', { muted: muted });
+              if (!muted) tone(700, 0.07, 'sine', 0.10);
+              syncPopupUI();
+            }
+          });
+
+          popup.querySelector('#smVolClose').addEventListener('click', function () {
+            popup.style.display = 'none';
+            popup.hidden = true;
+          });
+
+          // 初期表示時は隠しておく
+          popup.style.display = 'none';
+          return popup;
+        }
+
+        document.addEventListener('click', function (e) {
+          if (!e.target || !e.target.closest) return;
+          var btn = e.target.closest('#soundBtn');
+          if (btn) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            var p = ensurePopup();
+            var isOpen = !p.hidden && p.style.display !== 'none';
+            if (isOpen) {
+              p.style.display = 'none';
+              p.hidden = true;
+            } else {
+              syncPopupUI();
+              p.hidden = false;
+              p.style.display = 'flex';
+            }
+            return;
+          }
+          if (popup && !popup.hidden && popup.style.display !== 'none' && !popup.contains(e.target)) {
+            popup.style.display = 'none';
+            popup.hidden = true;
+          }
+        }, true);
+      })();
     </script>
     <script>
       'use strict';
