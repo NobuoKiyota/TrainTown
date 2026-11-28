@@ -883,6 +883,10 @@
             <label for="nameInput">なまえ</label>
             <input id="nameInput" type="text" maxlength="10" placeholder="れっしゃ" autocomplete="off" />
           </div>
+          <div class="buy-row" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="mini-btn" id="saveTrainLibBtn" type="button" style="flex:1; min-height:42px; font-size:14px;">📚 ずかんに ほぞん</button>
+            <button class="mini-btn" id="openTrainLibBtn" type="button" style="flex:1; min-height:42px; font-size:14px;">📂 ずかんから よみこむ</button>
+          </div>
         </div>
         <div class="card">
           <h2>🚃 でんしゃ いちらん</h2>
@@ -920,6 +924,10 @@
               <button class="sbtn" id="faceBiggerBtn"><span class="big-emoji">➕</span><span class="lb">おおきく</span></button>
               <button class="sbtn" id="faceSmallerBtn"><span class="big-emoji">➖</span><span class="lb">ちいさく</span></button>
               <button class="sbtn" id="faceDelBtn"><span class="big-emoji">🗑️</span><span class="lb">すてる</span></button>
+            </div>
+            <div class="pens" style="margin-top:8px;">
+              <button class="mini-btn" id="saveFaceLibBtn" type="button" style="min-height:40px; font-size:14px;">📚 かおを ずかんに ほぞん</button>
+              <button class="mini-btn" id="openFaceLibBtn" type="button" style="min-height:40px; font-size:14px;">📂 かおずかんから よみこむ</button>
             </div>
             <p class="stamp-hint">スタンプは おいた あとも へんしゅう できるよ： ✋うごかす で タップして えらび、ドラッグで うごかす。おおきさは ➕➖、えらんでいるときに ●の いろを タップすると スタンプの いろも かわるよ。けす ときは けすを えらんで スタンプを タップ（えらんだ スタンプは 🗑️すてる でも けせるよ）</p>
           </div>
@@ -998,6 +1006,36 @@
           <button class="big-btn" id="slotNameOk">ほぞんする</button>
           <button class="big-btn sub" id="slotNameCancel">やめる</button>
         </div>
+      </div>
+    </div>
+    <div class="modal-bg" id="trainLibModal" hidden>
+      <div class="modal record" role="dialog" aria-label="でんしゃ ずかん">
+        <h3>📚 でんしゃ ずかん</h3>
+        <p class="lead">ほぞんした でんしゃは、ほかの マップでも つかえるよ！</p>
+        <div id="trainLibList" style="display:flex; flex-direction:column; gap:8px; max-height:48dvh; overflow-y:auto;"></div>
+        <div class="record-file" style="margin-top:10px;">
+          <div class="slot-actions">
+            <button class="slot-btn" id="trainLibExportBtn" type="button">⬇️ ずかんを 書き出す</button>
+            <button class="slot-btn" id="trainLibImportBtn" type="button">⬆️ ずかんを いれる</button>
+          </div>
+          <input type="file" id="trainLibFile" accept="application/json,.json" hidden />
+        </div>
+        <button class="big-btn sub" id="trainLibClose" type="button" style="width:100%; margin-top:10px;">とじる</button>
+      </div>
+    </div>
+    <div class="modal-bg" id="faceLibModal" hidden>
+      <div class="modal record" role="dialog" aria-label="かお ずかん">
+        <h3>😊 かお ずかん</h3>
+        <p class="lead">ほぞんした かおは、ほかの でんしゃや マップでも つかえるよ！</p>
+        <div id="faceLibList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(128px, 1fr)); gap:10px; max-height:48dvh; overflow-y:auto;"></div>
+        <div class="record-file" style="margin-top:10px;">
+          <div class="slot-actions">
+            <button class="slot-btn" id="faceLibExportBtn" type="button">⬇️ ずかんを 書き出す</button>
+            <button class="slot-btn" id="faceLibImportBtn" type="button">⬆️ ずかんを いれる</button>
+          </div>
+          <input type="file" id="faceLibFile" accept="application/json,.json" hidden />
+        </div>
+        <button class="big-btn sub" id="faceLibClose" type="button" style="width:100%; margin-top:10px;">とじる</button>
       </div>
     </div>
     <div class="modal-bg" id="confirmModal" hidden>
@@ -3161,19 +3199,81 @@
         return true;
       }
 
+      /* ---------- IndexedDB 大容量ほぞんヘルパー（失敗時は自動でフォールバック） ---------- */
+      var IDB_NAME = 'densha-town-db', IDB_STORE = 'kv', idbPromise = null;
+      function openIDB() {
+        if (idbPromise) return idbPromise;
+        idbPromise = new Promise(function (resolve) {
+          try {
+            if (!window.indexedDB) { resolve(null); return; }
+            var req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              var db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+            };
+            req.onsuccess = function (e) { resolve(e.target.result); };
+            req.onerror = function () { resolve(null); };
+          } catch (e) { resolve(null); }
+        });
+        return idbPromise;
+      }
+      function idbGet(k) {
+        return openIDB().then(function (db) {
+          if (!db) return null;
+          return new Promise(function (resolve) {
+            try {
+              var tx = db.transaction(IDB_STORE, 'readonly');
+              var req = tx.objectStore(IDB_STORE).get(k);
+              req.onsuccess = function () { resolve(req.result !== undefined ? req.result : null); };
+              req.onerror = function () { resolve(null); };
+            } catch (e) { resolve(null); }
+          });
+        });
+      }
+      function idbSet(k, val) {
+        return openIDB().then(function (db) {
+          if (!db) return false;
+          return new Promise(function (resolve) {
+            try {
+              var tx = db.transaction(IDB_STORE, 'readwrite');
+              tx.objectStore(IDB_STORE).put(val, k);
+              tx.oncomplete = function () { resolve(true); };
+              tx.onerror = function () { resolve(false); };
+            } catch (e) { resolve(false); }
+          });
+        });
+      }
+
       var SLOT_KEY = 'densha-course-slots-v1';
-      var slots = [null, null, null];
+      var SLOT_MAX = 20;
+      var slots = new Array(SLOT_MAX).fill(null);
       function loadSlots() {
         try {
           var raw = localStorage.getItem(SLOT_KEY);
-          if (!raw) return;
-          var arr = JSON.parse(raw);
-          if (Array.isArray(arr)) for (var i = 0; i < 3; i++) slots[i] = arr[i] || null;
+          if (raw) {
+            var arr = JSON.parse(raw);
+            if (Array.isArray(arr)) for (var i = 0; i < Math.min(arr.length, SLOT_MAX); i++) slots[i] = arr[i] || null;
+          }
         } catch (e) {}
+        idbGet('slots-v2').then(function (arr) {
+          if (Array.isArray(arr)) {
+            for (var i = 0; i < Math.min(arr.length, SLOT_MAX); i++) {
+              if (arr[i]) slots[i] = arr[i];
+            }
+            if (!recordModal.hidden) renderSlots();
+          } else {
+            // 初回は旧 localStorage の内容を IndexedDB にも移しておく
+            if (slots.some(Boolean)) idbSet('slots-v2', slots);
+          }
+        });
       }
       function persistSlots() {
-        try { localStorage.setItem(SLOT_KEY, JSON.stringify(slots)); return true; }
-        catch (e) { return false; }
+        // 大容量データは IndexedDB に保存し、localStorage には先頭3件が収まる範囲で互換バックアップ
+        idbSet('slots-v2', slots).then(function (ok) {
+          if (!ok) toast('⚠️ ほぞんが いっぱいかも');
+        });
+        try { localStorage.setItem(SLOT_KEY, JSON.stringify(slots.slice(0, 3))); } catch (e) {}
+        return true;
       }
       loadSlots();
 
@@ -3215,60 +3315,75 @@
       function renderSlots() {
         var list = document.getElementById('slotList');
         list.innerHTML = '';
+        var usedCount = slots.filter(Boolean).length;
+        var countInfo = document.createElement('div');
+        countInfo.style.cssText = 'font-size:12px;font-weight:700;color:#5a7184;text-align:right;margin-bottom:6px;';
+        countInfo.textContent = 'ほぞんちゅう： ' + usedCount + ' / ' + SLOT_MAX + ' こ';
+        list.appendChild(countInfo);
+
+        var firstEmpty = -1;
         slots.forEach(function (s, i) {
-          var card = document.createElement('div');
           if (!s) {
-            card.className = 'slot-card empty';
-            var et = document.createElement('p');
-            et.className = 'slot-empty-txt';
-            et.textContent = 'きろく ' + (i + 1) + '： からっぽ';
-            var sb = document.createElement('button');
-            sb.className = 'slot-btn save';
-            sb.textContent = '💾 いまを ほぞん';
-            sb.addEventListener('click', function () { openSlotName(i); });
-            card.appendChild(et); card.appendChild(sb);
-          } else {
-            card.className = 'slot-card';
-            var nm = document.createElement('div');
-            nm.className = 'slot-name';
-            nm.textContent = s.name || 'きろく';
-            var meta = document.createElement('div');
-            meta.className = 'slot-meta';
-            meta.textContent = fmtDateTime(s.savedAt || s.data.at || Date.now()) + '　' + slotSummary(s);
-            var acts = document.createElement('div');
-            acts.className = 'slot-actions';
-            var rb = document.createElement('button');
-            rb.className = 'slot-btn restore';
-            rb.textContent = '▶️ もどす';
-            rb.addEventListener('click', function () {
-              askConfirm('「' + escapeHtml(s.name || 'きろく') + '」に もどす？<br />いまの マップは 上書きされるよ。<br />のこしたい ときは、先に べつの きろくへ ほぞんしてね', function () {
-                recordModal.hidden = true;
-                applyAndPlay(s.data, '💾 「' + (s.name || 'きろく') + '」に もどしたよ！');
-              });
-            });
-            var ob = document.createElement('button');
-            ob.className = 'slot-btn small';
-            ob.textContent = '💾 うわがき';
-            ob.addEventListener('click', function () {
-              askConfirm('「' + escapeHtml(s.name || 'きろく') + '」に いまの 状態で うわがきする？<br />まえの きろくは きえるよ', function () { openSlotName(i); });
-            });
-            var db = document.createElement('button');
-            db.className = 'slot-btn small';
-            db.textContent = '🗑️ けす';
-            db.addEventListener('click', function () {
-              askConfirm('「' + escapeHtml(s.name || 'きろく') + '」を けす？', function () {
-                slots[i] = null;
-                persistSlots();
-                renderSlots();
-                toast('🗑️ きろくを けしたよ');
-                tone(500, 0.07, 'sine', 0.1);
-              });
-            });
-            acts.appendChild(rb); acts.appendChild(ob); acts.appendChild(db);
-            card.appendChild(nm); card.appendChild(meta); card.appendChild(acts);
+            if (firstEmpty < 0) firstEmpty = i;
+            return;
           }
+          var card = document.createElement('div');
+          card.className = 'slot-card';
+          var nm = document.createElement('div');
+          nm.className = 'slot-name';
+          nm.textContent = (i + 1) + '. ' + (s.name || 'きろく');
+          var meta = document.createElement('div');
+          meta.className = 'slot-meta';
+          meta.textContent = fmtDateTime(s.savedAt || s.data.at || Date.now()) + '　' + slotSummary(s);
+          var acts = document.createElement('div');
+          acts.className = 'slot-actions';
+          var rb = document.createElement('button');
+          rb.className = 'slot-btn restore';
+          rb.textContent = '▶️ もどす';
+          rb.addEventListener('click', function () {
+            askConfirm('「' + escapeHtml(s.name || 'きろく') + '」に もどす？<br />いまの マップは 上書きされるよ。<br />のこしたい ときは、先に べつの きろくへ ほぞんしてね', function () {
+              recordModal.hidden = true;
+              applyAndPlay(s.data, '💾 「' + (s.name || 'きろく') + '」に もどしたよ！');
+            });
+          });
+          var ob = document.createElement('button');
+          ob.className = 'slot-btn small';
+          ob.textContent = '💾 うわがき';
+          ob.addEventListener('click', function () {
+            askConfirm('「' + escapeHtml(s.name || 'きろく') + '」に いまの 状態で うわがきする？<br />まえの きろくは きえるよ', function () { openSlotName(i); });
+          });
+          var db = document.createElement('button');
+          db.className = 'slot-btn small';
+          db.textContent = '🗑️ けす';
+          db.addEventListener('click', function () {
+            askConfirm('「' + escapeHtml(s.name || 'きろく') + '」を けす？', function () {
+              slots[i] = null;
+              persistSlots();
+              renderSlots();
+              toast('🗑️ きろくを けしたよ');
+              tone(500, 0.07, 'sine', 0.1);
+            });
+          });
+          acts.appendChild(rb); acts.appendChild(ob); acts.appendChild(db);
+          card.appendChild(nm); card.appendChild(meta); card.appendChild(acts);
           list.appendChild(card);
         });
+
+        if (firstEmpty >= 0) {
+          var eCard = document.createElement('div');
+          eCard.className = 'slot-card empty';
+          var et = document.createElement('p');
+          et.className = 'slot-empty-txt';
+          et.textContent = 'あたらしい きろく（' + (firstEmpty + 1) + ' ばんめ）';
+          var sb = document.createElement('button');
+          sb.className = 'slot-btn save';
+          sb.textContent = '💾 いまを ほぞん';
+          (function (idx) {
+            sb.addEventListener('click', function () { openSlotName(idx); });
+          })(firstEmpty);
+          eCard.appendChild(et); eCard.appendChild(sb);
+          list.appendChild(eCard);
+        }
       }
       function escapeHtml(str) {
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -7570,6 +7685,335 @@
         toast('🚃 あたらしい でんしゃが きたよ！');
         syncColorRow(); syncShapeRow(); drawPreview(); renderTrainList();
         saveSoon();
+      });
+
+      /* ---------- でんしゃ ずかん ＆ かお ずかん（ほかの マップでも つかえる ほぞん・よみこみ） ---------- */
+      var TRAIN_CAT_KEY = 'densha-train-catalog-v1';
+      var FACE_CAT_KEY = 'densha-face-catalog-v1';
+      var trainCatalog = [];
+      var faceCatalog = [];
+
+      function loadCatalogs() {
+        try {
+          var tc = JSON.parse(localStorage.getItem(TRAIN_CAT_KEY) || 'null');
+          if (Array.isArray(tc)) trainCatalog = tc;
+        } catch (e) {}
+        try {
+          var fc = JSON.parse(localStorage.getItem(FACE_CAT_KEY) || 'null');
+          if (Array.isArray(fc)) faceCatalog = fc;
+        } catch (e) {}
+        idbGet('train-catalog-v1').then(function (arr) {
+          if (Array.isArray(arr) && arr.length >= trainCatalog.length) {
+            trainCatalog = arr;
+            if (!document.getElementById('trainLibModal').hidden) renderTrainLib();
+          } else if (trainCatalog.length) {
+            idbSet('train-catalog-v1', trainCatalog);
+          }
+        });
+        idbGet('face-catalog-v1').then(function (arr) {
+          if (Array.isArray(arr) && arr.length >= faceCatalog.length) {
+            faceCatalog = arr;
+            if (!document.getElementById('faceLibModal').hidden) renderFaceLib();
+          } else if (faceCatalog.length) {
+            idbSet('face-catalog-v1', faceCatalog);
+          }
+        });
+      }
+      function persistTrainCatalog() {
+        idbSet('train-catalog-v1', trainCatalog);
+        try { localStorage.setItem(TRAIN_CAT_KEY, JSON.stringify(trainCatalog)); } catch (e) {}
+      }
+      function persistFaceCatalog() {
+        idbSet('face-catalog-v1', faceCatalog);
+        try { localStorage.setItem(FACE_CAT_KEY, JSON.stringify(faceCatalog)); } catch (e) {}
+      }
+      loadCatalogs();
+
+      function snapshotTrainDesign(tr) {
+        return {
+          id: 'tr_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          name: tr.name || 'れっしゃ',
+          savedAt: Date.now(),
+          color: tr.color,
+          shape: tr.shape || 'normal',
+          winShape: tr.winShape || 'rect',
+          cars: tr.cars || 2,
+          parts: deepCopy(normalizeParts(tr.parts)),
+          stripe: deepCopy(normalizeStripe(tr.stripe)),
+          face: tr.face || defaultFaceURL(),
+          faceStamps: Array.isArray(tr.faceStamps) ? deepCopy(tr.faceStamps) : null,
+          facePen: tr.facePen || null
+        };
+      }
+
+      function applyTrainDesign(tr, item) {
+        tr.color = item.color || TRAIN_COLORS[0];
+        tr.shape = item.shape || 'normal';
+        tr.winShape = item.winShape || 'rect';
+        tr.cars = item.cars || 2;
+        tr.parts = normalizeParts(deepCopy(item.parts));
+        tr.stripe = normalizeStripe(deepCopy(item.stripe));
+        tr.face = item.face || defaultFaceURL();
+        tr.faceCv = makeFaceCanvas(tr.face);
+        tr.faceStamps = Array.isArray(item.faceStamps) ? deepCopy(item.faceStamps) : null;
+        tr.facePen = item.facePen || null;
+        if (item.name) tr.name = String(item.name).slice(0, 10);
+      }
+
+      function renderTrainLib() {
+        var list = document.getElementById('trainLibList');
+        list.innerHTML = '';
+        if (!trainCatalog.length) {
+          var emp = document.createElement('p');
+          emp.style.cssText = 'text-align:center;color:#5a7184;padding:18px 8px;font-weight:700;';
+          emp.textContent = 'まだ ずかんに ないよ。「📚 ずかんに ほぞん」で いれてね！';
+          list.appendChild(emp);
+          return;
+        }
+        trainCatalog.forEach(function (item, idx) {
+          var card = document.createElement('div');
+          card.className = 'slot-card';
+          var top = document.createElement('div');
+          top.style.cssText = 'display:flex;align-items:center;gap:10px;';
+          var cv = document.createElement('canvas');
+          cv.width = 140; cv.height = 60;
+          cv.style.cssText = 'background:#bfe6ff;border-radius:10px;flex:none;';
+          var dummy = {
+            color: item.color, shape: item.shape || 'normal', winShape: item.winShape || 'rect',
+            parts: normalizeParts(item.parts), stripe: normalizeStripe(item.stripe),
+            faceCv: makeFaceCanvas(item.face || defaultFaceURL())
+          };
+          drawTrainSide(cv.getContext('2d'), 8, 12, 124, 38, dummy);
+          var info = document.createElement('div');
+          info.style.cssText = 'flex:1;min-width:0;';
+          var nm = document.createElement('div');
+          nm.className = 'slot-name';
+          nm.textContent = item.name || 'れっしゃ';
+          var meta = document.createElement('div');
+          meta.className = 'slot-meta';
+          meta.textContent = (item.cars || 2) + 'りょう　' + fmtDateTime(item.savedAt || Date.now());
+          info.appendChild(nm); info.appendChild(meta);
+          top.appendChild(cv); top.appendChild(info);
+
+          var acts = document.createElement('div');
+          acts.className = 'slot-actions';
+          var bApply = document.createElement('button');
+          bApply.className = 'slot-btn restore';
+          bApply.textContent = '🎨 このかたちに する';
+          bApply.addEventListener('click', function () {
+            var tr = curTrain();
+            if (!tr) return;
+            applyTrainDesign(tr, item);
+            document.getElementById('trainLibModal').hidden = true;
+            syncColorRow(); syncShapeRow(); syncStampMode(); drawPreview(); renderTrainList();
+            saveSoon();
+            sndBuy();
+            toast('🎨 ずかんの でんしゃに したよ！');
+          });
+          var bAdd = document.createElement('button');
+          bAdd.className = 'slot-btn save';
+          bAdd.textContent = '➕ ふやす（💰300）';
+          bAdd.addEventListener('click', function () {
+            if (trains.length >= MAX_TRAINS) { toast('でんしゃは ' + MAX_TRAINS + ' だいまでだよ'); return; }
+            if (!Object.keys(rails).length) { toast('まず レールを おいてね'); return; }
+            if (!canPay(COSTS.train)) { cantMsg(); return; }
+            pay(COSTS.train);
+            var ntr = newTrain(item.color || TRAIN_COLORS[0], item.name || '', item.face, item.shape, item.parts, item.stripe, item.faceStamps, item.facePen);
+            ntr.winShape = item.winShape || 'rect';
+            ntr.cars = item.cars || 2;
+            trains.push(ntr);
+            selTrain = trains.length - 1;
+            spawnTrain(ntr, selTrain);
+            document.getElementById('trainLibModal').hidden = true;
+            syncColorRow(); syncShapeRow(); drawPreview(); renderTrainList();
+            saveSoon();
+            sndBuy();
+            toast('🚃 ずかんから でんしゃが きたよ！');
+          });
+          var bDel = document.createElement('button');
+          bDel.className = 'slot-btn small';
+          bDel.textContent = '🗑️';
+          bDel.addEventListener('click', function () {
+            askConfirm('「' + escapeHtml(item.name || 'れっしゃ') + '」を ずかんから けす？', function () {
+              trainCatalog.splice(idx, 1);
+              persistTrainCatalog();
+              renderTrainLib();
+              toast('🗑️ ずかんから けしたよ');
+            });
+          });
+          acts.appendChild(bApply); acts.appendChild(bAdd); acts.appendChild(bDel);
+          card.appendChild(top); card.appendChild(acts);
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById('saveTrainLibBtn').addEventListener('click', function () {
+        flushSave();
+        var tr = curTrain();
+        if (!tr) return;
+        trainCatalog.unshift(snapshotTrainDesign(tr));
+        persistTrainCatalog();
+        sndBuy();
+        toast('📚 でんしゃ ずかんに ほぞんしたよ！');
+      });
+      document.getElementById('openTrainLibBtn').addEventListener('click', function () {
+        renderTrainLib();
+        document.getElementById('trainLibModal').hidden = false;
+        tone(700, 0.06, 'sine', 0.1);
+      });
+      document.getElementById('trainLibClose').addEventListener('click', function () { document.getElementById('trainLibModal').hidden = true; });
+      document.getElementById('trainLibModal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+
+      document.getElementById('trainLibExportBtn').addEventListener('click', function () {
+        try {
+          var payload = { type: 'densha-train-catalog', version: 1, savedAt: Date.now(), items: trainCatalog };
+          var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = 'densha-zukan.json';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          toast('⬇️ でんしゃ ずかんを 書き出したよ！');
+        } catch (e) { toast('書き出せなかったよ'); }
+      });
+      document.getElementById('trainLibImportBtn').addEventListener('click', function () {
+        document.getElementById('trainLibFile').value = '';
+        document.getElementById('trainLibFile').click();
+      });
+      document.getElementById('trainLibFile').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0]; if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () {
+          try {
+            var o = JSON.parse(rd.result);
+            var arr = (o && o.type === 'densha-train-catalog' && Array.isArray(o.items)) ? o.items : (Array.isArray(o) ? o : null);
+            if (!arr) { toast('でんしゃ ずかんの ファイルじゃないみたい'); return; }
+            trainCatalog = arr.concat(trainCatalog);
+            persistTrainCatalog();
+            renderTrainLib();
+            sndBuy();
+            toast('⬆️ でんしゃ ずかんに ' + arr.length + ' だい いれたよ！');
+          } catch (err) { toast('よみこめなかったよ'); }
+        };
+        rd.readAsText(f);
+      });
+
+      /* ---------- かお ずかん ---------- */
+      function renderFaceLib() {
+        var list = document.getElementById('faceLibList');
+        list.innerHTML = '';
+        if (!faceCatalog.length) {
+          var emp = document.createElement('p');
+          emp.style.cssText = 'grid-column:1/-1;text-align:center;color:#5a7184;padding:18px 8px;font-weight:700;';
+          emp.textContent = 'まだ かおが ないよ。「📚 かおを ずかんに ほぞん」で いれてね！';
+          list.appendChild(emp);
+          return;
+        }
+        faceCatalog.forEach(function (item, idx) {
+          var card = document.createElement('div');
+          card.className = 'slot-card';
+          card.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;';
+          var img = document.createElement('img');
+          img.src = item.face || defaultFaceURL();
+          img.alt = item.name || 'かお';
+          img.style.cssText = 'width:84px;height:84px;border-radius:16px;border:2px solid #cbd5e1;object-fit:cover;background:#fff8ec;';
+          var nm = document.createElement('div');
+          nm.className = 'slot-name';
+          nm.style.fontSize = '13px';
+          nm.textContent = item.name || 'かお';
+          var acts = document.createElement('div');
+          acts.style.cssText = 'display:flex;gap:4px;width:100%;';
+          var bUse = document.createElement('button');
+          bUse.className = 'slot-btn restore';
+          bUse.style.cssText = 'flex:1;padding:6px 4px;font-size:12px;';
+          bUse.textContent = '😊 つかう';
+          bUse.addEventListener('click', function () {
+            var tr = curTrain();
+            if (!tr) return;
+            tr.face = item.face || defaultFaceURL();
+            tr.faceCv = makeFaceCanvas(tr.face);
+            tr.faceStamps = Array.isArray(item.faceStamps) ? deepCopy(item.faceStamps) : null;
+            tr.facePen = item.facePen || null;
+            document.getElementById('faceLibModal').hidden = true;
+            openFaceEditor();
+            drawPreview(); renderTrainDock(); saveSoon();
+            sndBuy();
+            toast('😊 かおを よみこんだよ！');
+          });
+          var bDel = document.createElement('button');
+          bDel.className = 'slot-btn small';
+          bDel.style.cssText = 'padding:6px 8px;font-size:12px;';
+          bDel.textContent = '🗑️';
+          bDel.addEventListener('click', function () {
+            askConfirm('この かおを ずかんから けす？', function () {
+              faceCatalog.splice(idx, 1);
+              persistFaceCatalog();
+              renderFaceLib();
+              toast('🗑️ かおを けしたよ');
+            });
+          });
+          acts.appendChild(bUse); acts.appendChild(bDel);
+          card.appendChild(img); card.appendChild(nm); card.appendChild(acts);
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById('saveFaceLibBtn').addEventListener('click', function () {
+        var tr = curTrain();
+        if (!tr) return;
+        commitFace();
+        faceCatalog.unshift({
+          id: 'fc_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          name: (tr.name ? tr.name + ' のかお' : 'かお ' + (faceCatalog.length + 1)),
+          savedAt: Date.now(),
+          face: tr.face || defaultFaceURL(),
+          faceStamps: Array.isArray(tr.faceStamps) ? deepCopy(tr.faceStamps) : null,
+          facePen: tr.facePen || null
+        });
+        persistFaceCatalog();
+        sndBuy();
+        toast('📚 かおを ずかんに ほぞんしたよ！');
+      });
+      document.getElementById('openFaceLibBtn').addEventListener('click', function () {
+        renderFaceLib();
+        document.getElementById('faceLibModal').hidden = false;
+        tone(700, 0.06, 'sine', 0.1);
+      });
+      document.getElementById('faceLibClose').addEventListener('click', function () { document.getElementById('faceLibModal').hidden = true; });
+      document.getElementById('faceLibModal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+
+      document.getElementById('faceLibExportBtn').addEventListener('click', function () {
+        try {
+          var payload = { type: 'densha-face-catalog', version: 1, savedAt: Date.now(), items: faceCatalog };
+          var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = 'kao-zukan.json';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          toast('⬇️ かお ずかんを 書き出したよ！');
+        } catch (e) { toast('書き出せなかったよ'); }
+      });
+      document.getElementById('faceLibImportBtn').addEventListener('click', function () {
+        document.getElementById('faceLibFile').value = '';
+        document.getElementById('faceLibFile').click();
+      });
+      document.getElementById('faceLibFile').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0]; if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () {
+          try {
+            var o = JSON.parse(rd.result);
+            var arr = (o && o.type === 'densha-face-catalog' && Array.isArray(o.items)) ? o.items : (Array.isArray(o) ? o : null);
+            if (!arr) { toast('かお ずかんの ファイルじゃないみたい'); return; }
+            faceCatalog = arr.concat(faceCatalog);
+            persistFaceCatalog();
+            renderFaceLib();
+            sndBuy();
+            toast('⬆️ かお ずかんに ' + arr.length + ' こ いれたよ！');
+          } catch (err) { toast('よみこめなかったよ'); }
+        };
+        rd.readAsText(f);
       });
 
       /* ---------- かおをかく ---------- */
