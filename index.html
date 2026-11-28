@@ -751,7 +751,7 @@
           <button class="tbtn tool big-rail" data-tool="c"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M6 22 A16 16 0 0 1 38 6" fill="none" stroke="#b08968" stroke-width="7"/><path d="M6 22 A16 16 0 0 1 38 6" fill="none" stroke="#8d99ae" stroke-width="2" stroke-dasharray="3 4"/></svg><span class="lb">カーブ</span><span class="cost">💰5 🪵1 🔩1</span></button>
           <button class="tbtn tool big-rail" data-tool="p"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12 H38 M20 12 L34 3" fill="none" stroke="#b08968" stroke-width="6"/><path d="M2 12 H38 M20 12 L34 3" fill="none" stroke="#8d99ae" stroke-width="2" stroke-dasharray="3 4"/><circle cx="20" cy="12" r="3.4" fill="#ff8a3d"/></svg><span class="lb">わかれみち</span><span class="cost">💰5 🪵1 🔩1</span></button>
           <button class="tbtn tool" data-tool="rot"><span class="big-emoji">🔄</span><span class="lb">まわす</span></button>
-          <button class="tbtn tool" data-tool="e"><svg viewBox="0 0 40 24" aria-hidden="true"><rect x="7" y="6" width="22" height="13" rx="3" fill="#ff9fb2" stroke="#d63d5c" stroke-width="2" transform="rotate(-8 18 12)"/><rect x="22" y="5" width="9" height="13" rx="2" fill="#cfe3f2" transform="rotate(-8 18 12)"/></svg><span class="lb">けしゴム</span></button>
+          <button class="tbtn tool" data-tool="e"><svg viewBox="0 0 40 24" aria-hidden="true"><rect x="7" y="6" width="22" height="13" rx="3" fill="#ff9fb2" stroke="#d63d5c" stroke-width="2" transform="rotate(-8 18 12)"/><rect x="22" y="5" width="9" height="13" rx="2" fill="#cfe3f2" transform="rotate(-8 18 12)"/></svg><span class="lb">けす</span></button>
         </div>
 
         <div class="toolbar" id="toolsBuild" role="group" aria-label="たてものの どうぐ" hidden>
@@ -777,18 +777,19 @@
           <button class="tbtn tool" data-tool="b:park" data-page="3"><span class="big-emoji">🌳</span><span class="lb">こうえん</span><span class="cost">💰100</span></button>
           <button class="tbtn tool" data-tool="b:ferris" data-page="3"><span class="big-emoji">🎡</span><span class="lb">かんらんしゃ</span><span class="cost">💰600</span></button>
           <button class="tbtn tool tool-fixed" data-tool="move"><span class="big-emoji">✋</span><span class="lb">うごかす</span></button>
-          <button class="tbtn tool tool-fixed" data-tool="e"><svg viewBox="0 0 40 24" aria-hidden="true"><rect x="7" y="6" width="22" height="13" rx="3" fill="#ff9fb2" stroke="#d63d5c" stroke-width="2" transform="rotate(-8 18 12)"/><rect x="22" y="5" width="9" height="13" rx="2" fill="#cfe3f2" transform="rotate(-8 18 12)"/></svg><span class="lb">けしゴム</span></button>
+          <button class="tbtn tool tool-fixed" data-tool="e"><svg viewBox="0 0 40 24" aria-hidden="true"><rect x="7" y="6" width="22" height="13" rx="3" fill="#ff9fb2" stroke="#d63d5c" stroke-width="2" transform="rotate(-8 18 12)"/><rect x="22" y="5" width="9" height="13" rx="2" fill="#cfe3f2" transform="rotate(-8 18 12)"/></svg><span class="lb">けす</span></button>
         </div>
 
         <div class="toolbar" id="toolsCrew" role="group" aria-label="はたらく ひとと きかい" hidden>
           <button class="tbtn tool" data-tool="w:cutter"><span class="big-emoji">🪓</span><span class="lb">きをきるひと</span><span class="cost">💰120 🪵</span></button>
           <button class="tbtn tool" data-tool="w:excavator"><span class="big-emoji">⛏️</span><span class="lb">ほるきかい</span><span class="cost">💰250 🪨🔩</span></button>
           <button class="tbtn tool" data-tool="w:bulldozer"><span class="big-emoji">🚜</span><span class="lb">ブルドーザー</span><span class="cost">💰300 💥1かい</span></button>
-          <button class="tbtn tool" data-tool="e"><svg viewBox="0 0 40 24" aria-hidden="true"><rect x="7" y="6" width="22" height="13" rx="3" fill="#ff9fb2" stroke="#d63d5c" stroke-width="2" transform="rotate(-8 18 12)"/><rect x="22" y="5" width="9" height="13" rx="2" fill="#cfe3f2" transform="rotate(-8 18 12)"/></svg><span class="lb">けしゴム</span></button>
+          <button class="tbtn tool" data-tool="w:move"><span class="big-emoji">✋</span><span class="lb">うごかす</span></button>
+          <button class="tbtn tool" data-tool="e"><svg viewBox="0 0 40 24" aria-hidden="true"><rect x="7" y="6" width="22" height="13" rx="3" fill="#ff9fb2" stroke="#d63d5c" stroke-width="2" transform="rotate(-8 18 12)"/><rect x="22" y="5" width="9" height="13" rx="2" fill="#cfe3f2" transform="rotate(-8 18 12)"/></svg><span class="lb">けす</span></button>
         </div>
 
           <div class="done-row">
-            <button class="done-btn doneBuild">✅ できた！</button>
+            <button class="done-btn doneBuild">✅ OK</button>
           </div>
           </div>
           <div class="build-pager" id="buildPager" hidden>
@@ -889,7 +890,7 @@
             <div class="pens" id="penRow" role="group" aria-label="ペンの いろ"></div>
             <div class="pens" role="group" aria-label="かおの どうぐ">
               <button class="sbtn mode on" data-mode="pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z" fill="#ffd23f" stroke="#8a6d00" stroke-width="1.6"/></svg><span class="lb">ペン</span></button>
-              <button class="sbtn mode" data-mode="eraser"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="14" height="9" rx="2" fill="#ff9fb2" stroke="#d63d5c" stroke-width="1.6" transform="rotate(-10 11 12)"/></svg><span class="lb">けしゴム</span></button>
+              <button class="sbtn mode" data-mode="eraser"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="14" height="9" rx="2" fill="#ff9fb2" stroke="#d63d5c" stroke-width="1.6" transform="rotate(-10 11 12)"/></svg><span class="lb">けす</span></button>
               <button class="sbtn mode" data-mode="move"><span class="big-emoji">✋</span><span class="lb">うごかす</span></button>
               <button class="sbtn stamp" data-stamp="eye"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="5" ry="8" fill="#23405a"/><circle cx="14" cy="8" r="2" fill="#fff"/></svg><span class="lb">め</span></button>
               <button class="sbtn stamp" data-stamp="eyes"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="7" cy="12" rx="3" ry="6" fill="#23405a"/><ellipse cx="17" cy="12" rx="3" ry="6" fill="#23405a"/><circle cx="8" cy="9" r="1.2" fill="#fff"/><circle cx="18" cy="9" r="1.2" fill="#fff"/></svg><span class="lb">りょうめ</span></button>
@@ -906,9 +907,9 @@
               <span class="stripe-label">えらんだ スタンプ</span>
               <button class="sbtn" id="faceBiggerBtn"><span class="big-emoji">➕</span><span class="lb">おおきく</span></button>
               <button class="sbtn" id="faceSmallerBtn"><span class="big-emoji">➖</span><span class="lb">ちいさく</span></button>
-              <button class="sbtn" id="faceDelBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="14" height="9" rx="2" fill="#ff9fb2" stroke="#d63d5c" stroke-width="1.6" transform="rotate(-10 11 12)"/></svg><span class="lb">けす</span></button>
+              <button class="sbtn" id="faceDelBtn"><span class="big-emoji">🗑️</span><span class="lb">すてる</span></button>
             </div>
-            <p class="stamp-hint">スタンプは おいた あとも へんしゅう できるよ： ✋うごかす で タップして えらび、ドラッグで うごかす。おおきさは ➕➖、えらんでいるときに ●の いろを タップすると スタンプの いろも かわるよ。けす ときは けしゴムで スタンプを タップ</p>
+            <p class="stamp-hint">スタンプは おいた あとも へんしゅう できるよ： ✋うごかす で タップして えらび、ドラッグで うごかす。おおきさは ➕➖、えらんでいるときに ●の いろを タップすると スタンプの いろも かわるよ。けす ときは けすを えらんで スタンプを タップ（えらんだ スタンプは 🗑️すてる でも けせるよ）</p>
           </div>
         </div>
       </section>
@@ -1274,6 +1275,7 @@
       var hoverCell = null;  // マウスで さしている マス（おく まえの ゆうれい表示）
       var movingV = null;    // うごかし中の たてものの 見た目（v）
       var movingExtra = null; // うごかし中の たてものの 工事の ようす（uc）と 自動の しるし（auto）
+      var movingW = null;     // ✋で もっている なかま {kind, ph, x, y}（x,y は もとの マス）
       // つぎに たてる たてものの 見た目（いえの かたち・いろ）。たてる たびに ランダムで かわる
       function rollV() { return Math.round(Math.random() * 1000) / 1000; }
       var nextBuildV = rollV();
@@ -2339,7 +2341,7 @@
       var lastEnvKey = '';
       function notifyEnvIfChanged(force) {
         try {
-          var es = envState(), k = es.time + (es.rain ? '+rain' : '');
+          var es = envState(), k = es.time + (es.rain ? '+rain' : '') + (es.snow ? '+snow' : '');
           if (!force && k === lastEnvKey) return;
           lastEnvKey = k;
           if (typeof soundEnv === 'function') soundEnv(es);
@@ -2407,10 +2409,11 @@
       }
       function drawTree(g, cx, cy, s, kind) {
         if (LOD) {
-          g.fillStyle = kind === 'sakura' ? '#ffb3c9' : kind === 'pine' ? '#2e8b57' : '#46a853';
+          g.fillStyle = snowMix(kind === 'sakura' ? '#ffb3c9' : kind === 'pine' ? '#2e8b57' : '#46a853');
           g.beginPath(); g.arc(cx, cy, s * 0.34, 0, 7); g.fill();
           return;
         }
+        var snowCap = clamp((snowCover - 0.2) / 0.5, 0, 1);
         // かげ・みき・はっぱ（くらい→あかるいの 3だんかい）で ふっくら みせる
         g.fillStyle = 'rgba(25, 60, 30, 0.22)';
         g.beginPath(); g.ellipse(cx + s * 0.07, cy + s * 0.44, s * 0.32, s * 0.1, 0, 0, 7); g.fill();
@@ -2425,6 +2428,10 @@
             g.beginPath(); g.moveTo(cx, yy); g.lineTo(cx + w / 2, yy); g.lineTo(cx, yy - hh); g.closePath(); g.fill();
             g.fillStyle = 'rgba(255,255,255,0.14)';
             g.beginPath(); g.moveTo(cx - w * 0.3, yy - hh * 0.2); g.lineTo(cx - w * 0.05, yy - hh * 0.2); g.lineTo(cx, yy - hh); g.closePath(); g.fill();
+            if (snowCap > 0) {
+              g.fillStyle = 'rgba(250,252,255,' + (0.95 * snowCap).toFixed(2) + ')';
+              g.beginPath(); g.moveTo(cx - w * 0.22, yy - hh * 0.42); g.lineTo(cx, yy - hh); g.lineTo(cx + w * 0.22, yy - hh * 0.42); g.quadraticCurveTo(cx, yy - hh * 0.32, cx - w * 0.22, yy - hh * 0.42); g.fill();
+            }
           }
           return;
         }
@@ -2443,6 +2450,12 @@
         g.fill();
         g.fillStyle = light;
         g.beginPath(); g.arc(cx - s * 0.12, cy - s * 0.17, s * 0.12, 0, 7); g.fill();
+        if (snowCap > 0) {
+          g.fillStyle = 'rgba(250,252,255,' + (0.95 * snowCap).toFixed(2) + ')';
+          g.beginPath(); g.ellipse(cx - s * 0.04, cy - s * 0.27, s * 0.27, s * 0.12, 0, Math.PI, 0); g.quadraticCurveTo(cx, cy - s * 0.2, cx - s * 0.31, cy - s * 0.27); g.fill();
+          g.beginPath(); g.ellipse(cx - s * 0.22, cy - s * 0.02, s * 0.13, s * 0.06, 0, Math.PI, 0); g.fill();
+          g.beginPath(); g.ellipse(cx + s * 0.2, cy, s * 0.13, s * 0.06, 0, Math.PI, 0); g.fill();
+        }
         if (sak) {
           g.fillStyle = '#ffffff';
           [[0.14, -0.2], [-0.22, 0.06], [0.2, 0.1], [0.02, 0.0]].forEach(function (p) { g.beginPath(); g.arc(cx + s * p[0], cy + s * p[1], s * 0.035, 0, 7); g.fill(); });
@@ -3912,7 +3925,7 @@
       function drawMountainTile(g, sx, sy, ts, mt, now) {
         var n = mt.n, S = n * ts, v = mt.v;
         // ふもと（下の せんろ＝トンネルを かくす）
-        g.fillStyle = '#8dcf80';
+        g.fillStyle = snowMix('#8dcf80');
         roundRectPath(g, sx, sy, S, S, ts * 0.45); g.fill();
         g.fillStyle = 'rgba(30,50,40,0.18)';
         g.beginPath(); g.ellipse(sx + S * 0.55, sy + S * 0.93, S * 0.5, ts * 0.12 * n, 0, 0, 7); g.fill();
@@ -3984,13 +3997,38 @@
       var DAY_LEN = 600, RAIN_SEG = 180;
       function dayPhase() { return frac(gameSec / DAY_LEN); }
       function timeOfDay() { var p = dayPhase(); return p < 0.18 ? 'morning' : p < 0.58 ? 'day' : p < 0.74 ? 'evening' : 'night'; }
-      function rainAmt() {
+      // ふる もの（あめ／ゆき）の つよさ 0..1。3分ごとに ふるか どうかが きまる
+      function isWinterNow() { var mo = new Date().getMonth(); return mo === 11 || mo === 0 || mo === 1; }
+      function precipAmt() {
         var seg = Math.floor(gameSec / RAIN_SEG);
-        if (hash2(seg * 7 + 3, 77) >= 0.28 || seg === 0) return 0;
+        if (seg === 0 || hash2(seg * 7 + 3, 77) >= (isWinterNow() ? 0.34 : 0.28)) return 0;
         var local = (gameSec % RAIN_SEG) / RAIN_SEG;
         return clamp(Math.min(local, 1 - local) * 6, 0, 1);
       }
-      function envState() { return { time: timeOfDay(), rain: rainAmt() > 0.3 }; }
+      // ゆきに なるか： ふゆ（12〜2月）は ほとんど ゆき、ほかの きせつも たまに ゆき
+      function precipIsSnow() { var seg = Math.floor(gameSec / RAIN_SEG); return hash2(seg * 5 + 11, 91) < (isWinterNow() ? 0.8 : 0.15); }
+      function rainAmt() { var a = precipAmt(); return a > 0 && !precipIsSnow() ? a : 0; }
+      function snowAmt() { var a = precipAmt(); return a > 0 && precipIsSnow() ? a : 0; }
+      function envState() { return { time: timeOfDay(), rain: rainAmt() > 0.3, snow: snowAmt() > 0.3 }; }
+      // つもった ゆき 0..1（ふっている 間に すこしずつ しろく、やむと ゆっくり とける。つくるモード中は とまる）
+      var snowCover = 0;
+      function updateSnowCover(dt) {
+        if (buildMode) return;
+        if (snowAmt() > 0.2) snowCover = Math.min(1, snowCover + dt / 40);
+        else snowCover = Math.max(0, snowCover - dt / 110);
+      }
+      function snowLevel() { return Math.round(snowCover * 5); }
+      var snowMixCache = {};
+      // じめんの いろを ゆきの つもりぐあいで しろく する
+      function snowMix(hex) {
+        var lv = snowLevel();
+        if (!lv) return hex;
+        var ck = hex + lv;
+        if (snowMixCache[ck]) return snowMixCache[ck];
+        var n = parseInt(hex.slice(1), 16), k = lv / 5 * 0.88;
+        var r = (n >> 16) + (242 - (n >> 16)) * k, gg = ((n >> 8) & 255) + (246 - ((n >> 8) & 255)) * k, b = (n & 255) + (250 - (n & 255)) * k;
+        return (snowMixCache[ck] = 'rgb(' + Math.round(r) + ',' + Math.round(gg) + ',' + Math.round(b) + ')');
+      }
       var TINT_KEYS = [
         [0.00, 90, 95, 170, 0.68], [0.08, 255, 205, 165, 0.32], [0.20, 255, 255, 255, 0],
         [0.56, 255, 255, 255, 0], [0.64, 255, 170, 110, 0.45], [0.72, 185, 100, 130, 0.65],
@@ -4030,6 +4068,8 @@
         var aMul = buildMode ? 0.5 : 1;
         // 空の いろ（かけあわせ）
         var a = tn[3] * aMul, rr = tn[0], gg2 = tn[1], bb = tn[2];
+        var snowF = snowAmt();
+        if (snowF > 0) { var sa = 0.25 * snowF; rr = rr * (1 - sa) + 225 * sa; gg2 = gg2 * (1 - sa) + 232 * sa; bb = bb * (1 - sa) + 248 * sa; a = Math.max(a, 0.3 * snowF * aMul); }
         if (rain > 0) { var ra = 0.35 * rain; rr = rr * (1 - ra) + 150 * ra; gg2 = gg2 * (1 - ra) + 160 * ra; bb = bb * (1 - ra) + 180 * ra; a = Math.max(a, 0.4 * rain * aMul); }
         if (a > 0.005) {
           g.save();
@@ -4083,6 +4123,21 @@
           g.restore();
         }
         // あめ
+        if (snowF > 0.01) {
+          // ふわふわ おちる ゆき（ゆらゆら よこにも ゆれる）
+          g.save();
+          g.fillStyle = 'rgba(255,255,255,0.88)';
+          g.beginPath();
+          var sn = Math.round(150 * snowF);
+          for (var si = 0; si < sn; si++) {
+            var spd = 0.025 + hash2(si, 3) * 0.035, sz = 1.4 + hash2(si, 4) * 2.4;
+            var syp = (hash2(si, 6) * (viewH + 20) + now * spd) % (viewH + 20) - 10;
+            var sxp = (hash2(si, 7) * viewW + Math.sin(now / 900 + si) * 14 + now * 0.008) % viewW;
+            g.moveTo(sxp + sz, syp); g.arc(sxp, syp, sz, 0, 7);
+          }
+          g.fill();
+          g.restore();
+        }
         if (rain > 0.01) {
           g.save();
           var n = Math.round(160 * rain);
@@ -4109,14 +4164,14 @@
       var ENV_ICON = { morning: '🌅', day: '☀️', evening: '🌇', night: '🌙' };
       /* ---------- かるく する くふう： ちいさく 見る ときは 地形を 1まいの 絵に して つかいまわし、
          木・せんろ・たてものも かんたんな 形で える ---------- */
-      var LOD = false, terrCache = null, terrCacheRef = null, TC = 12;
+      var LOD = false, terrCache = null, terrCacheRef = null, terrCacheSnow = -1, TC = 12;
       function buildTerrainCache() {
         var cv = document.createElement('canvas');
         cv.width = COLS * TC; cv.height = ROWS * TC;
         var g = cv.getContext('2d'), x, y;
         for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) {
           var tt = terrain[y][x], hv = hash2(x, y), px = x * TC, py = y * TC;
-          g.fillStyle = tt === 'F' ? '#5fae55' : GRASS[Math.floor(hv * 4)];
+          g.fillStyle = snowMix(tt === 'F' ? '#5fae55' : GRASS[Math.floor(hv * 4)]);
           g.fillRect(px, py, TC, TC);
           if (tt === 'F') {
             g.fillStyle = '#2f8a3e'; g.beginPath(); g.arc(px + TC * 0.32, py + TC * 0.4, TC * 0.3, 0, 7); g.arc(px + TC * 0.7, py + TC * 0.62, TC * 0.28, 0, 7); g.fill();
@@ -4139,7 +4194,7 @@
           }
           g.stroke();
         });
-        terrCache = cv; terrCacheRef = terrain;
+        terrCache = cv; terrCacheRef = terrain; terrCacheSnow = snowLevel();
       }
       var LOD_COL = {
         station: ['#d9dde1', '#4361ee'], station_big: ['#d9dde1', '#c8553d'], building: ['#bcd8ea', '#8fa9bf'],
@@ -4316,16 +4371,16 @@
         var x, y;
         LOD = ts < 22;
         if (LOD) {
-          if (terrCacheRef !== terrain || !terrCache) buildTerrainCache();
+          if (terrCacheRef !== terrain || !terrCache || terrCacheSnow !== snowLevel()) buildTerrainCache();
           g.drawImage(terrCache, mx0, my0, COLS * ts, ROWS * ts);
         } else {
         for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) {
           var sx = (x - cam.x) * ts, sy = (y - cam.y) * ts, t = terrain[y][x], hv = hash2(x, y);
           if (t === 'W') {
-            g.fillStyle = GRASS[Math.floor(hv * 4)];
+            g.fillStyle = snowMix(GRASS[Math.floor(hv * 4)]);
             g.fillRect(sx, sy, ts + 1, ts + 1);
           } else if (t === 'F') {
-            g.fillStyle = '#62b357';
+            g.fillStyle = snowMix('#62b357');
             g.fillRect(sx, sy, ts + 1, ts + 1);
             var gr = growth[y][x], sc = ts * (0.5 + gr * 0.45);
             drawTree(g, sx + ts * 0.7, sy + ts * 0.3, sc * 0.85, hv > 0.5 ? 'pine' : 'tree');
@@ -4336,10 +4391,10 @@
               g.beginPath(); g.arc(sx + ts * 0.82, sy + ts * 0.14, ts * 0.05, 0, 7); g.fill();
             }
           } else if (t === 'M') {
-            g.fillStyle = GRASS[Math.floor(hv * 4)];
+            g.fillStyle = snowMix(GRASS[Math.floor(hv * 4)]);
             g.fillRect(sx, sy, ts + 1, ts + 1);
           } else {
-            g.fillStyle = GRASS[Math.floor(hv * 4)];
+            g.fillStyle = snowMix(GRASS[Math.floor(hv * 4)]);
             g.fillRect(sx, sy, ts + 1, ts + 1);
             var ck = key(x, y);
             if (!rails[ck] && !bldMap[ck] && !decor[ck]) {
@@ -4529,6 +4584,16 @@
           g.lineWidth = Math.max(2, ts * 0.06);
           g.strokeRect((moveOrigin.x - cam.x) * ts + 3, (moveOrigin.y - cam.y) * ts + 3, moveOrigin.w * ts - 6, moveOrigin.h * ts - 6);
         }
+        // ✋で もっている なかま： もとの ばしょの わく と、ゆびの ところに うすく
+        if (buildMode === 'crew' && movingW) {
+          g.strokeStyle = 'rgba(255, 138, 61, 0.95)'; g.lineWidth = Math.max(2, ts * 0.06);
+          g.strokeRect((movingW.x - cam.x) * ts + 3, (movingW.y - cam.y) * ts + 3, ts - 6, ts - 6);
+          if (hoverCell) {
+            g.save(); g.globalAlpha = 0.7;
+            drawWorker(g, (hoverCell.x - cam.x) * ts, (hoverCell.y - cam.y) * ts, ts, { kind: movingW.kind, ph: movingW.ph }, now);
+            g.restore();
+          }
+        }
         // えきを おく・うごかす ときは、えきの はんい（いえを かぞえる 4マス）を うすく みせる
         if (ghostKind && isStationKind(ghostKind)) {
           g.save();
@@ -4667,9 +4732,11 @@
             } else if (tool === 'w:bulldozer') {
               // ブルドーザーは こわせる もの（木・岩・鉄くず）だけが 対象
               blocked = !decor[bk];
-            } else if (tool === 'w:cutter' || tool === 'w:excavator') {
+            } else if (tool === 'w:move' && !movingW) {
+              continue;
+            } else if (tool === 'w:cutter' || tool === 'w:excavator' || tool === 'w:move') {
               // なかま： あいていて、しげんが とれる マスだけ OK（いろと えで しめす）
-              var yk = isFreeGrass(x, y) ? workerYieldAt(tool.slice(2), x, y) : null;
+              var yk = isFreeGrass(x, y) ? workerYieldAt(tool === 'w:move' ? movingW.kind : tool.slice(2), x, y) : null;
               blocked = !yk;
               if (yk) {
                 var osx = (x - cam.x) * ts, osy = (y - cam.y) * ts;
@@ -4958,6 +5025,12 @@
       }
       // たてものを もっている ときに やめたら、もとの マスへ もどす
       function cancelMove() {
+        // もっている なかまは もとの マスへ もどす
+        if (movingW) {
+          var mw0 = movingW; movingW = null;
+          if (!hasWorker(mw0.x, mw0.y)) workers.push({ kind: mw0.kind, x: mw0.x, y: mw0.y, ph: mw0.ph });
+          saveSoon();
+        }
         if (!movingB) return;
         if (moveOrigin) {
           var o = moveOrigin, nb = { kind: movingB, w: o.w, h: o.h };
@@ -5098,6 +5171,28 @@
         if (tool.indexOf('w:') === 0) {
           if (isDrag) return;
           var wk = tool.slice(2);
+          if (wk === 'move') {
+            // なかまの うごかし： タップで もちあげ、しげんが とれる あいている マスに おく（むりょう）
+            if (isDrag) return;
+            if (!movingW) {
+              var wi2 = workers.findIndex(function (w) { return w.x === x && w.y === y; });
+              if (wi2 < 0) { toast('✋ うごかす なかまを タップしてね'); return; }
+              var lw = workers.splice(wi2, 1)[0];
+              movingW = { kind: lw.kind, ph: lw.ph, x: lw.x, y: lw.y };
+              sndToggle();
+              return;
+            }
+            if (!isFreeGrass(x, y)) { toast('あいている くさはらに おいてね'); return; }
+            if (!workerYieldAt(movingW.kind, x, y)) {
+              toast(movingW.kind === 'cutter' ? '🌲 はやしの ちかくに おいてね' : '⛰️ いわや やまの ちかくに おいてね');
+              tone(300, 0.12, 'sine', 0.1);
+              return;
+            }
+            workers.push({ kind: movingW.kind, x: x, y: y, ph: movingW.ph });
+            movingW = null;
+            sndPlace(); saveSoon();
+            return;
+          }
           if (wk === 'bulldozer') {
             // ブルドーザーは 使い切り： 木・岩・鉄くずを タップすると 現れて、数秒で こわして 消える（1回ごとに 代金を はらう）
             if (!decor[k]) { toast('こわす ものを タップしてね'); return; }
@@ -5124,7 +5219,7 @@
           saveSoon();
         }
       }
-      /* ---------- もどす／やりなおす（つくるモードの なかで 使える。できた！で リセット） ---------- */
+      /* ---------- もどす／やりなおす（つくるモードの なかで 使える。OK で リセット） ---------- */
       var undoStack = [], redoStack = [], UNDO_MAX = 40;
       function mapState() {
         return JSON.stringify({
@@ -5377,7 +5472,7 @@
           }
           return;
         }
-        if (!movingB) gestureBefore = mapState();
+        if (!movingB && !movingW) gestureBefore = mapState();
         var c = cellFromEvent(e);
         hoverCell = { x: c.x, y: c.y };
         // なぞる方式： 指をおいたら 軌跡の 記録を はじめる（はなした ときに レールへ 整形）
@@ -5475,7 +5570,7 @@
           }
           if (e.pointerType !== 'mouse') hoverCell = null;
           // もどす用： なにか かわっていたら まえの 状態を つむ（✋で もちあげ中は おいた ときに まとめて。えらぶ まち中は えらんだ ときに）
-          if (buildMode && gestureBefore && !movingB && !pendingTrace) {
+          if (buildMode && gestureBefore && !movingB && !movingW && !pendingTrace) {
             if (mapState() !== gestureBefore) pushMapUndo(gestureBefore);
             gestureBefore = null;
           }
@@ -5671,7 +5766,7 @@
         clockVal.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
         notifyEnvIfChanged(false);
         var envIc = document.querySelector('#resClock .ic');
-        if (envIc) { var es = envState(), icTxt = es.rain ? '☔' : ENV_ICON[es.time]; if (envIc.textContent !== icTxt) envIc.textContent = icTxt; }
+        if (envIc) { var es = envState(), icTxt = es.snow ? '❄️' : es.rain ? '☔' : ENV_ICON[es.time]; if (envIc.textContent !== icTxt) envIc.textContent = icTxt; }
       }
 
       var runBtn = document.getElementById('runBtn');
@@ -6055,7 +6150,7 @@
       var STAMP_HINTS = {
         add: '🖊️ つける： スタンプを えらんで でんしゃを タップすると おけるよ（かおの まどには おけない）。ドラッグすると こまかい マス目に そろいながら うごくよ',
         move: '✋ うごかす： おいた スタンプを タップして もちあげて、うごかしたい ばしょを タップしてね（ドラッグでも うごかせるよ）',
-        erase: 'けしゴム： けしたい スタンプを タップしてね'
+        erase: 'けす： けしたい スタンプを タップしてね'
       };
       function syncStampMode() {
         document.querySelectorAll('#stampModeRow .stamp-mode').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-smode') === stampMode); });
@@ -6965,6 +7060,7 @@
           cam.y = clamp(pos.y / TILE - (viewH / ts) / 2, -2, ROWS - 2);
         }
         updateCrossings(dt);
+        updateSnowCover(dt);
         if (!document.getElementById('mapView').hidden) { edgeScrollStep(dt); drawBoard(now); }
         if (!document.getElementById('trainsView').hidden) drawPreview();
         requestAnimationFrame(loop);
