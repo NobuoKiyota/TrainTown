@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Train Horn Studio - 鉄道警笛・ミュージックホーン音響合成シンセサイザー</title>
+<style>
+  :root {
+    --bg-dark: #11151c;
+    --bg-panel: #1b222d;
+    --bg-card: #242d3c;
+    --accent: #00d4ff;
+    --accent-warn: #ff9f1c;
+    --accent-danger: #ff4b4b;
+    --accent-green: #2ec4b6;
+    --text-main: #e8eef5;
+    --text-sub: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+    padding: 16px;
+    line-height: 1.45;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    margin-bottom: 14px;
+    gap: 12px;
+  }
+  .title-group h1 {
+    font-size: 1.25rem;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .title-group p {
+    font-size: 0.8rem;
+    color: var(--text-sub);
+  }
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .preset-btn {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover {
+    border-color: var(--accent);
+    background: #2b384b;
+  }
+  .preset-btn.active {
+    background: rgba(0, 212, 255, 0.18);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 360px 1fr 340px;
+    gap: 14px;
+  }
+  @media (max-width: 1200px) {
+    .main-grid { grid-template-columns: 1fr 1fr; }
+    .col-right { grid-column: span 2; }
+  }
+  @media (max-width: 780px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .col-right { grid-column: span 1; }
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .panel-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel-title span.badge {
+    font-size: 0.72rem;
+    color: var(--text-sub);
+    font-weight: normal;
+    background: var(--bg-card);
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  /*Visualizer & Meter*/
+  .vis-wrap {
+    position: relative;
+    background: #090c10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    height: 130px;
+    overflow: hidden;
+  }
+  #visCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .pressure-bar-wrap {
+    background: #090c10;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .pressure-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    margin-bottom: 5px;
+    color: var(--text-sub);
+  }
+  .pressure-track {
+    height: 12px;
+    background: #1a202c;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+  .pressure-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2ec4b6 0%, #ff9f1c 65%, #ff4b4b 100%);
+    transition: width 0.04s linear;
+  }
+
+  /* Pedals */
+  .pedal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pedal-btn {
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 10px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.05s, box-shadow 0.1s;
+    background: linear-gradient(180deg, #2b3546 0%, #1d2531 100%);
+    color: var(--text-main);
+    box-shadow: 0 4px 0 #0d1117;
+  }
+  .pedal-btn:active, .pedal-btn.pressed {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0d1117;
+  }
+  .pedal-btn.half { border-color: var(--accent-green); }
+  .pedal-btn.half.pressed { background: rgba(46, 196, 182, 0.25); box-shadow: 0 0 12px rgba(46, 196, 182, 0.4); }
+  .pedal-btn.full { border-color: var(--accent-warn); }
+  .pedal-btn.full.pressed { background: rgba(255, 159, 28, 0.28); box-shadow: 0 0 15px rgba(255, 159, 28, 0.5); }
+  .pedal-btn.elec { border-color: var(--accent); }
+  .pedal-btn.elec.pressed { background: rgba(0, 212, 255, 0.25); box-shadow: 0 0 12px rgba(0, 212, 255, 0.4); }
+  .pedal-btn.combined { border-color: var(--accent-danger); }
+  .pedal-btn.combined.pressed { background: rgba(255, 75, 75, 0.28); box-shadow: 0 0 15px rgba(255, 75, 75, 0.5); }
+  .pedal-btn .main-label { font-size: 0.95rem; }
+  .pedal-btn .sub-label { font-size: 0.72rem; color: var(--text-sub); font-weight: normal; }
+
+  .slider-pedal-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .slider-pedal-box label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+    color: var(--accent-warn);
+    font-weight: 600;
+  }
+  #manualValveSlider {
+    width: 100%;
+    height: 22px;
+    accent-color: var(--accent-warn);
+    cursor: grab;
+  }
+
+  /* Controls */
+  .ctrl-group {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ctrl-group-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ctrl-row {
+    display: grid;
+    grid-template-columns: 115px 1fr 56px;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+  }
+  .ctrl-row label {
+    color: var(--text-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ctrl-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .ctrl-row .val {
+    text-align: right;
+    font-family: 'Consolas', monospace;
+    font-size: 0.76rem;
+    color: var(--text-main);
+  }
+  select, input[type="text"], input[type="number"] {
+    background: #131922;
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 0.8rem;
+  }
+
+  /* Music Horn Sequencer */
+  .mh-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary {
+    background: rgba(0, 212, 255, 0.2);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-warn {
+    background: rgba(255, 159, 28, 0.2);
+    border-color: var(--accent-warn);
+    color: #fff;
+  }
+  .btn-danger {
+    background: rgba(255, 75, 75, 0.2);
+    border-color: var(--accent-danger);
+    color: #fff;
+  }
+  .btn-green {
+    background: rgba(46, 196, 182, 0.22);
+    border-color: var(--accent-green);
+    color: #fff;
+  }
+  .mml-textarea {
+    width: 100%;
+    height: 68px;
+    background: #0d1218;
+    color: #a5f3fc;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+    font-family: 'Consolas', monospace;
+    font-size: 0.8rem;
+    resize: vertical;
+    user-select: text;
+  }
+  .step-indicator {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-height: 24px;
+    padding: 4px;
+    background: #0d1218;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+  }
+  .step-chip {
+    font-size: 0.72rem;
+    font-family: monospace;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #1e293b;
+    color: #94a3b8;
+  }
+  .step-chip.playing {
+    background: var(--accent-warn);
+    color: #000;
+    font-weight: bold;
+  }
+
+  /* Export Box */
+  .export-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: rgba(46, 196, 182, 0.07);
+    border: 1px solid var(--accent-green);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .rec-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff4b4b;
+    margin-right: 5px;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+  .toggle-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-group">
+    <h1>🚆 Train Horn Studio <span style="font-size:0.78rem; color:var(--text-sub); font-weight:normal;">― 鉄道警笛・ミュージックホーン物理モデル音響合成</span></h1>
+    <p>キーボード操作: [Space] 空笛フル / [Z] 空笛ハーフ(弱め・かすれ) / [X] 電気笛 / [C] 空笛＋電笛 同時吹鳴 / [M] ミュージックホーン再生</p>
+  </div>
+  <div class="preset-bar" id="presetBar">
+    <button class="preset-btn active" data-preset="aw2_std">国鉄 AW-2 (標準2和音)</button>
+    <button class="preset-btn" data-preset="aw2_cracked">国鉄 AW-2 (冬場・かすれ気味)</button>
+    <button class="preset-btn" data-preset="aw5_single">国鉄 AW-5 (高音単音)</button>
+    <button class="preset-btn" data-preset="jr_223">JR西 223/225系 (空笛+電笛)</button>
+    <button class="preset-btn" data-preset="jr_e233">JR東 E233/E235系 (電子2和音)</button>
+    <button class="preset-btn" data-preset="shinkansen">新幹線 700/N700系 (重厚タイフォン)</button>
+    <button class="preset-btn" data-preset="meitetsu_mh">名鉄 パノラマカー (MH+空笛)</button>
+    <button class="preset-btn" data-preset="odakyu_vse">小田急 ロマンスカー VSE/GSE</button>
+    <button class="preset-btn" data-preset="odakyu_lse">小田急 ロマンスカー LSE/NSE (3連)</button>
+    <button class="preset-btn" data-preset="ef66_freight">EF66/EF210 貨物機関車 (重低音AW-2)</button>
+  </div>
+</header>
+
+<div class="main-grid">
+  <!-- LEFT COLUMN: Performance & Visuals & WAV Export -->
+  <div class="panel">
+    <div class="panel-title">
+      <span>🎛️ 吹鳴コンソール・リアルタイム操作</span>
+      <span class="badge">Web Audio DSP</span>
+    </div>
+
+    <div class="vis-wrap">
+      <canvas id="visCanvas" width="340" height="130"></canvas>
+    </div>
+
+    <div class="pressure-bar-wrap">
+      <div class="pressure-header">
+        <span>空気笛 管内圧力 (Air Pressure)</span>
+        <span id="pressureText">0.00 MPa (0%)</span>
+      </div>
+      <div class="pressure-track">
+        <div class="pressure-fill" id="pressureFill"></div>
+      </div>
+    </div>
+
+    <div class="pedal-grid">
+      <button class="pedal-btn half" id="btnAirHalf">
+        <span class="main-label">🦶 空笛 ハーフ [Z]</span>
+        <span class="sub-label">微開・掠れ音・軽い合図</span>
+      </button>
+      <button class="pedal-btn full" id="btnAirFull">
+        <span class="main-label">🦶 空笛 フル吹鳴 [Space]</span>
+        <span class="sub-label">全開・ピッチ上昇と咆哮</span>
+      </button>
+      <button class="pedal-btn elec" id="btnElec">
+        <span class="main-label">⚡ 電気笛 [X]</span>
+        <span class="sub-label">電子ホーン単体</span>
+      </button>
+      <button class="pedal-btn combined" id="btnCombined">
+        <span class="main-label">🚨 電笛→空笛 連動 [C]</span>
+        <span class="sub-label">電笛と同時に空笛全開</span>
+      </button>
+    </div>
+
+    <div class="slider-pedal-box">
+      <label>
+        <span>🕹️ 足踏みペダル開度スライダー (ドラッグで強弱表現)</span>
+        <span id="pedalSliderVal">0%</span>
+      </label>
+      <input type="range" id="manualValveSlider" min="0" max="1" step="0.01" value="0">
+      <div style="font-size:0.72rem; color:var(--text-sub); margin-top:3px;">
+        ※少しだけ開くと「シュー…」という空気漏れから高次倍音が裏返りながら立ち上がります（離すと0に戻ります）
+      </div>
+    </div>
+
+    <!-- WAV Recorder & One-Shot Exporter -->
+    <div class="export-box">
+      <div class="ctrl-group-title" style="color:var(--accent-green);">
+        <span>💾 WAV書き出し (48kHz / 16bit Stereo)</span>
+        <span id="recTimer" style="font-family:monospace; font-size:0.78rem;">Ready</span>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-danger" id="btnLiveRec" style="flex:1;">⏺️ 手動吹鳴を録音開始</button>
+        <button class="btn btn-green" id="btnQuickExport" style="flex:1;">⚡ ワンショットWAV生成</button>
+      </div>
+      <div class="ctrl-row" style="grid-template-columns: 115px 1fr 48px;">
+        <label>ワンショット秒数</label>
+        <input type="range" id="quickDur" min="0.4" max="5.0" step="0.1" value="1.5">
+        <span class="val" id="quickDurVal">1.5s</span>
+      </div>
+      <div class="ctrl-row" style="grid-template-columns: 115px 1fr;">
+        <label>ワンショット種別</label>
+        <select id="quickMode">
+          <option value="air_full">空気笛 フル吹鳴 (ファーン)</option>
+          <option value="air_short">空気笛 短発カット (ファンッ！)</option>
+          <option value="air_half_to_full">空気笛 弱→強 2段踏み (ヒュァーーン)</option>
+          <option value="elec">電気笛 単体 (ピーン)</option>
+          <option value="combined">電気笛＋空気笛 同時 (パーン)</option>
+          <option value="mh">現在のミュージックホーン全文</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER COLUMN: Air Whistle & Electric Horn Synthesis Parameters -->
+  <div class="panel">
+    <div class="panel-title">
+      <span>🔧 音響合成エンジン・パラメータ (Air & Electric)</span>
+      <span class="badge">倍音・圧力過渡特性</span>
+    </div>
+
+    <!-- Air Whistle (Tyfon) -->
+    <div class="ctrl-group">
+      <div class="ctrl-group-title">
+        <span>🎺 空気笛・タイフォン (AW-2 / AW-5 物理モデル)</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="airEnable" checked> 有効
+        </label>
+      </div>
+      <div class="ctrl-row">
+        <label title="低音側の基本周波数 (AW-2標準は約290〜315Hz)">第1管 周波数 (低)</label>
+        <input type="range" id="airFreq1" min="150" max="900" step="1" value="305">
+        <span class="val" id="airFreq1Val">305Hz</span>
+      </div>
+      <div class="ctrl-row">
+        <label title="高音側の基本周波数 (AW-2標準は約370〜400Hz)">第2管 周波数 (高)</label>
+        <input type="range" id="airFreq2" min="180" max="1100" step="1" value="382">
+        <span class="val" id="airFreq2Val">382Hz</span>
+      </div>
+      <div class="ctrl-row">
+        <label title="0で第1管のみ(単音AW-5等)、0.5で均等2和音">第1/第2管 バランス</label>
+        <input type="range" id="airMix" min="0" max="1" step="0.01" value="0.50">
+        <span class="val" id="airMixVal">50:50</span>
+      </div>
+      <div class="ctrl-row">
+        <label title="2本の管の微小なピッチ揺らぎと干渉うなり">管の個体差デチューン</label>
+        <input type="range" id="airDetune" min="0" max="25" step="0.5" value="4.5">
+        <span class="val" id="airDetuneVal">4.5ct</span>
+      </div>
+      <div class="ctrl-row">
+        <label title="弁を開いてから管内圧力が上がりきるまでの時間">圧力立ち上がり (Attack)</label>
+        <input type="range" id="airAttack" min="0.01" max="0.45" step="0.005" value="0.075">
+        <span class="val" id="airAttackVal">75ms</span>
+      </div>
+      <div class="ctrl-row">
+        <label title="弁を閉じてから残留空気が抜けるまでの時間">減衰・空気抜け (Release)</label>
+        <input type="range" id="airRelease" min="0.03" max="0.60" step="0.01" value="0.14">
+        <span class="val" id="airReleaseVal">140ms</span>
+      </div>
+      <div class="ctrl-row">
+        <label title="吹鳴開始・終了時の低圧時にピッチがぶら下がる量">圧力ピッチベンド幅</label>
+        <input type="range" id="airBend" min="0" max="3.5" step="0.05" value="1.15">
+        <span class="val" id="airBendVal">1.15st</span>
+      </div>
+      <div class="ctrl-row">
+        <label title="低圧時や凍結時に基音が抜けて第2・第3倍音に裏返るかすれ具合">かすれ・倍音裏返り</label>
+        <input type="range" id="airCrack" min="0" max="1" step="0.01" value="0.32">
+        <span class="val" id="airCrackVal">32%</span>
+      </div>
+      <div class="ctrl-row">
+        <label title="振動板の金属的な倍音とブラス特有の歪み感">金属振動板の鋭さ (Brass)</label>
+        <input type="range" id="airBrass" min="0.1" max="1.0" step="0.01" value="0.65">
+        <span class="val" id="airBrassVal">65%</span>
+      </div>
+      <div class="ctrl-row">
+        <label title="噴出する圧縮空気の「シュー／フー」という風切りノイズ">圧縮空気ブレスノイズ</label>
+        <input type="range" id="airBreath" min="0" max="1.0" step="0.01" value="0.28">
+        <span class="val" id="airBreathVal">28%</span>
+      </div>
+      <div class="ctrl-row">
+        <label title="気流の乱れによるピッチと音量の微細な揺れ">気流タービュランス</label>
+        <input type="range" id="airTurb" min="0" max="1.0" step="0.01" value="0.25">
+        <span class="val" id="airTurbVal">25%</span>
+      </div>
+    </div>
+
+    <!-- Electric Horn -->
+    <div class="ctrl-group">
+      <div class="ctrl-group-title">
+        <span>⚡ 電気笛・電子ホーン (Electric Horn)</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="elecEnable" checked> 有効
+        </label>
+      </div>
+      <div class="ctrl-row">
+        <label>第1周波数 (低)</label>
+        <input type="range" id="elecFreq1" min="250" max="1400" step="1" value="587">
+        <span class="val" id="elecFreq1Val">587Hz</span>
+      </div>
+      <div class="ctrl-row">
+        <label>第2周波数 (高)</label>
+        <input type="range" id="elecFreq2" min="300" max="1800" step="1" value="740">
+        <span class="val" id="elecFreq2Val">740Hz</span>
+      </div>
+      <div class="ctrl-row">
+        <label>波形キャラクター</label>
+        <select id="elecWave">
+          <option value="sawtooth">ノコギリ波 (倍音豊か・標準電笛)</option>
+          <option value="square">矩形波 (電子ブザー・硬質)</option>
+          <option value="triangle">三角波＋倍音 (柔らかい電子笛)</option>
+        </select>
+        <span class="val">Wave</span>
+      </div>
+      <div class="ctrl-row">
+        <label>トーン明るさ (LPF)</label>
+        <input type="range" id="elecCutoff" min="800" max="8000" step="50" value="3200">
+        <span class="val" id="elecCutoffVal">3.2kHz</span>
+      </div>
+      <div class="ctrl-row">
+        <label>電笛の音量バランス</label>
+        <input type="range" id="elecGain" min="0" max="1.2" step="0.02" value="0.75">
+        <span class="val" id="elecGainVal">75%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: Music Horn Sequencer & Spatial / Doppler Effects -->
+  <div class="panel col-right">
+    <div class="panel-title">
+      <span>🎵 ミュージックホーン & 空間音響・ドップラー</span>
+      <span class="badge">Sequencer & Ambience</span>
+    </div>
+
+    <!-- Music Horn Sequencer -->
+    <div class="ctrl-group">
+      <div class="ctrl-group-title">
+        <span>🎼 ミュージックホーン・シーケンサー</span>
+        <div style="display:flex; gap:5px;">
+          <button class="btn btn-warn" id="btnMhPlay" style="padding:3px 10px;">▶ 再生 [M]</button>
+          <button class="btn" id="btnMhStop" style="padding:3px 8px;">■ 停止</button>
+        </div>
+      </div>
+
+      <div class="ctrl-row" style="grid-template-columns: 95px 1fr;">
+        <label>メロディ選択</label>
+        <select id="mhPresetSelect">
+          <option value="meitetsu">名鉄 パノラマカー / ミュースカイ (どーけーよー)</option>
+          <option value="odakyu_vse">小田急 ロマンスカー VSE/GSE (補助警報音)</option>
+          <option value="odakyu_lse">小田急 ロマンスカー NSE/LSE/HiSE (3連ホーン)</option>
+          <option value="kintetsu">近鉄 アーバンライナー (電気ホーンメロディ)</option>
+          <option value="keisei">京成 スカイライナー AE形風</option>
+        </select>
+      </div>
+
+      <div class="ctrl-row">
+        <label>テンポ (BPM)</label>
+        <input type="range" id="mhBpm" min="60" max="240" step="1" value="142">
+        <span class="val" id="mhBpmVal">142</span>
+      </div>
+      <div class="ctrl-row">
+        <label>音色タイプ</label>
+        <select id="mhTimbre">
+          <option value="rotary_air">電磁空気弁＋オルゴール管 (名鉄式・空気感あり)</option>
+          <option value="air_trumpet">多連トランペット空気笛 (小田急LSE/NSE式)</option>
+          <option value="electronic">電子合成ミュージックホーン (VSE/近鉄式)</option>
+        </select>
+        <span class="val">Tone</span>
+      </div>
+      <div class="ctrl-row">
+        <label>ループ再生</label>
+        <label class="toggle-switch">
+          <input type="checkbox" id="mhLoop"> 連続吹鳴 (通過演出用)
+        </label>
+        <span class="val"></span>
+      </div>
+
+      <div style="font-size:0.74rem; color:var(--text-sub);">
+        スコア編集 (音名: <code>C4, D#4, F5, R(休符)</code> 等 + <code>:拍数</code> / カンマまたは空白区切り / 和音は <code>C5+F5:1</code>):
+      </div>
+      <textarea class="mml-textarea" id="mhScoreInput">D5:0.5, A#4:0.5, G4:0.5, D5:0.5, A#4:0.5, G4:0.5, D5:0.5, A#4:0.5, G4:0.5, D5:0.5, A#4:0.5, G4:0.5, C5:1.5, R:0.5, A4:2.5</textarea>
+      <div class="step-indicator" id="mhStepView"></div>
+    </div>
+
+    <!-- Space / Reverb / Doppler -->
+    <div class="ctrl-group">
+      <div class="ctrl-group-title">
+        <span>🏔️ 空間反響・距離減衰・ドップラー通過シミュレーション</span>
+      </div>
+      <div class="ctrl-row">
+        <label>環境プリセット</label>
+        <select id="envSelect">
+          <option value="outdoor">屋外・沿線ストレート (自然な短い反響)</option>
+          <option value="station">高架駅・大屋根ホーム (明瞭な反射エコー)</option>
+          <option value="tunnel">山岳トンネル内 (濃厚な残響と低域共鳴)</option>
+          <option value="valley">鉄橋・渓谷 (遠方やまびこディレイ)</option>
+          <option value="dry">ドライ (エフェクトなし・素材書き出し用)</option>
+        </select>
+        <span class="val">Space</span>
+      </div>
+      <div class="ctrl-row">
+        <label>反響・リバーブ量</label>
+        <input type="range" id="revWet" min="0" max="0.85" step="0.01" value="0.22">
+        <span class="val" id="revWetVal">22%</span>
+      </div>
+      <div class="ctrl-row">
+        <label>音源との距離</label>
+        <input type="range" id="distMeter" min="2" max="200" step="1" value="8">
+        <span class="val" id="distMeterVal">8m</span>
+      </div>
+      <div class="ctrl-row">
+        <label>左右パン位置</label>
+        <input type="range" id="panPos" min="-1" max="1" step="0.02" value="0">
+        <span class="val" id="panPosVal">Center</span>
+      </div>
+
+      <div style="border-top: 1px solid var(--border); padding-top:8px; margin-top:4px; display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.78rem; color:var(--accent); font-weight:600;">🚄 ドップラー高速通過シミュレーター</span>
+          <button class="btn btn-primary" id="btnPassBy" style="padding:4px 10px;">▶ 警笛を鳴らしながら通過</button>
+        </div>
+        <div class="ctrl-row">
+          <label>通過速度 (km/h)</label>
+          <input type="range" id="passSpeed" min="40" max="300" step="5" value="110">
+          <span class="val" id="passSpeedVal">110km/h</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * Train Horn Studio - Physical Model & Web Audio Synthesizer
+ * - Air Whistle (AW-2 / AW-5 Tyfon): Non-linear air pressure envelope, pitch sag, harmonic cracking, breath turbulence
+ * - Electric Horn: Dual-oscillator + waveshaper + resonant horn flare filter
+ * - Music Horn: Electromagnetic rotary air-valve / multi-trumpet / electronic sequencer
+ * - Spatial DSP: Procedural impulse response convolution, distance LPF, stereo panner & Doppler pass-by
+ * - WAV Exporter: 48kHz 16-bit PCM Stereo (Realtime recording & offline/one-shot capture)
+ */
+
+let audioCtx = null;
+let masterBus = null;
+let dryGain = null;
+let wetGain = null;
+let convolver = null;
+let distFilter = null;
+let stereoPanner = null;
+let distGain = null;
+let analyser = null;
+let recDest = null;
+
+// Live Air Whistle State
+let airNode = null;
+let targetValve = 0;      // 0.0 to 1.0 (user pedal opening)
+let currentPressure = 0;  // 0.0 to 1.0 (actual chamber air pressure)
+let dopplerPitchRatio = 1.0;
+
+// Live Electric Horn State
+let elecNode = null;
+let isElecActive = false;
+
+// Music Horn State
+let mhTimer = null;
+let mhIsPlaying = false;
+let mhCurrentStep = 0;
+let mhActiveVoices = [];
+
+// Live WAV Recording State
+let isRecording = false;
+let recBuffersL = [];
+let recBuffersR = [];
+let recProcessor = null;
+let recStartTime = 0;
+let recTimerInterval = null;
+
+// Presets Database
+const PRESETS = {
+  aw2_std: {
+    airEnable: true, airFreq1: 305, airFreq2: 382, airMix: 0.50, airDetune: 4.5,
+    airAttack: 0.075, airRelease: 0.14, airBend: 1.15, airCrack: 0.32, airBrass: 0.65, airBreath: 0.28, airTurb: 0.25,
+    elecEnable: true, elecFreq1: 587, elecFreq2: 740, elecWave: 'sawtooth', elecCutoff: 3200, elecGain: 0.70
+  },
+  aw2_cracked: {
+    airEnable: true, airFreq1: 298, airFreq2: 375, airMix: 0.45, airDetune: 9.5,
+    airAttack: 0.14, airRelease: 0.22, airBend: 1.95, airCrack: 0.82, airBrass: 0.78, airBreath: 0.52, airTurb: 0.58,
+    elecEnable: false, elecFreq1: 587, elecFreq2: 740, elecWave: 'sawtooth', elecCutoff: 3000, elecGain: 0.6
+  },
+  aw5_single: {
+    airEnable: true, airFreq1: 475, airFreq2: 590, airMix: 0.0, airDetune: 2.0,
+    airAttack: 0.055, airRelease: 0.12, airBend: 0.90, airCrack: 0.28, airBrass: 0.72, airBreath: 0.30, airTurb: 0.20,
+    elecEnable: true, elecFreq1: 660, elecFreq2: 880, elecWave: 'sawtooth', elecCutoff: 3500, elecGain: 0.7
+  },
+  jr_223: {
+    airEnable: true, airFreq1: 312, airFreq2: 392, airMix: 0.52, airDetune: 3.5,
+    airAttack: 0.065, airRelease: 0.15, airBend: 1.05, airCrack: 0.25, airBrass: 0.68, airBreath: 0.24, airTurb: 0.20,
+    elecEnable: true, elecFreq1: 523, elecFreq2: 659, elecWave: 'sawtooth', elecCutoff: 2800, elecGain: 0.80
+  },
+  jr_e233: {
+    airEnable: true, airFreq1: 330, airFreq2: 415, airMix: 0.50, airDetune: 3.0,
+    airAttack: 0.05, airRelease: 0.11, airBend: 0.75, airCrack: 0.15, airBrass: 0.60, airBreath: 0.18, airTurb: 0.15,
+    elecEnable: true, elecFreq1: 622, elecFreq2: 784, elecWave: 'square', elecCutoff: 3600, elecGain: 0.85
+  },
+  shinkansen: {
+    airEnable: true, airFreq1: 245, airFreq2: 308, airMix: 0.50, airDetune: 5.5,
+    airAttack: 0.08, airRelease: 0.18, airBend: 1.25, airCrack: 0.22, airBrass: 0.82, airBreath: 0.35, airTurb: 0.28,
+    elecEnable: true, elecFreq1: 440, elecFreq2: 554, elecWave: 'sawtooth', elecCutoff: 2600, elecGain: 0.75
+  },
+  meitetsu_mh: {
+    airEnable: true, airFreq1: 318, airFreq2: 400, airMix: 0.50, airDetune: 4.0,
+    airAttack: 0.06, airRelease: 0.13, airBend: 1.0, airCrack: 0.26, airBrass: 0.66, airBreath: 0.25, airTurb: 0.22,
+    elecEnable: true, elecFreq1: 587, elecFreq2: 740, elecWave: 'sawtooth', elecCutoff: 3200, elecGain: 0.70,
+    mhPreset: 'meitetsu'
+  },
+  odakyu_vse: {
+    airEnable: true, airFreq1: 310, airFreq2: 390, airMix: 0.50, airDetune: 3.0,
+    airAttack: 0.06, airRelease: 0.12, airBend: 0.85, airCrack: 0.18, airBrass: 0.64, airBreath: 0.20, airTurb: 0.15,
+    elecEnable: true, elecFreq1: 523, elecFreq2: 659, elecWave: 'triangle', elecCutoff: 3400, elecGain: 0.80,
+    mhPreset: 'odakyu_vse'
+  },
+  odakyu_lse: {
+    airEnable: true, airFreq1: 295, airFreq2: 370, airMix: 0.50, airDetune: 5.0,
+    airAttack: 0.08, airRelease: 0.15, airBend: 1.2, airCrack: 0.35, airBrass: 0.72, airBreath: 0.30, airTurb: 0.28,
+    elecEnable: true, elecFreq1: 494, elecFreq2: 622, elecWave: 'sawtooth', elecCutoff: 2900, elecGain: 0.75,
+    mhPreset: 'odakyu_lse'
+  },
+  ef66_freight: {
+    airEnable: true, airFreq1: 262, airFreq2: 330, airMix: 0.52, airDetune: 6.5,
+    airAttack: 0.095, airRelease: 0.20, airBend: 1.45, airCrack: 0.48, airBrass: 0.85, airBreath: 0.40, airTurb: 0.36,
+    elecEnable: true, elecFreq1: 440, elecFreq2: 554, elecWave: 'sawtooth', elecCutoff: 2400, elecGain: 0.65
+  }
+};
+
+const MH_SCORES = {
+  meitetsu: {
+    bpm: 144,
+    timbre: 'rotary_air',
+    // 名鉄パノラマカー伝統の「どーけーよー」(D5-Bb4-G4 x4 -> C5 -> A4)
+    score: "D5:0.5, A#4:0.5, G4:0.5, D5:0.5, A#4:0.5, G4:0.5, D5:0.5, A#4:0.5, G4:0.5, D5:0.5, A#4:0.5, G4:0.5, C5:1.5, R:0.25, A4:2.5"
+  },
+  odakyu_vse: {
+    bpm: 132,
+    timbre: 'electronic',
+    // ロマンスカー VSE/GSE風 補助警報音フレーズ
+    score: "G5:0.5, E5:0.5, C5:0.5, G5:0.5, E5:0.5, C5:0.5, A5:0.75, G5:0.75, E5:0.5, D5:1.5, R:0.5, C5+E5:2.0"
+  },
+  odakyu_lse: {
+    bpm: 150,
+    timbre: 'air_trumpet',
+    // ロマンスカー NSE/LSE/HiSE 3連トランペット空気笛 (C-F-A 交互吹鳴)
+    score: "C5:0.5, F5:0.5, A5:0.5, F5:0.5, C5:0.5, F5:0.5, A5:0.5, F5:0.5, C5:0.5, F5:0.5, A5:0.5, F5:0.5, C5+F5+A5:2.0"
+  },
+  kintetsu: {
+    bpm: 128,
+    timbre: 'electronic',
+    score: "E5:0.5, C#5:0.5, A4:0.5, E5:0.5, C#5:0.5, A4:0.5, F#5:0.75, E5:0.75, D5:0.75, B4:0.75, A4+C#5:2.0"
+  },
+  keisei: {
+    bpm: 138,
+    timbre: 'electronic',
+    score: "F5:0.5, C5:0.5, A4:0.5, F5:0.5, C5:0.5, A4:0.5, G5:0.75, F5:0.75, E5:0.5, C5:1.5, F4+C5+F5:2.0"
+  }
+};
+
+// Utility: get DOM numeric value
+function val(id) {
+  return parseFloat(document.getElementById(id).value);
+}
+
+// Create Brass saturator curve
+function makeBrassCurve(amount = 0.65) {
+  const n = 2048;
+  const curve = new Float32Array(n);
+  const k = 2 + amount * 14;
+  for (let i = 0; i < n; i++) {
+    const x = (i * 2) / n - 1;
+    // Asymmetric brassy saturation (diaphragm closure clipping)
+    if (x >= 0) {
+      curve[i] = Math.tanh(x * k * 0.85);
+    } else {
+      curve[i] = Math.tanh(x * k * 1.25) * 0.9;
+    }
+  }
+  return curve;
+}
+
+// Generate Procedural Impulse Response for Reverb (Outdoor / Station / Tunnel / Valley)
+function buildImpulseResponse(ctx, envType) {
+  const sr = ctx.sampleRate;
+  let duration = 1.6;
+  let decay = 3.2;
+  let preDelay = 0.015;
+  let echoTaps = [];
+
+  if (envType === 'outdoor') {
+    duration = 1.4; decay = 3.8; preDelay = 0.02;
+    echoTaps = [{ t: 0.09, g: 0.25 }, { t: 0.19, g: 0.14 }, { t: 0.34, g: 0.07 }];
+  } else if (envType === 'station') {
+    duration = 2.0; decay = 2.6; preDelay = 0.012;
+    echoTaps = [{ t: 0.045, g: 0.45 }, { t: 0.095, g: 0.32 }, { t: 0.16, g: 0.22 }, { t: 0.25, g: 0.14 }];
+  } else if (envType === 'tunnel') {
+    duration = 3.2; decay = 1.45; preDelay = 0.005;
+    echoTaps = [{ t: 0.018, g: 0.6 }, { t: 0.037, g: 0.5 }, { t: 0.063, g: 0.4 }];
+  } else if (envType === 'valley') {
+    duration = 3.8; decay = 1.7; preDelay = 0.04;
+    echoTaps = [{ t: 0.24, g: 0.42 }, { t: 0.52, g: 0.28 }, { t: 0.85, g: 0.18 }, { t: 1.25, g: 0.10 }];
+  } else {
+    duration = 0.1; decay = 20;
+  }
+
+  const len = Math.floor(sr * duration);
+  const buf = ctx.createBuffer(2, len, sr);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = buf.getChannelData(ch);
+    const preSamples = Math.floor(preDelay * sr);
+    let lp = 0;
+    for (let i = preSamples; i < len; i++) {
+      const t = (i - preSamples) / sr;
+      const env = Math.exp(-t * decay);
+      const white = Math.random() * 2 - 1;
+      // Lowpass diffuse tail
+      lp = lp * 0.82 + white * 0.18;
+      // Tunnel resonance modulation
+      const tunnelMod = envType === 'tunnel' ? (1 + 0.35 * Math.sin(2 * Math.PI * 135 * t)) : 1;
+      data[i] = lp * env * 0.5 * tunnelMod;
+    }
+    // Add distinct slapback / canyon echo bursts
+    for (const tap of echoTaps) {
+      const start = Math.floor((tap.t + (ch * 0.007)) * sr);
+      const burstLen = Math.floor(0.045 * sr);
+      for (let j = 0; j < burstLen && (start + j) < len; j++) {
+        const w = Math.sin((j / burstLen) * Math.PI);
+        data[start + j] += (Math.random() * 2 - 1) * tap.g * w;
+      }
+    }
+  }
+  return buf;
+}
+
+function initAudio() {
+  if (audioCtx) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  audioCtx = new AC({ sampleRate: 48000 });
+
+  // Master Chain: Source -> distFilter -> distGain -> stereoPanner -> (dryGain + convolver->wetGain) -> compressor -> analyser & destination
+  distFilter = audioCtx.createBiquadFilter();
+  distFilter.type = 'lowpass';
+  distFilter.frequency.value = 12000;
+
+  distGain = audioCtx.createGain();
+  distGain.gain.value = 0.9;
+
+  stereoPanner = audioCtx.createStereoPanner();
+  stereoPanner.pan.value = 0;
+
+  dryGain = audioCtx.createGain();
+  wetGain = audioCtx.createGain();
+  convolver = audioCtx.createConvolver();
+  convolver.buffer = buildImpulseResponse(audioCtx, document.getElementById('envSelect').value);
+
+  const masterComp = audioCtx.createDynamicsCompressor();
+  masterComp.threshold.value = -10;
+  masterComp.knee.value = 12;
+  masterComp.ratio.value = 4;
+  masterComp.attack.value = 0.005;
+  masterComp.release.value = 0.15;
+
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 2048;
+  analyser.smoothingTimeConstant = 0.8;
+
+  distFilter.connect(distGain);
+  distGain.connect(stereoPanner);
+
+  stereoPanner.connect(dryGain);
+  stereoPanner.connect(convolver);
+  convolver.connect(wetGain);
+
+  dryGain.connect(masterComp);
+  wetGain.connect(masterComp);
+
+  masterComp.connect(analyser);
+  analyser.connect(audioCtx.destination);
+
+  masterBus = distFilter;
+
+  // Create continuous Air Whistle DSP Engine (modulated in real-time by pressure physics loop)
+  setupAirWhistleEngine();
+  updateSpatialParams();
+}
+
+function setupAirWhistleEngine() {
+  const ctx = audioCtx;
+
+  // White noise buffer for compressed air breath & turbulence
+  const noiseLen = ctx.sampleRate * 3;
+  const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+  const nd = noiseBuf.getChannelData(0);
+  for (let i = 0; i < noiseLen; i++) nd[i] = Math.random() * 2 - 1;
+
+  const noiseSrc = ctx.createBufferSource();
+  noiseSrc.buffer = noiseBuf;
+  noiseSrc.loop = true;
+
+  const breathFilter = ctx.createBiquadFilter();
+  breathFilter.type = 'bandpass';
+  breathFilter.frequency.value = 1800;
+  breathFilter.Q.value = 1.8;
+
+  const breathGain = ctx.createGain();
+  breathGain.gain.value = 0;
+
+  noiseSrc.connect(breathFilter);
+  breathFilter.connect(breathGain);
+
+  // Two Tyfon Pipes (Pipe 1 = Low, Pipe 2 = High)
+  // Each pipe has: Fundamental osc (Sawtooth) + Cracking 2nd/3rd Harmonic osc (Square/Saw)
+  function createPipe() {
+    const oscFund = ctx.createOscillator();
+    oscFund.type = 'sawtooth';
+    const oscHarm2 = ctx.createOscillator();
+    oscHarm2.type = 'sawtooth';
+    const oscHarm3 = ctx.createOscillator();
+    oscHarm3.type = 'square';
+
+    const gainFund = ctx.createGain();
+    const gainHarm2 = ctx.createGain();
+    const gainHarm3 = ctx.createGain();
+    gainFund.gain.value = 0;
+    gainHarm2.gain.value = 0;
+    gainHarm3.gain.value = 0;
+
+    const pipeMix = ctx.createGain();
+    pipeMix.gain.value = 0.5;
+
+    oscFund.connect(gainFund);
+    oscHarm2.connect(gainHarm2);
+    oscHarm3.connect(gainHarm3);
+    gainFund.connect(pipeMix);
+    gainHarm2.connect(pipeMix);
+    gainHarm3.connect(pipeMix);
+
+    oscFund.start();
+    oscHarm2.start();
+    oscHarm3.start();
+
+    return { oscFund, oscHarm2, oscHarm3, gainFund, gainHarm2, gainHarm3, pipeMix };
+  }
+
+  const pipe1 = createPipe();
+  const pipe2 = createPipe();
+
+  // Horn Bell Formant & Brass Saturation
+  const preShaperGain = ctx.createGain();
+  preShaperGain.gain.value = 1.0;
+
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = makeBrassCurve(val('airBrass'));
+  shaper.oversample = '2x';
+
+  // Horn bell resonance
+  const bellResonance1 = ctx.createBiquadFilter();
+  bellResonance1.type = 'peaking';
+  bellResonance1.frequency.value = 1150;
+  bellResonance1.Q.value = 2.2;
+  bellResonance1.gain.value = 6.5;
+
+  const bellResonance2 = ctx.createBiquadFilter();
+  bellResonance2.type = 'peaking';
+  bellResonance2.frequency.value = 2450;
+  bellResonance2.Q.value = 2.8;
+  bellResonance2.gain.value = 4.5;
+
+  const hornLpf = ctx.createBiquadFilter();
+  hornLpf.type = 'lowpass';
+  hornLpf.frequency.value = 400;
+
+  const airOutGain = ctx.createGain();
+  airOutGain.gain.value = 0;
+
+  pipe1.pipeMix.connect(preShaperGain);
+  pipe2.pipeMix.connect(preShaperGain);
+  preShaperGain.connect(shaper);
+  shaper.connect(bellResonance1);
+  bellResonance1.connect(bellResonance2);
+  bellResonance2.connect(hornLpf);
+  hornLpf.connect(airOutGain);
+
+  breathGain.connect(airOutGain);
+  airOutGain.connect(masterBus);
+
+  noiseSrc.start();
+
+  airNode = {
+    pipe1, pipe2,
+    shaper, hornLpf,
+    breathFilter, breathGain,
+    airOutGain
+  };
+}
+
+// Electric Horn Trigger
+function setElectricHorn(active) {
+  initAudio();
+  if (!document.getElementById('elecEnable').checked && active) return;
+  if (active === isElecActive) return;
+  isElecActive = active;
+
+  const ctx = audioCtx;
+  const now = ctx.currentTime;
+
+  if (active) {
+    const f1 = val('elecFreq1') * dopplerPitchRatio;
+    const f2 = val('elecFreq2') * dopplerPitchRatio;
+    const wave = document.getElementById('elecWave').value;
+    const cutoff = val('elecCutoff');
+    const level = val('elecGain');
+
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    osc1.type = wave;
+    osc2.type = wave;
+    osc1.frequency.setValueAtTime(f1, now);
+    osc2.frequency.setValueAtTime(f2, now);
+    osc2.detune.setValueAtTime(3.5, now);
+
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = makeBrassCurve(0.4);
+
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = 'lowpass';
+    lpf.frequency.setValueAtTime(cutoff, now);
+    lpf.Q.setValueAtTime(2.0, now);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(level * 0.42, now + 0.015);
+
+    osc1.connect(shaper);
+    osc2.connect(shaper);
+    shaper.connect(lpf);
+    lpf.connect(env);
+    env.connect(masterBus);
+
+    osc1.start(now);
+    osc2.start(now);
+
+    elecNode = { osc1, osc2, lpf, env };
+  } else if (elecNode) {
+    const node = elecNode;
+    elecNode = null;
+    node.env.gain.cancelScheduledValues(now);
+    node.env.gain.setValueAtTime(node.env.gain.value, now);
+    node.env.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+    setTimeout(() => {
+      try { node.osc1.stop(); node.osc2.stop(); node.env.disconnect(); } catch (e) {}
+    }, 80);
+  }
+}
+
+// Update spatial reverb, distance attenuation, and stereo panning
+function updateSpatialParams() {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const envType = document.getElementById('envSelect').value;
+  const wet = envType === 'dry' ? 0 : val('revWet');
+  const dist = val('distMeter');
+  const pan = val('panPos');
+
+  wetGain.gain.setTargetAtTime(wet * 1.15, now, 0.03);
+  dryGain.gain.setTargetAtTime(1.0 - wet * 0.35, now, 0.03);
+
+  // Distance attenuation & air absorption LPF
+  const atten = Math.min(1.0, 6.5 / (dist + 4.5));
+  const airCutoff = Math.max(900, 14000 * Math.exp(-dist / 95));
+  distGain.gain.setTargetAtTime(atten, now, 0.04);
+  distFilter.frequency.setTargetAtTime(airCutoff, now, 0.04);
+  stereoPanner.pan.setTargetAtTime(pan, now, 0.03);
+}
+
+// Physics & Audio Modulation Tick (60fps)
+let lastTick = performance.now();
+function physicsLoop(nowMs) {
+  const dt = Math.min(0.05, (nowMs - lastTick) / 1000);
+  lastTick = nowMs;
+
+  // Air chamber pressure differential equation
+  const atk = Math.max(0.008, val('airAttack'));
+  const rel = Math.max(0.015, val('airRelease'));
+
+  if (targetValve > currentPressure) {
+    const rate = 1 / atk;
+    currentPressure += (targetValve - currentPressure) * Math.min(1, rate * dt * 2.4);
+  } else {
+    const rate = 1 / rel;
+    currentPressure += (targetValve - currentPressure) * Math.min(1, rate * dt * 2.2);
+  }
+  if (currentPressure < 0.001) currentPressure = 0;
+
+  // Update Pressure UI Meter
+  const pPct = Math.round(currentPressure * 100);
+  const mpa = (currentPressure * 0.78).toFixed(2);
+  document.getElementById('pressureFill').style.width = pPct + '%';
+  document.getElementById('pressureText').textContent = `${mpa} MPa (${pPct}%)`;
+
+  // Apply physical parameters to Air Whistle DSP
+  if (audioCtx && airNode) {
+    const airEnabled = document.getElementById('airEnable').checked;
+    const p = airEnabled ? currentPressure : 0;
+    const t = audioCtx.currentTime;
+
+    const f1Base = val('airFreq1');
+    const f2Base = val('airFreq2');
+    const mix = val('airMix');
+    const detuneCents = val('airDetune');
+    const bendSemitones = val('airBend');
+    const crackAmount = val('airCrack');
+    const breathAmount = val('airBreath');
+    const turbAmount = val('airTurb');
+
+    // Turbulence jitter (fast chaotic air flutter + 45Hz diaphragm growl)
+    const jitter = turbAmount * (
+      0.012 * Math.sin(nowMs * 0.042) +
+      0.008 * Math.sin(nowMs * 0.137) +
+      0.010 * (Math.random() * 2 - 1)
+    );
+
+    // Pitch bend sag at low pressure: drops below nominal pitch when pressure < 0.75, slightly sharp at full blast
+    const pressureCurve = Math.pow(p, 0.65);
+    const semitoneOffset = -bendSemitones * (1.0 - pressureCurve) + (p > 0.85 ? (p - 0.85) * 0.4 : 0);
+    const pitchMult = Math.pow(2, semitoneOffset / 12) * (1 + jitter) * dopplerPitchRatio;
+
+    const f1 = f1Base * pitchMult;
+    const f2 = f2Base * pitchMult * Math.pow(2, detuneCents / 1200);
+
+    // Harmonic Cracking / Overblowing physics:
+    // When pressure is between 0.08 and 0.58, fundamental diaphragm lock is unstable -> 2nd & 3rd harmonics dominate ("ヒュァー/ファーン" squeak)
+    const lowPressZone = Math.max(0, Math.sin(Math.min(1, p / 0.65) * Math.PI));
+    const crack2nd = crackAmount * lowPressZone * 0.85;
+    const crack3rd = crackAmount * Math.pow(lowPressZone, 1.5) * 0.55;
+
+    // Fundamental locks in strongly once pressure crosses threshold
+    const threshold = 0.08 + crackAmount * 0.16;
+    const fundAmp = p < threshold
+      ? (p / threshold) * 0.25 * (1 - crackAmount * 0.7)
+      : Math.pow((p - threshold) / (1 - threshold), 0.75);
+
+    // Pipe 1 frequencies & harmonic amplitudes
+    airNode.pipe1.oscFund.frequency.setTargetAtTime(f1, t, 0.012);
+    airNode.pipe1.oscHarm2.frequency.setTargetAtTime(f1 * 2.003, t, 0.012);
+    airNode.pipe1.oscHarm3.frequency.setTargetAtTime(f1 * 3.008, t, 0.012);
+
+    airNode.pipe1.gainFund.gain.setTargetAtTime(fundAmp * 0.55, t, 0.01);
+    airNode.pipe1.gainHarm2.gain.setTargetAtTime(crack2nd * 0.40 + fundAmp * 0.18, t, 0.01);
+    airNode.pipe1.gainHarm3.gain.setTargetAtTime(crack3rd * 0.28 + fundAmp * 0.08, t, 0.01);
+    airNode.pipe1.pipeMix.gain.setTargetAtTime(1.0 - mix * 0.5, t, 0.015);
+
+    // Pipe 2 frequencies & harmonic amplitudes ( slightly different threshold so one pipe speaks a split-second before the other! )
+    const p2Delayed = Math.max(0, p - 0.04 * (detuneCents / 10));
+    const fundAmp2 = p2Delayed < threshold
+      ? (p2Delayed / threshold) * 0.2
+      : Math.pow((p2Delayed - threshold) / (1 - threshold), 0.8);
+
+    airNode.pipe2.oscFund.frequency.setTargetAtTime(f2, t, 0.012);
+    airNode.pipe2.oscHarm2.frequency.setTargetAtTime(f2 * 2.004, t, 0.012);
+    airNode.pipe2.oscHarm3.frequency.setTargetAtTime(f2 * 2.995, t, 0.012);
+
+    airNode.pipe2.gainFund.gain.setTargetAtTime(fundAmp2 * 0.55, t, 0.01);
+    airNode.pipe2.gainHarm2.gain.setTargetAtTime(crack2nd * 0.45 + fundAmp2 * 0.20, t, 0.01);
+    airNode.pipe2.gainHarm3.gain.setTargetAtTime(crack3rd * 0.30 + fundAmp2 * 0.09, t, 0.01);
+    airNode.pipe2.pipeMix.gain.setTargetAtTime(mix > 0.02 ? mix : 0, t, 0.015);
+
+    // Dynamic Horn Bell Cutoff (opens up brightly at full pressure)
+    const cutoff = 450 + Math.pow(p, 1.2) * 5800;
+    airNode.hornLpf.frequency.setTargetAtTime(cutoff, t, 0.015);
+
+    // Compressed Air Breath hiss (strong right as valve cracks open, continues under tone)
+    const hissEnv = Math.pow(p, 0.45) * (1.1 - 0.35 * p);
+    airNode.breathGain.gain.setTargetAtTime(hissEnv * breathAmount * 0.42, t, 0.01);
+    airNode.breathFilter.frequency.setTargetAtTime(1100 + p * 1600, t, 0.02);
+
+    // Overall Air Whistle Output Envelope
+    const totalOut = p > 0.002 ? Math.min(1.0, Math.pow(p, 0.55) * 0.92) : 0;
+    airNode.airOutGain.gain.setTargetAtTime(totalOut, t, 0.01);
+
+    // Update Electric Horn frequencies if Doppler is active
+    if (isElecActive && elecNode) {
+      elecNode.osc1.frequency.setTargetAtTime(val('elecFreq1') * dopplerPitchRatio, t, 0.015);
+      elecNode.osc2.frequency.setTargetAtTime(val('elecFreq2') * dopplerPitchRatio, t, 0.015);
+    }
+  }
+
+  drawVisualizer();
+  requestAnimationFrame(physicsLoop);
+}
+
+// Visualizer (Waveform + Spectrum)
+const visCanvas = document.getElementById('visCanvas');
+const visCtx = visCanvas.getContext('2d');
+function drawVisualizer() {
+  const w = visCanvas.width;
+  const h = visCanvas.height;
+  visCtx.fillStyle = '#090c10';
+  visCtx.fillRect(0, 0, w, h);
+
+  // Grid lines
+  visCtx.strokeStyle = '#182232';
+  visCtx.lineWidth = 1;
+  visCtx.beginPath();
+  visCtx.moveTo(0, h / 2); visCtx.lineTo(w, h / 2);
+  visCtx.moveTo(w / 2, 0); visCtx.lineTo(w / 2, h);
+  visCtx.stroke();
+
+  if (!analyser) return;
+
+  const freqLen = analyser.frequencyBinCount;
+  const freqData = new Uint8Array(freqLen);
+  const timeData = new Uint8Array(freqLen);
+  analyser.getByteFrequencyData(freqData);
+  analyser.getByteTimeDomainData(timeData);
+
+  // Draw frequency spectrum bars (up to ~6kHz)
+  const bars = 68;
+  const barW = w / bars;
+  for (let i = 0; i < bars; i++) {
+    const mag = freqData[i * 2] / 255;
+    const barH = mag * (h - 16);
+    visCtx.fillStyle = `rgba(0, 212, 255, ${0.18 + mag * 0.45})`;
+    visCtx.fillRect(i * barW, h - barH, barW - 1, barH);
+  }
+
+  // Draw oscilloscope waveform
+  visCtx.strokeStyle = '#ff9f1c';
+  visCtx.lineWidth = 2;
+  visCtx.beginPath();
+  const slice = w / 512;
+  for (let i = 0; i < 512; i++) {
+    const v = (timeData[i] - 128) / 128;
+    const x = i * slice;
+    const y = h / 2 + v * (h * 0.42);
+    if (i === 0) visCtx.moveTo(x, y);
+    else visCtx.lineTo(x, y);
+  }
+  visCtx.stroke();
+}
+
+// =========================================================================
+// Music Horn Sequencer & Note Parser
+// =========================================================================
+const NOTE_MAP = {
+  'C': 0, 'C#': 1, 'DB': 1, 'D': 2, 'D#': 3, 'EB': 3, 'E': 4,
+  'F': 5, 'F#': 6, 'GB': 6, 'G': 7, 'G#': 8, 'AB': 8, 'A': 9, 'A#': 10, 'BB': 10, 'B': 11
+};
+
+function noteToFreq(noteStr) {
+  const s = noteStr.trim().toUpperCase();
+  if (s === 'R' || s === 'REST' || !s) return 0;
+  const m = s.match(/^([A-G][#B]?)(-?\d)$/);
+  if (!m) return 0;
+  const semitone = NOTE_MAP[m[1]];
+  const octave = parseInt(m[2], 10);
+  const midi = (octave + 1) * 12 + semitone;
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function parseMhScore(text) {
+  const tokens = text.split(/[\s,]+/).map(t => t.trim()).filter(Boolean);
+  const steps = [];
+  for (const tok of tokens) {
+    const parts = tok.split(':');
+    const notePart = parts[0];
+    const beats = parts[1] ? Math.max(0.1, parseFloat(parts[1])) : 0.5;
+    const chordNotes = notePart.split('+');
+    const freqs = chordNotes.map(noteToFreq).filter(f => f > 0);
+    steps.push({ label: tok, freqs, beats });
+  }
+  return steps;
+}
+
+function renderMhStepChips(steps, activeIndex = -1) {
+  const container = document.getElementById('mhStepView');
+  container.innerHTML = '';
+  steps.forEach((st, idx) => {
+    const chip = document.createElement('span');
+    chip.className = 'step-chip' + (idx === activeIndex ? ' playing' : '');
+    chip.textContent = st.label;
+    container.appendChild(chip);
+  });
+}
+
+function playMhNote(freqs, durSec, timbre) {
+  if (!audioCtx || freqs.length === 0) return;
+  const ctx = audioCtx;
+  const now = ctx.currentTime;
+
+  freqs.forEach(baseFreq => {
+    const f = baseFreq * dopplerPitchRatio;
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+
+    if (timbre === 'rotary_air') {
+      // 名鉄式 電磁空気弁オルゴールホーン (空気の立ち上がりピッチベンド＋金属リード倍音)
+      osc1.type = 'sawtooth';
+      osc2.type = 'square';
+      osc1.frequency.setValueAtTime(f * 0.965, now);
+      osc1.frequency.exponentialRampToValueAtTime(f, now + 0.028);
+      osc2.frequency.setValueAtTime(f * 1.998, now);
+
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(f * 2.4, now);
+      filter.Q.setValueAtTime(1.6, now);
+
+      const g2 = ctx.createGain();
+      g2.gain.value = 0.25;
+      osc1.connect(filter);
+      osc2.connect(g2);
+      g2.connect(filter);
+
+      // Little puff of air noise at note onset
+      const puffLen = Math.floor(ctx.sampleRate * 0.06);
+      const puffBuf = ctx.createBuffer(1, puffLen, ctx.sampleRate);
+      const pd = puffBuf.getChannelData(0);
+      for (let i = 0; i < puffLen; i++) pd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (puffLen * 0.35));
+      const puffSrc = ctx.createBufferSource();
+      puffSrc.buffer = puffBuf;
+      const puffGain = ctx.createGain();
+      puffGain.gain.value = 0.14;
+      puffSrc.connect(puffGain);
+      puffGain.connect(env);
+      puffSrc.start(now);
+
+      env.gain.setValueAtTime(0.001, now);
+      env.gain.linearRampToValueAtTime(0.42 / Math.sqrt(freqs.length), now + 0.018);
+      env.gain.setValueAtTime(0.38 / Math.sqrt(freqs.length), now + Math.max(0.02, durSec - 0.025));
+      env.gain.exponentialRampToValueAtTime(0.0001, now + durSec + 0.04);
+
+    } else if (timbre === 'air_trumpet') {
+      // 小田急旧ロマンスカー式 多連空気トランペット
+      osc1.type = 'sawtooth';
+      osc2.type = 'sawtooth';
+      osc1.frequency.setValueAtTime(f * 0.95, now);
+      osc1.frequency.exponentialRampToValueAtTime(f, now + 0.035);
+      osc2.frequency.setValueAtTime(f * 1.004, now);
+
+      const shaper = ctx.createWaveShaper();
+      shaper.curve = makeBrassCurve(0.7);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(3400, now);
+
+      osc1.connect(shaper);
+      osc2.connect(shaper);
+      shaper.connect(filter);
+
+      env.gain.setValueAtTime(0.001, now);
+      env.gain.linearRampToValueAtTime(0.45 / Math.sqrt(freqs.length), now + 0.022);
+      env.gain.setValueAtTime(0.40 / Math.sqrt(freqs.length), now + Math.max(0.03, durSec - 0.03));
+      env.gain.exponentialRampToValueAtTime(0.0001, now + durSec + 0.06);
+
+    } else {
+      // 電子ミュージックホーン (VSE / 近鉄等)
+      osc1.type = 'sawtooth';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(f, now);
+      osc2.frequency.setValueAtTime(f * 2.0, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2900, now);
+      filter.Q.setValueAtTime(1.5, now);
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+
+      env.gain.setValueAtTime(0.001, now);
+      env.gain.linearRampToValueAtTime(0.38 / Math.sqrt(freqs.length), now + 0.01);
+      env.gain.setValueAtTime(0.35 / Math.sqrt(freqs.length), now + Math.max(0.015, durSec - 0.02));
+      env.gain.exponentialRampToValueAtTime(0.0001, now + durSec + 0.03);
+    }
+
+    filter.connect(env);
+    env.connect(masterBus);
+
+    osc1.start(now);
+    osc2.start(now);
+    const stopTime = now + durSec + 0.08;
+    osc1.stop(stopTime);
+    osc2.stop(stopTime);
+    mhActiveVoices.push(osc1, osc2);
+  });
+}
+
+function startMusicHorn(onComplete = null) {
+  initAudio();
+  stopMusicHorn();
+
+  const scoreText = document.getElementById('mhScoreInput').value;
+  const steps = parseMhScore(scoreText);
+  if (steps.length === 0) return;
+
+  mhIsPlaying = true;
+  mhCurrentStep = 0;
+  document.getElementById('btnMhPlay').textContent = '⏸ 吹鳴中...';
+
+  function scheduleNext() {
+    if (!mhIsPlaying) return;
+    if (mhCurrentStep >= steps.length) {
+      if (document.getElementById('mhLoop').checked && !onComplete) {
+        mhCurrentStep = 0;
+      } else {
+        stopMusicHorn();
+        if (onComplete) onComplete();
+        return;
+      }
+    }
+    const st = steps[mhCurrentStep];
+    renderMhStepChips(steps, mhCurrentStep);
+
+    const bpm = val('mhBpm');
+    const timbre = document.getElementById('mhTimbre').value;
+    const stepSec = (60 / bpm) * st.beats;
+
+    playMhNote(st.freqs, stepSec * 0.94, timbre);
+    mhCurrentStep++;
+    mhTimer = setTimeout(scheduleNext, stepSec * 1000);
+  }
+
+  scheduleNext();
+}
+
+function stopMusicHorn() {
+  mhIsPlaying = false;
+  if (mhTimer) {
+    clearTimeout(mhTimer);
+    mhTimer = null;
+  }
+  mhActiveVoices.forEach(v => {
+    try { v.stop(); } catch (e) {}
+  });
+  mhActiveVoices = [];
+  document.getElementById('btnMhPlay').textContent = '▶ 再生 [M]';
+  const steps = parseMhScore(document.getElementById('mhScoreInput').value);
+  renderMhStepChips(steps, -1);
+}
+
+// =========================================================================
+// Doppler Pass-By Simulation
+// =========================================================================
+let dopplerAnimId = null;
+function triggerDopplerPassBy() {
+  initAudio();
+  if (dopplerAnimId) cancelAnimationFrame(dopplerAnimId);
+
+  const speedKmh = val('passSpeed');
+  const speedMs = speedKmh / 3.6;
+  const soundSpeed = 343.0; // m/s
+  const totalSimSec = 4.2;
+  const closestDist = 4.5; // meters from track
+  const startTime = performance.now();
+
+  // Turn on full horn (or if music horn is playing, keep it playing)
+  if (!mhIsPlaying) {
+    targetValve = 1.0;
+    if (document.getElementById('elecEnable').checked) setElectricHorn(true);
+  }
+
+  function stepDoppler(now) {
+    const elapsed = (now - startTime) / 1000;
+    if (elapsed > totalSimSec) {
+      dopplerPitchRatio = 1.0;
+      if (!mhIsPlaying) {
+        targetValve = 0;
+        setElectricHorn(false);
+      }
+      updateSpatialParams();
+      dopplerAnimId = null;
+      return;
+    }
+
+    // Train position along track: from -v*(T/2) to +v*(T/2)
+    const relTime = elapsed - totalSimSec * 0.48;
+    const xPos = speedMs * relTime; // meters (negative = approaching from left, positive = receding to right)
+    const dist = Math.sqrt(xPos * xPos + closestDist * closestDist);
+
+    // Radial velocity toward listener: v_r = - (xPos / dist) * speedMs
+    const radialVel = -(xPos / dist) * speedMs;
+    dopplerPitchRatio = soundSpeed / (soundSpeed - radialVel);
+
+    // Update UI sliders dynamically to show real-time movement
+    const pan = Math.max(-1, Math.min(1, xPos / 35));
+    document.getElementById('distMeter').value = Math.min(200, Math.round(dist));
+    document.getElementById('distMeterVal').textContent = Math.round(dist) + 'm';
+    document.getElementById('panPos').value = pan.toFixed(2);
+    document.getElementById('panPosVal').textContent = pan < -0.05 ? `L ${Math.round(-pan*100)}` : (pan > 0.05 ? `R ${Math.round(pan*100)}` : 'Center');
+    updateSpatialParams();
+
+    dopplerAnimId = requestAnimationFrame(stepDoppler);
+  }
+  dopplerAnimId = requestAnimationFrame(stepDoppler);
+}
+
+// =========================================================================
+// WAV Recording & Encoding (48kHz 16-bit Stereo PCM)
+// =========================================================================
+function encodeWAV(buffersL, buffersR, sampleRate) {
+  let totalLen = 0;
+  for (const b of buffersL) totalLen += b.length;
+
+  const pcmL = new Float32Array(totalLen);
+  const pcmR = new Float32Array(totalLen);
+  let offset = 0;
+  for (let i = 0; i < buffersL.length; i++) {
+    pcmL.set(buffersL[i], offset);
+    pcmR.set(buffersR[i], offset);
+    offset += buffersL[i].length;
+  }
+
+  const numChannels = 2;
+  const bytesPerSample = 2;
+  const blockAlign = numChannels * bytesPerSample;
+  const byteRate = sampleRate * blockAlign;
+  const dataSize = totalLen * blockAlign;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+
+  function writeStr(pos, str) {
+    for (let i = 0; i < str.length; i++) view.setUint8(pos + i, str.charCodeAt(i));
+  }
+
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + dataSize, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true); // PCM chunk size
+  view.setUint16(20, 1, true);  // PCM format
+  view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, byteRate, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, 16, true); // 16-bit
+  writeStr(36, 'data');
+  view.setUint32(40, dataSize, true);
+
+  let ptr = 44;
+  for (let i = 0; i < totalLen; i++) {
+    const sL = Math.max(-1, Math.min(1, pcmL[i]));
+    const sR = Math.max(-1, Math.min(1, pcmR[i]));
+    view.setInt16(ptr, sL < 0 ? sL * 0x8000 : sL * 0x7FFF, true);
+    view.setInt16(ptr + 2, sR < 0 ? sR * 0x8000 : sR * 0x7FFF, true);
+    ptr += 4;
+  }
+
+  return new Blob([buffer], { type: 'audio/wav' });
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 500);
+}
+
+function startRecording() {
+  initAudio();
+  if (isRecording) return;
+  isRecording = true;
+  recBuffersL = [];
+  recBuffersR = [];
+  recStartTime = performance.now();
+
+  recProcessor = audioCtx.createScriptProcessor(4096, 2, 2);
+  analyser.connect(recProcessor);
+  recProcessor.connect(audioCtx.destination);
+
+  recProcessor.onaudioprocess = (e) => {
+    if (!isRecording) return;
+    const inL = e.inputBuffer.getChannelData(0);
+    const inR = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : inL;
+    recBuffersL.push(new Float32Array(inL));
+    recBuffersR.push(new Float32Array(inR));
+  };
+
+  const btn = document.getElementById('btnLiveRec');
+  btn.innerHTML = '<span class="rec-dot"></span>停止してWAV保存';
+  recTimerInterval = setInterval(() => {
+    const sec = ((performance.now() - recStartTime) / 1000).toFixed(1);
+    document.getElementById('recTimer').textContent = `REC ${sec}s`;
+  }, 100);
+}
+
+function stopRecording(customName = null) {
+  if (!isRecording) return;
+  isRecording = false;
+  clearInterval(recTimerInterval);
+
+  if (recProcessor) {
+    try {
+      analyser.disconnect(recProcessor);
+      recProcessor.disconnect();
+    } catch (e) {}
+    recProcessor = null;
+  }
+
+  document.getElementById('btnLiveRec').textContent = '⏺️ 手動吹鳴を録音開始';
+  document.getElementById('recTimer').textContent = 'Saved!';
+
+  if (recBuffersL.length > 0) {
+    const wavBlob = encodeWAV(recBuffersL, recBuffersR, audioCtx.sampleRate);
+    const activePreset = document.querySelector('.preset-btn.active')?.dataset.preset || 'horn';
+    const fname = customName || `TrainHorn_${activePreset}_${Math.round(val('airFreq1'))}Hz.wav`;
+    downloadBlob(wavBlob, fname);
+  }
+}
+
+// Quick One-Shot Automatic Performance & WAV Export
+function runQuickOneShotExport() {
+  initAudio();
+  if (isRecording) return;
+
+  const mode = document.getElementById('quickMode').value;
+  const dur = val('quickDur');
+  const tailSec = Math.max(0.45, val('airRelease') + val('revWet') * 1.6);
+  const btn = document.getElementById('btnQuickExport');
+  btn.disabled = true;
+  btn.textContent = '⏳ 吹鳴・書き出し中...';
+
+  startRecording();
+
+  if (mode === 'air_full') {
+    targetValve = 1.0;
+    setTimeout(() => { targetValve = 0; }, dur * 1000);
+    setTimeout(() => {
+      stopRecording(`TrainHorn_AirFull_${Math.round(val('airFreq1'))}Hz.wav`);
+      btn.disabled = false;
+      btn.textContent = '⚡ ワンショットWAV生成';
+    }, (dur + tailSec) * 1000);
+
+  } else if (mode === 'air_short') {
+    const shortDur = Math.min(0.28, dur * 0.35);
+    targetValve = 1.0;
+    setTimeout(() => { targetValve = 0; }, shortDur * 1000);
+    setTimeout(() => {
+      stopRecording(`TrainHorn_ShortCut_${Math.round(val('airFreq1'))}Hz.wav`);
+      btn.disabled = false;
+      btn.textContent = '⚡ ワンショットWAV生成';
+    }, (shortDur + tailSec) * 1000);
+
+  } else if (mode === 'air_half_to_full') {
+    targetValve = 0.38;
+    setTimeout(() => { targetValve = 1.0; }, dur * 380);
+    setTimeout(() => { targetValve = 0; }, dur * 1000);
+    setTimeout(() => {
+      stopRecording(`TrainHorn_2Stage_${Math.round(val('airFreq1'))}Hz.wav`);
+      btn.disabled = false;
+      btn.textContent = '⚡ ワンショットWAV生成';
+    }, (dur + tailSec) * 1000);
+
+  } else if (mode === 'elec') {
+    setElectricHorn(true);
+    setTimeout(() => { setElectricHorn(false); }, dur * 1000);
+    setTimeout(() => {
+      stopRecording(`TrainHorn_Electric_${Math.round(val('elecFreq1'))}Hz.wav`);
+      btn.disabled = false;
+      btn.textContent = '⚡ ワンショットWAV生成';
+    }, (dur + tailSec * 0.7) * 1000);
+
+  } else if (mode === 'combined') {
+    setElectricHorn(true);
+    setTimeout(() => { targetValve = 1.0; }, 70);
+    setTimeout(() => {
+      targetValve = 0;
+      setElectricHorn(false);
+    }, dur * 1000);
+    setTimeout(() => {
+      stopRecording(`TrainHorn_Combined_${Math.round(val('airFreq1'))}Hz.wav`);
+      btn.disabled = false;
+      btn.textContent = '⚡ ワンショットWAV生成';
+    }, (dur + tailSec) * 1000);
+
+  } else if (mode === 'mh') {
+    const mhName = document.getElementById('mhPresetSelect').value;
+    startMusicHorn(() => {
+      setTimeout(() => {
+        stopRecording(`MusicHorn_${mhName}.wav`);
+        btn.disabled = false;
+        btn.textContent = '⚡ ワンショットWAV生成';
+      }, tailSec * 1000);
+    });
+  }
+}
+
+// =========================================================================
+// UI Bindings & Keyboard Shortcuts
+// =========================================================================
+function bindSlider(id, fmt) {
+  const el = document.getElementById(id);
+  const vEl = document.getElementById(id + 'Val');
+  const update = () => {
+    if (vEl) vEl.textContent = fmt(parseFloat(el.value));
+    if (id === 'airBrass' && airNode) {
+      airNode.shaper.curve = makeBrassCurve(parseFloat(el.value));
+    }
+    if (id === 'revWet' || id === 'distMeter' || id === 'panPos') {
+      updateSpatialParams();
+    }
+  };
+  el.addEventListener('input', update);
+  update();
+}
+
+bindSlider('quickDur', v => v.toFixed(1) + 's');
+bindSlider('airFreq1', v => Math.round(v) + 'Hz');
+bindSlider('airFreq2', v => Math.round(v) + 'Hz');
+bindSlider('airMix', v => `${Math.round((1 - v * 0.5) * 100)}:${Math.round(v * 100)}`);
+bindSlider('airDetune', v => v.toFixed(1) + 'ct');
+bindSlider('airAttack', v => Math.round(v * 1000) + 'ms');
+bindSlider('airRelease', v => Math.round(v * 1000) + 'ms');
+bindSlider('airBend', v => v.toFixed(2) + 'st');
+bindSlider('airCrack', v => Math.round(v * 100) + '%');
+bindSlider('airBrass', v => Math.round(v * 100) + '%');
+bindSlider('airBreath', v => Math.round(v * 100) + '%');
+bindSlider('airTurb', v => Math.round(v * 100) + '%');
+
+bindSlider('elecFreq1', v => Math.round(v) + 'Hz');
+bindSlider('elecFreq2', v => Math.round(v) + 'Hz');
+bindSlider('elecCutoff', v => (v / 1000).toFixed(1) + 'kHz');
+bindSlider('elecGain', v => Math.round(v * 100) + '%');
+
+bindSlider('mhBpm', v => Math.round(v));
+bindSlider('revWet', v => Math.round(v * 100) + '%');
+bindSlider('distMeter', v => Math.round(v) + 'm');
+bindSlider('panPos', v => v < -0.04 ? `L ${Math.round(-v * 100)}` : (v > 0.04 ? `R ${Math.round(v * 100)}` : 'Center'));
+bindSlider('passSpeed', v => Math.round(v) + 'km/h');
+
+// Environment IR switch
+document.getElementById('envSelect').addEventListener('change', (e) => {
+  initAudio();
+  const env = e.target.value;
+  convolver.buffer = buildImpulseResponse(audioCtx, env);
+  const defaultWet = { outdoor: 0.22, station: 0.38, tunnel: 0.65, valley: 0.48, dry: 0.0 };
+  if (defaultWet[env] !== undefined) {
+    document.getElementById('revWet').value = defaultWet[env];
+    document.getElementById('revWetVal').textContent = Math.round(defaultWet[env] * 100) + '%';
+  }
+  updateSpatialParams();
+});
+
+// Preset Buttons
+function applyPreset(key) {
+  const p = PRESETS[key];
+  if (!p) return;
+
+  const setVal = (id, v) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = v;
+    else el.value = v;
+    el.dispatchEvent(new Event('input'));
+  };
+
+  setVal('airEnable', p.airEnable);
+  setVal('airFreq1', p.airFreq1);
+  setVal('airFreq2', p.airFreq2);
+  setVal('airMix', p.airMix);
+  setVal('airDetune', p.airDetune);
+  setVal('airAttack', p.airAttack);
+  setVal('airRelease', p.airRelease);
+  setVal('airBend', p.airBend);
+  setVal('airCrack', p.airCrack);
+  setVal('airBrass', p.airBrass);
+  setVal('airBreath', p.airBreath);
+  setVal('airTurb', p.airTurb);
+
+  setVal('elecEnable', p.elecEnable);
+  setVal('elecFreq1', p.elecFreq1);
+  setVal('elecFreq2', p.elecFreq2);
+  setVal('elecWave', p.elecWave);
+  setVal('elecCutoff', p.elecCutoff);
+  setVal('elecGain', p.elecGain);
+
+  if (p.mhPreset) {
+    const mhSel = document.getElementById('mhPresetSelect');
+    mhSel.value = p.mhPreset;
+    mhSel.dispatchEvent(new Event('change'));
+  }
+}
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyPreset(btn.dataset.preset);
+  });
+});
+
+// Music Horn Preset Dropdown
+document.getElementById('mhPresetSelect').addEventListener('change', (e) => {
+  const m = MH_SCORES[e.target.value];
+  if (!m) return;
+  document.getElementById('mhBpm').value = m.bpm;
+  document.getElementById('mhBpm').dispatchEvent(new Event('input'));
+  document.getElementById('mhTimbre').value = m.timbre;
+  document.getElementById('mhScoreInput').value = m.score;
+  renderMhStepChips(parseMhScore(m.score), -1);
+});
+
+document.getElementById('mhScoreInput').addEventListener('input', (e) => {
+  renderMhStepChips(parseMhScore(e.target.value), -1);
+});
+
+document.getElementById('btnMhPlay').addEventListener('click', () => {
+  if (mhIsPlaying) stopMusicHorn();
+  else startMusicHorn();
+});
+document.getElementById('btnMhStop').addEventListener('click', stopMusicHorn);
+document.getElementById('btnPassBy').addEventListener('click', triggerDopplerPassBy);
+
+// Pedal Buttons (Mouse & Touch Hold)
+function bindPedalButton(btnId, onDown, onUp) {
+  const btn = document.getElementById(btnId);
+  const start = (e) => {
+    e.preventDefault();
+    initAudio();
+    btn.classList.add('pressed');
+    onDown();
+  };
+  const end = (e) => {
+    e.preventDefault();
+    if (!btn.classList.contains('pressed')) return;
+    btn.classList.remove('pressed');
+    onUp();
+  };
+  btn.addEventListener('mousedown', start);
+  btn.addEventListener('touchstart', start, { passive: false });
+  window.addEventListener('mouseup', end);
+  window.addEventListener('touchend', end);
+}
+
+bindPedalButton('btnAirHalf', () => { targetValve = 0.42; }, () => { targetValve = 0; });
+bindPedalButton('btnAirFull', () => { targetValve = 1.0; }, () => { targetValve = 0; });
+bindPedalButton('btnElec', () => { setElectricHorn(true); }, () => { setElectricHorn(false); });
+bindPedalButton('btnCombined',
+  () => { setElectricHorn(true); targetValve = 1.0; },
+  () => { setElectricHorn(false); targetValve = 0; }
+);
+
+// Continuous Valve Pedal Slider
+const valveSlider = document.getElementById('manualValveSlider');
+valveSlider.addEventListener('input', () => {
+  initAudio();
+  targetValve = parseFloat(valveSlider.value);
+  document.getElementById('pedalSliderVal').textContent = Math.round(targetValve * 100) + '%';
+});
+const releaseSlider = () => {
+  valveSlider.value = 0;
+  targetValve = 0;
+  document.getElementById('pedalSliderVal').textContent = '0%';
+};
+valveSlider.addEventListener('mouseup', releaseSlider);
+valveSlider.addEventListener('touchend', releaseSlider);
+
+// Recording & Export Buttons
+document.getElementById('btnLiveRec').addEventListener('click', () => {
+  if (isRecording) stopRecording();
+  else startRecording();
+});
+document.getElementById('btnQuickExport').addEventListener('click', runQuickOneShotExport);
+
+// Keyboard operation
+const heldKeys = new Set();
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+  const code = e.code;
+  if (heldKeys.has(code)) return;
+  heldKeys.add(code);
+
+  if (code === 'Space') {
+    e.preventDefault();
+    initAudio();
+    document.getElementById('btnAirFull').classList.add('pressed');
+    targetValve = 1.0;
+  } else if (code === 'KeyZ') {
+    initAudio();
+    document.getElementById('btnAirHalf').classList.add('pressed');
+    targetValve = 0.42;
+  } else if (code === 'KeyX') {
+    initAudio();
+    document.getElementById('btnElec').classList.add('pressed');
+    setElectricHorn(true);
+  } else if (code === 'KeyC') {
+    initAudio();
+    document.getElementById('btnCombined').classList.add('pressed');
+    setElectricHorn(true);
+    targetValve = 1.0;
+  } else if (code === 'KeyM') {
+    initAudio();
+    if (mhIsPlaying) stopMusicHorn();
+    else startMusicHorn();
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  const code = e.code;
+  heldKeys.delete(code);
+  if (code === 'Space') {
+    document.getElementById('btnAirFull').classList.remove('pressed');
+    targetValve = heldKeys.has('KeyZ') ? 0.42 : 0;
+  } else if (code === 'KeyZ') {
+    document.getElementById('btnAirHalf').classList.remove('pressed');
+    targetValve = heldKeys.has('Space') ? 1.0 : 0;
+  } else if (code === 'KeyX') {
+    document.getElementById('btnElec').classList.remove('pressed');
+    setElectricHorn(false);
+  } else if (code === 'KeyC') {
+    document.getElementById('btnCombined').classList.remove('pressed');
+    setElectricHorn(false);
+    targetValve = 0;
+  }
+});
+
+// Initial render
+renderMhStepChips(parseMhScore(document.getElementById('mhScoreInput').value), -1);
+requestAnimationFrame(physicsLoop);
+</script>
+</body>
+</html>
