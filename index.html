@@ -289,10 +289,22 @@
       .tc-btn .lb { font-size: 15px; }
       .tc-btn.tc-tidy { border-color: #2fbf71; }
 
-      /* ---- あそびかた（🎈あそび／🏭けいえい） ---- */
-      .pmode-btn { background: #fff; color: #23405a; border-color: #8fb8d8; }
-      .pmode-btn.on { background: var(--btn-on); color: var(--btn-on-ink); border-color: #e0aa00; }
-      body.free-mode .tbtn .cost { visibility: hidden; }
+      /* ---- ガイド（たりないよ・❓） ---- */
+      .modal.guide-modal { max-width: 560px; width: calc(100% - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 16px; }
+      @media (max-width: 520px) { .guide-row { flex-wrap: wrap; } .g-go { flex: 1 1 100%; } }
+      .g-title { font-size: 22px; font-weight: 800; margin: 4px 0 10px; }
+      .guide-row { display: flex; align-items: center; gap: 10px; text-align: left; background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; }
+      .g-icon { font-size: 34px; line-height: 1; flex: none; }
+      .g-body { flex: 1; min-width: 0; }
+      .g-how { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+      .g-tip { font-size: 13px; color: var(--ink-soft); font-weight: 700; }
+      .g-bar { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+      .g-bar span { display: block; height: 100%; background: #ffb703; border-radius: 999px; }
+      .g-num { font-size: 13px; font-weight: 800; margin-top: 2px; }
+      .g-wait { font-size: 13px; font-weight: 800; color: #1f9d59; margin-top: 2px; }
+      .g-go { flex: none; min-height: 48px; padding: 6px 12px; font-size: 15px; }
+      #guideToggle.on { background: var(--btn-on); color: var(--btn-on-ink); border-color: #e0aa00; }
+      .undo-bar .help-btn { margin-left: 4px; }
       /* ---- もどす／やりなおす（つくるモードの 左上） ---- */
       .undo-bar { position: absolute; top: 8px; left: 8px; z-index: 7; display: flex; gap: 6px; }
       .undo-bar[hidden] { display: none; }
@@ -746,6 +758,7 @@
             <button class="tbtn" id="soundBtn"><span class="big-emoji" id="soundIcon">🔊</span><span class="lb">おと</span></button>
             <button class="tbtn" id="newMapBtn"><span class="big-emoji">🎲</span><span class="lb">マップ</span></button>
             <button class="tbtn" id="growBtn" aria-label="まちが かってに そだつ"><span class="big-emoji">🏗️</span><span class="lb">まち</span></button>
+            <button class="tbtn help-btn" aria-label="ガイド"><span class="big-emoji">❓</span><span class="lb">ガイド</span></button>
           </div>
           <div class="follow-bar" id="followBar" hidden>
             <button class="follow-rev" id="followRev">🔄 ぎゃくむき</button>
@@ -769,6 +782,7 @@
           <div class="undo-bar" id="undoBar" hidden>
             <button class="tbtn cant" id="undoBtn" aria-label="もどす"><span class="big-emoji">↩️</span><span class="lb">もどす</span></button>
             <button class="tbtn cant" id="redoBtn" aria-label="やりなおす"><span class="big-emoji">↪️</span><span class="lb">やりなおす</span></button>
+            <button class="tbtn help-btn" aria-label="ガイド"><span class="big-emoji">❓</span><span class="lb">ガイド</span></button>
           </div>
           <div class="build-panel" id="buildPanel" hidden>
 
@@ -974,13 +988,26 @@
           <button class="big-btn" id="mapYes64" style="background:#ef5d7a;border-color:#d63d5c;">🗺️ ふつう</button>
           <button class="big-btn" id="mapYes128" style="background:#4361ee;border-color:#2f49bd;">🗺️🗺️ ひろい</button>
         </div>
-        <div class="row pmode-row" style="margin-top:10px;">
-          <button class="big-btn pmode-btn" data-pmode="free">🎈 あそび</button>
-          <button class="big-btn pmode-btn" data-pmode="manage">🏭 けいえい</button>
-        </div>
         <div class="row" style="margin-top:8px;">
           <button class="big-btn" id="mapRestart" style="background:#f4842b;border-color:#c8651a;">🌱 さいしょから</button>
           <button class="big-btn sub" id="mapNo">やめる</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-bg" id="shortModal" hidden>
+      <div class="modal guide-modal" role="dialog" aria-label="たりないよ">
+        <p class="g-title">🧱 たりないよ</p>
+        <div id="shortList"></div>
+        <div class="row"><button class="big-btn sub" id="shortOk">わかった</button></div>
+      </div>
+    </div>
+    <div class="modal-bg" id="helpModal" hidden>
+      <div class="modal guide-modal" role="dialog" aria-label="ガイド">
+        <p class="g-title">❓ ガイド</p>
+        <div id="helpList"></div>
+        <div class="row">
+          <button class="big-btn sub" id="guideToggle">💡 ガイド ON</button>
+          <button class="big-btn" id="helpOk">とじる</button>
         </div>
       </div>
     </div>
@@ -3100,7 +3127,7 @@
             growth: growth.map(function (r) { return r.map(function (v) { return Math.round(v * 20); }).join(','); }),
             rails: rails, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
             trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored }; }),
-            autoGrow: autoGrow, playMode: playMode, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
+            autoGrow: autoGrow, guide: guideOn, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
             cam: { x: cam.x, y: cam.y, zoom: cam.zoom }, gt: Math.floor(gameSec), at: Date.now()
           };
           localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -3159,7 +3186,7 @@
           // 鉄は あたらしい しげん： ふるい セーブに なければ 50 プレゼント
           iron = typeof d.iron === 'number' ? d.iron : 50;
           autoGrow = !!d.autoGrow;
-          playMode = d.playMode === 'free' ? 'free' : 'manage';
+          guideOn = d.guide !== false;
           if (d.cam) cam = d.cam;
           cam.zoom = clamp(+cam.zoom || 1, minZoom(), 2.2);
           gameSec = d.gt || 0;
@@ -3177,7 +3204,7 @@
           growth: growth.map(function (r) { return r.map(function (v) { return Math.round(v * 20); }).join(','); }),
           rails: rails, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
           trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored }; }),
-          autoGrow: autoGrow, playMode: playMode, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
+          autoGrow: autoGrow, guide: guideOn, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
           cam: { x: cam.x, y: cam.y, zoom: cam.zoom }, gt: Math.floor(gameSec), at: Date.now()
         };
       }
@@ -3201,7 +3228,7 @@
           money = d.money || 0; wood = d.wood || 0; stone = d.stone || 0;
           iron = typeof d.iron === 'number' ? d.iron : 50;
           autoGrow = !!d.autoGrow;
-          playMode = d.playMode === 'free' ? 'free' : 'manage';
+          guideOn = d.guide !== false;
           if (d.cam) cam = d.cam;
           cam.zoom = clamp(+cam.zoom || 1, minZoom(), 2.2);
           gameSec = d.gt || 0;
@@ -3223,7 +3250,7 @@
         ensureTrains();
         lastShown.m = -1; lastShown.w = -1; lastShown.s = -1; lastShown.i = -1; lastShown.p = -1;
         syncHUD();
-        running = true; syncRunBtn(); syncClock(); syncGrowBtn(); syncPlayModeUI();
+        running = true; syncRunBtn(); syncClock(); syncGrowBtn();
         renderTrainDock();
         showView('mapView');
         save();
@@ -3596,25 +3623,154 @@
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { el.textContent = ''; }, 2600);
       }
-      // あそびかた： 'free'＝🎈あそびモード（たてる・しくのに お金も しげんも いらない）／'manage'＝🏭けいえいモード（いままで どおり）
-      var playMode = 'manage';
-      function isFreeMode() { return playMode === 'free'; }
-      function canPay(cost) { if (isFreeMode()) return true; return money >= (cost.m || 0) && wood >= (cost.w || 0) && stone >= (cost.s || 0) && iron >= (cost.i || 0); }
-      function pay(cost) { if (isFreeMode()) return; money -= cost.m || 0; wood -= cost.w || 0; stone -= cost.s || 0; iron -= cost.i || 0; }
-      function refund(cost) { if (isFreeMode()) return; money += cost.m || 0; wood += cost.w || 0; stone += cost.s || 0; iron += cost.i || 0; }
-      function syncPlayModeUI() {
-        document.body.classList.toggle('free-mode', isFreeMode());
-        document.querySelectorAll('.pmode-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-pmode') === playMode); });
-      }
+      function canPay(cost) { return money >= (cost.m || 0) && wood >= (cost.w || 0) && stone >= (cost.s || 0) && iron >= (cost.i || 0); }
+      function pay(cost) { money -= cost.m || 0; wood -= cost.w || 0; stone -= cost.s || 0; iron -= cost.i || 0; }
+      function refund(cost) { money += cost.m || 0; wood += cost.w || 0; stone += cost.s || 0; iron += cost.i || 0; }
       function refundFloat(x, y, cost) {
-        if (isFreeMode()) return;
         var s = '💰+' + (cost.m || 0);
         if (cost.w) s += ' 🪵+' + cost.w;
         if (cost.s) s += ' 🪨+' + cost.s;
         if (cost.i) s += ' 🔩+' + cost.i;
         addFloat(x, y, s, '#e8a100');
       }
-      function cantMsg() { toast('なかまを ふやすと しげんが ふえるよ ⛏️'); tone(300, 0.12, 'sine', 0.1); }
+      /* ---------- ガイド： 「なにが たりないか」「どうやって ふやすか」を 絵と みじかい ことばで おしえる ----------
+         ❓ガイドは いつでも ひらける。ガイド ON の ときは、つくれなかった ときに「たりないよ」カードが じどうで でる。
+         お金・しげんを ためて つかう ルールは そのまま（まてば たまる・はたらけば たまる を つたえる） */
+      var guideOn = true;
+      var guideTarget = null; // {x, y, until, emoji} 「ここに おいてね」の しるし
+      var RES_INFO = {
+        m: { icon: '💰', name: 'おかね', how: '🚃 ➜ 🚉', tip: 'でんしゃが えきに とまると ふえるよ' },
+        w: { icon: '🪵', name: 'き', how: '🪓 ＋ 🌲', tip: 'きをきるひとを はやしの ちかくに おこう' },
+        s: { icon: '🪨', name: 'いし', how: '⛏️ ＋ ⛰️', tip: 'ほるきかいを いわや やまの ちかくに おこう' },
+        i: { icon: '🔩', name: 'てつ', how: '⛏️ ＋ 🕳️', tip: 'ほるきかいを こうざんの ちかくに おこう' }
+      };
+      function resHave(r) { return r === 'm' ? money : r === 'w' ? wood : r === 's' ? stone : iron; }
+      // いま 1びょうに どれだけ ふえるか（なかまの しごと。はしっている ときだけ ふえる）
+      function resRate(r) {
+        var n = 0;
+        workers.forEach(function (w) {
+          if (r === 'w' && w.kind === 'cutter' && nearCell(w.x, w.y, 4, isForestCell)) n += 0.7;
+          if ((r === 's' || r === 'i') && w.kind === 'excavator') { var y = excavatorYield(w); if ((r === 's' && y === 'stone') || (r === 'i' && y === 'iron')) n += 0.6; }
+        });
+        return n;
+      }
+      function shortList(cost) {
+        var out = [];
+        ['m', 'w', 's', 'i'].forEach(function (r) { var need = cost[r] || 0, have = Math.floor(resHave(r)); if (need > have) out.push({ r: r, need: need, have: have }); });
+        return out;
+      }
+      function cantMsg(cost) {
+        tone(300, 0.12, 'sine', 0.1);
+        var sl = cost ? shortList(cost) : [];
+        if (!sl.length) { toast('しげんが たりないよ'); return; }
+        if (!guideOn) { toast(sl.map(function (s) { return RES_INFO[s.r].icon; }).join('') + ' が たりないよ'); return; }
+        showShortCard(sl);
+      }
+      function resRow(r, extra) {
+        var ri = RES_INFO[r], row = document.createElement('div');
+        row.className = 'guide-row';
+        row.innerHTML = '<div class="g-icon">' + ri.icon + '</div><div class="g-body"><div class="g-how">' + ri.how + '</div><div class="g-tip">' + ri.tip + '</div>' + (extra || '') + '</div>';
+        var go = document.createElement('button');
+        go.className = 'big-btn g-go'; go.textContent = r === 'm' ? '🚃 はしらせる' : '👉 やってみる';
+        go.addEventListener('click', function () { guideAction(r); });
+        row.appendChild(go);
+        return row;
+      }
+      function showShortCard(sl) {
+        var box = document.getElementById('shortList');
+        box.innerHTML = '';
+        sl.forEach(function (s) {
+          var pct = Math.max(4, Math.round(s.have / s.need * 100)), extra;
+          extra = '<div class="g-bar"><span style="width:' + pct + '%"></span></div><div class="g-num">' + RES_INFO[s.r].icon + ' ' + s.have + ' / ' + s.need + '</div>';
+          if (s.r !== 'm') {
+            var rate = resRate(s.r);
+            extra += rate > 0 ? '<div class="g-wait">⏳ あと ' + Math.ceil((s.need - s.have) / rate) + 'びょう まってね（でんしゃが はしっている あいだ）</div>'
+                              : '<div class="g-wait">まだ だれも あつめて いないよ</div>';
+          } else extra += '<div class="g-wait">⏳ でんしゃを はしらせて まってね</div>';
+          box.appendChild(resRow(s.r, extra));
+        });
+        document.getElementById('shortModal').hidden = false;
+      }
+      function openHelp() {
+        var box = document.getElementById('helpList');
+        box.innerHTML = '';
+        ['m', 'w', 's', 'i'].forEach(function (r) {
+          var rate = resRate(r), extra = '';
+          if (r !== 'm') extra = '<div class="g-wait">' + (rate > 0 ? '🙂 いま あつめているよ' : 'まだ だれも あつめて いないよ') + '</div>';
+          box.appendChild(resRow(r, extra));
+        });
+        // せんろ
+        var rr = document.createElement('div');
+        rr.className = 'guide-row';
+        rr.innerHTML = '<div class="g-icon">🛤️</div><div class="g-body"><div class="g-how">💰5 🪵1 🔩1 ＝ 1マス</div><div class="g-tip">🔗つなぐ で えきと えきを つなげるよ</div></div>';
+        var rgo = document.createElement('button');
+        rgo.className = 'big-btn g-go'; rgo.textContent = '👉 やってみる';
+        rgo.addEventListener('click', function () { guideAction('link'); });
+        rr.appendChild(rgo); box.appendChild(rr);
+        syncGuideToggle();
+        document.getElementById('helpModal').hidden = false;
+        tone(700, 0.06, 'sine', 0.1);
+      }
+      function syncGuideToggle() {
+        var b = document.getElementById('guideToggle');
+        if (b) { b.textContent = guideOn ? '💡 ガイド ON' : '💡 ガイド OFF'; b.classList.toggle('on', guideOn); }
+      }
+      // いまの カメラの まんなかに いちばん ちかい「おくと とれる マス」
+      function nearestYieldCell(kind, want) {
+        var ts = TILE * cam.zoom, cx = cam.x + viewW / ts / 2, cy = cam.y + viewH / ts / 2, best = null, bd = 1e9;
+        for (var y = 1; y < ROWS - 1; y++) for (var x = 1; x < COLS - 1; x++) {
+          var d = Math.abs(x - cx) + Math.abs(y - cy);
+          if (d >= bd || !isFreeGrass(x, y)) continue;
+          var yv = workerYieldAt(kind, x, y);
+          if (!yv || (want && yv !== want)) continue;
+          best = { x: x, y: y }; bd = d;
+        }
+        return best;
+      }
+      function guideAction(r) {
+        document.getElementById('shortModal').hidden = true;
+        document.getElementById('helpModal').hidden = true;
+        if (r === 'm') {
+          if (buildMode) exitBuild();
+          running = true; syncRunBtn();
+          toast('🚃 えきに とまると 💰が ふえるよ');
+          return;
+        }
+        if (r === 'link') { enterBuild('rail'); selectTool('link'); toast('🚉 えきを タップしてね'); return; }
+        var kind = r === 'w' ? 'cutter' : 'excavator', want = r === 'w' ? 'wood' : r === 's' ? 'stone' : 'iron';
+        enterBuild('crew');
+        selectTool('w:' + kind);
+        var c = nearestYieldCell(kind, want);
+        if (!c) { toast('ちかくに おける ところが ないよ'); return; }
+        var ts = TILE * cam.zoom;
+        cam.x = clamp(c.x + 0.5 - viewW / ts / 2, -2, COLS - 2); cam.y = clamp(c.y + 0.5 - viewH / ts / 2, -2, ROWS - 2);
+        guideTarget = { x: c.x, y: c.y, until: performance.now() + 9000, emoji: kind === 'cutter' ? '🪓' : '⛏️' };
+        toast('👇 ここに おいてみよう');
+      }
+      // 「ここに おいてね」の しるし（ぴかぴかの わ と ゆびさし）
+      function drawGuideTarget(g, ts, now) {
+        if (!guideTarget) return;
+        if (now > guideTarget.until || (hasWorker(guideTarget.x, guideTarget.y))) { guideTarget = null; return; }
+        var cx = (guideTarget.x + 0.5 - cam.x) * ts, cy = (guideTarget.y + 0.5 - cam.y) * ts, ph = (now / 600) % 1;
+        g.save();
+        g.strokeStyle = 'rgba(255,210,63,' + (1 - ph).toFixed(2) + ')'; g.lineWidth = Math.max(3, ts * 0.08);
+        g.beginPath(); g.arc(cx, cy, ts * (0.35 + ph * 0.5), 0, 7); g.stroke();
+        g.strokeStyle = '#ffd23f'; g.lineWidth = Math.max(3, ts * 0.07);
+        g.strokeRect(cx - ts * 0.46, cy - ts * 0.46, ts * 0.92, ts * 0.92);
+        g.font = Math.round(ts * 0.6) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('👇', cx, cy - ts * (0.9 + 0.15 * Math.sin(now / 200)));
+        g.restore();
+      }
+      document.getElementById('shortOk').addEventListener('click', function () { document.getElementById('shortModal').hidden = true; });
+      document.getElementById('shortModal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+      document.getElementById('helpOk').addEventListener('click', function () { document.getElementById('helpModal').hidden = true; });
+      document.getElementById('helpModal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+      document.getElementById('guideToggle').addEventListener('click', function () {
+        guideOn = !guideOn; syncGuideToggle(); saveSoon();
+        tone(guideOn ? 800 : 500, 0.07, 'sine', 0.1);
+      });
+      document.querySelectorAll('.help-btn').forEach(function (b) { b.addEventListener('click', openHelp); });
+
 
       /* ---------- ボード描画 ---------- */
       var board = document.getElementById('board');
@@ -5920,6 +6076,7 @@
         drawCrossingGates(g, ts, now, x0, y0, x1, y1);
         drawEnvironment(g, ts, now, x0, y0, x1, y1);
         drawSwitchFx(g, ts, now);
+        drawGuideTarget(g, ts, now);
         drawEdgeGlow(g);
         // えきの なまえ（つけたら 白い ふだで つねに みせる）
         labels.forEach(function (lb) {
@@ -6358,11 +6515,12 @@
           }
         });
         // マスごとに 代金を はらって おく。おけない・お金が たりない マスは スキップして ✕を しばらく 残す
-        var placed = 0, skipped = 0, newCells = [];
+        var placed = 0, skipped = 0, newCells = [], noMoney = false;
         order.forEach(function (k) {
           if (rails[k]) return; // 既存レールは そのまま（代金なし・新しい レールが こちらに 合わせて つながる）
           var p = k.split(','), x = +p[0], y = +p[1];
           if (x < 0 || x >= COLS || y < 0 || y >= ROWS || traceCellBlocked(x, y) || !canPay(COSTS.rail)) {
+            if (!(x < 0 || x >= COLS || y < 0 || y >= ROWS || traceCellBlocked(x, y))) noMoney = true;
             skipped++;
             if (x >= 0 && x < COLS && y >= 0 && y < ROWS) traceSkips.push({ x: x, y: y, until: performance.now() + 2600 });
             return;
@@ -6400,7 +6558,8 @@
         // まわりの 既存レールを 自動で つなぎなおす（まっすぐ→わかれみち など）
         if (placed > 0) autoJoinRails(newCells.concat(order.filter(function (k) { return rails[k] && newCells.indexOf(k) < 0; })));
         if (placed > 0) { sndPlace(); ensureTrains(); }
-        if (skipped > 0) toast('✕の マスは おけなかったよ');
+        if (noMoney) cantMsg(COSTS.rail);
+        else if (skipped > 0) toast('✕の マスは おけなかったよ');
         else if (placed > 0) toast('🛤️ せんろが できた！');
         syncHUD();
         saveSoon();
@@ -6491,7 +6650,7 @@
             // ものが ある ところには おけない（かわの うえだけは はし＝レール OK）
             var blockedByWorker = workers.some(function (w) { return w.x === x && w.y === y; });
             if ((t !== '.' && t !== 'W' && t !== 'M') || bldMap[k] || decor[k] || landmarkMap[k] || mineMap[k] || blockedByWorker) { if (!isDrag) toast('ここには おけないよ'); return; }
-            if (!canPay(COSTS.rail)) { if (!isDrag) cantMsg(); return; }
+            if (!canPay(COSTS.rail)) { if (!isDrag) cantMsg(COSTS.rail); return; }
             pay(COSTS.rail);
             rails[k] = { t: tool, r: autoRot(tool, x, y), sw: 0 };
             sndPlace(); ensureTrains(); saveSoon();
@@ -6500,7 +6659,7 @@
           if (isDrag) return;
           if (cell.t === tool) { cell.r = (cell.r + 1) % 4; sndRotate(); saveSoon(); }
           else if (canPay(COSTS.rail)) { pay(COSTS.rail); rails[k] = { t: tool, r: autoRot(tool, x, y), sw: 0 }; sndPlace(); ensureTrains(); saveSoon(); }
-          else cantMsg();
+          else cantMsg(COSTS.rail);
           return;
         }
         if (tool === 'move') {
@@ -6541,7 +6700,7 @@
           var kind = tool.slice(2);
           var bfp = chooseFootprint(kind, x, y, null);
           if (!bfp) { toast('あいている くさはらに おいてね'); return; }
-          if (!canPay(COSTS[kind])) { cantMsg(); return; }
+          if (!canPay(COSTS[kind])) { cantMsg(COSTS[kind]); return; }
           pay(COSTS[kind]);
           buildings[key(bfp.x, bfp.y)] = { kind: kind, w: bfp.w, h: bfp.h, v: nextBuildV };
           nextBuildV = rollV();
@@ -6584,7 +6743,7 @@
             // ブルドーザーは 使い切り： 木・岩・鉄くずを タップすると 現れて、数秒で こわして 消える（1回ごとに 代金を はらう）
             if (!decor[k]) { toast('こわす ものを タップしてね'); return; }
             if (dozerJobs.some(function (j) { return j.x === x && j.y === y; })) return;
-            if (!canPay(COSTS.bulldozer)) { cantMsg(); return; }
+            if (!canPay(COSTS.bulldozer)) { cantMsg(COSTS.bulldozer); return; }
             pay(COSTS.bulldozer);
             dozerJobs.push({ x: x, y: y, left: 2.5, ph: Math.random() * 6 });
             sndBuy();
@@ -6598,7 +6757,7 @@
             tone(300, 0.12, 'sine', 0.1);
             return;
           }
-          if (!canPay(COSTS[wk])) { cantMsg(); return; }
+          if (!canPay(COSTS[wk])) { cantMsg(COSTS[wk]); return; }
           pay(COSTS[wk]);
           workers.push({ kind: wk, x: x, y: y, ph: Math.random() * 6 });
           sndBuy();
@@ -7210,16 +7369,6 @@
       mapModal.addEventListener('click', function (e) { if (e.target === mapModal) mapModal.hidden = true; });
       // さいしょから やりなおす： マップ・でんしゃ・おかね・しげん・じかんを はじめて あそぶ ときと おなじに もどす
       // （きろくの スロットや ずかんは のこる）。こどもの さくひんが きえるので かならず かくにんする
-      document.querySelectorAll('.pmode-btn').forEach(function (b) {
-        b.addEventListener('click', function () {
-          playMode = b.getAttribute('data-pmode') === 'free' ? 'free' : 'manage';
-          syncPlayModeUI();
-          mapModal.hidden = true;
-          toast(isFreeMode() ? '🎈 なんでも すきなだけ つくれるよ' : '🏭 おかねと しげんで つくるよ');
-          tone(isFreeMode() ? 880 : 520, 0.08, 'sine', 0.12);
-          saveSoon();
-        });
-      });
       document.getElementById('mapRestart').addEventListener('click', function () {
         mapModal.hidden = true;
         askConfirm('🌱 さいしょから やりなおす？<br />マップ・でんしゃ・おかねが ぜんぶ さいしょに もどるよ。<br />のこしたい ときは 先に 💾きろく へ ほぞんしてね', restartGame);
@@ -7241,7 +7390,7 @@
         setZoom(cam.zoom);
         ensureTrains();
         lastShown.m = -1; lastShown.w = -1; lastShown.s = -1; lastShown.i = -1; lastShown.p = -1;
-        syncHUD(); syncGrowBtn(); syncClock(); syncPlayModeUI();
+        syncHUD(); syncGrowBtn(); syncClock();
         renderTrainDock();
         notifySound('new-map', { size: size });
         showView('mapView');
@@ -7866,7 +8015,7 @@
       document.getElementById('buyTrainBtn').addEventListener('click', function () {
         if (trains.length >= MAX_TRAINS) { toast('でんしゃは ' + MAX_TRAINS + ' だいまでだよ'); return; }
         if (!Object.keys(rails).length) { toast('まず レールを おいてね'); return; }
-        if (!canPay(COSTS.train)) { cantMsg(); return; }
+        if (!canPay(COSTS.train)) { cantMsg(COSTS.train); return; }
         pay(COSTS.train);
         var tr = newTrain(TRAIN_COLORS[trains.length % TRAIN_COLORS.length], '', null);
         trains.push(tr);
@@ -8007,7 +8156,7 @@
           bAdd.addEventListener('click', function () {
             if (trains.length >= MAX_TRAINS) { toast('でんしゃは ' + MAX_TRAINS + ' だいまでだよ'); return; }
             if (!Object.keys(rails).length) { toast('まず レールを おいてね'); return; }
-            if (!canPay(COSTS.train)) { cantMsg(); return; }
+            if (!canPay(COSTS.train)) { cantMsg(COSTS.train); return; }
             pay(COSTS.train);
             var ntr = newTrain(item.color || TRAIN_COLORS[0], item.name || '', item.face, item.shape, item.parts, item.stripe, item.faceStamps, item.facePen);
             ntr.winShape = item.winShape || 'rect';
@@ -8879,7 +9028,6 @@
         trains = [newTrain(TRAIN_COLORS[0], '', null)];
         money = 400; wood = 50; stone = 50; iron = 50;
         gameSec = 120; // はじめて あそぶ ときは あさ から
-        playMode = 'free'; // はじめては 🎈あそびモード（つくりたい ものが すぐ つくれる）
         save();
       } else {
         // おみやげ（上限つき・やさしい待ち）
@@ -8905,7 +9053,6 @@
       ensureTrains();
       syncRunBtn();
       syncGrowBtn();
-      syncPlayModeUI();
       notifyEnvIfChanged(true);
       syncColorRow();
       syncShapeRow();
