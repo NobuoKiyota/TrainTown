@@ -289,6 +289,10 @@
       .tc-btn .lb { font-size: 15px; }
       .tc-btn.tc-tidy { border-color: #2fbf71; }
 
+      /* ---- あそびかた（🎈あそび／🏭けいえい） ---- */
+      .pmode-btn { background: #fff; color: #23405a; border-color: #8fb8d8; }
+      .pmode-btn.on { background: var(--btn-on); color: var(--btn-on-ink); border-color: #e0aa00; }
+      body.free-mode .tbtn .cost { visibility: hidden; }
       /* ---- もどす／やりなおす（つくるモードの 左上） ---- */
       .undo-bar { position: absolute; top: 8px; left: 8px; z-index: 7; display: flex; gap: 6px; }
       .undo-bar[hidden] { display: none; }
@@ -773,6 +777,7 @@
           <button class="tbtn tool big-rail" data-tool="s"><svg viewBox="0 0 40 24" aria-hidden="true"><line x1="2" y1="8" x2="38" y2="8" stroke="#8d99ae" stroke-width="3"/><line x1="2" y1="16" x2="38" y2="16" stroke="#8d99ae" stroke-width="3"/><path d="M8 5v14M16 5v14M24 5v14M32 5v14" stroke="#b08968" stroke-width="3"/></svg><span class="lb">まっすぐ</span><span class="cost">💰5 🪵1 🔩1</span></button>
           <button class="tbtn tool big-rail" data-tool="c"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M6 22 A16 16 0 0 1 38 6" fill="none" stroke="#b08968" stroke-width="7"/><path d="M6 22 A16 16 0 0 1 38 6" fill="none" stroke="#8d99ae" stroke-width="2" stroke-dasharray="3 4"/></svg><span class="lb">カーブ</span><span class="cost">💰5 🪵1 🔩1</span></button>
           <button class="tbtn tool big-rail" data-tool="p"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12 H38 M20 12 L34 3" fill="none" stroke="#b08968" stroke-width="6"/><path d="M2 12 H38 M20 12 L34 3" fill="none" stroke="#8d99ae" stroke-width="2" stroke-dasharray="3 4"/><circle cx="20" cy="12" r="3.4" fill="#ff8a3d"/></svg><span class="lb">わかれみち</span><span class="cost">💰5 🪵1 🔩1</span></button>
+          <button class="tbtn tool big-rail" data-tool="link"><svg viewBox="0 0 48 32" aria-hidden="true"><rect x="2" y="9" width="12" height="10" rx="2" fill="#4361ee"/><rect x="34" y="13" width="12" height="10" rx="2" fill="#4361ee"/><path d="M14 14 H24 V18 H34" fill="none" stroke="#ff8a3d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lb">つなぐ</span><span class="cost">🚉→🚉</span></button>
           <button class="tbtn tool" data-tool="rot"><span class="big-emoji">🔄</span><span class="lb">まわす</span></button>
           <button class="tbtn tool" data-tool="e"><svg viewBox="0 0 40 24" aria-hidden="true"><rect x="7" y="6" width="22" height="13" rx="3" fill="#ff9fb2" stroke="#d63d5c" stroke-width="2" transform="rotate(-8 18 12)"/><rect x="22" y="5" width="9" height="13" rx="2" fill="#cfe3f2" transform="rotate(-8 18 12)"/></svg><span class="lb">けす</span></button>
         </div>
@@ -968,6 +973,10 @@
         <div class="row">
           <button class="big-btn" id="mapYes64" style="background:#ef5d7a;border-color:#d63d5c;">🗺️ ふつう</button>
           <button class="big-btn" id="mapYes128" style="background:#4361ee;border-color:#2f49bd;">🗺️🗺️ ひろい</button>
+        </div>
+        <div class="row pmode-row" style="margin-top:10px;">
+          <button class="big-btn pmode-btn" data-pmode="free">🎈 あそび</button>
+          <button class="big-btn pmode-btn" data-pmode="manage">🏭 けいえい</button>
         </div>
         <div class="row" style="margin-top:8px;">
           <button class="big-btn" id="mapRestart" style="background:#f4842b;border-color:#c8651a;">🌱 さいしょから</button>
@@ -3091,7 +3100,7 @@
             growth: growth.map(function (r) { return r.map(function (v) { return Math.round(v * 20); }).join(','); }),
             rails: rails, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
             trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored }; }),
-            autoGrow: autoGrow, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
+            autoGrow: autoGrow, playMode: playMode, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
             cam: { x: cam.x, y: cam.y, zoom: cam.zoom }, gt: Math.floor(gameSec), at: Date.now()
           };
           localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -3150,6 +3159,7 @@
           // 鉄は あたらしい しげん： ふるい セーブに なければ 50 プレゼント
           iron = typeof d.iron === 'number' ? d.iron : 50;
           autoGrow = !!d.autoGrow;
+          playMode = d.playMode === 'free' ? 'free' : 'manage';
           if (d.cam) cam = d.cam;
           cam.zoom = clamp(+cam.zoom || 1, minZoom(), 2.2);
           gameSec = d.gt || 0;
@@ -3167,7 +3177,7 @@
           growth: growth.map(function (r) { return r.map(function (v) { return Math.round(v * 20); }).join(','); }),
           rails: rails, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
           trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored }; }),
-          autoGrow: autoGrow, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
+          autoGrow: autoGrow, playMode: playMode, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
           cam: { x: cam.x, y: cam.y, zoom: cam.zoom }, gt: Math.floor(gameSec), at: Date.now()
         };
       }
@@ -3191,6 +3201,7 @@
           money = d.money || 0; wood = d.wood || 0; stone = d.stone || 0;
           iron = typeof d.iron === 'number' ? d.iron : 50;
           autoGrow = !!d.autoGrow;
+          playMode = d.playMode === 'free' ? 'free' : 'manage';
           if (d.cam) cam = d.cam;
           cam.zoom = clamp(+cam.zoom || 1, minZoom(), 2.2);
           gameSec = d.gt || 0;
@@ -3212,7 +3223,7 @@
         ensureTrains();
         lastShown.m = -1; lastShown.w = -1; lastShown.s = -1; lastShown.i = -1; lastShown.p = -1;
         syncHUD();
-        running = true; syncRunBtn(); syncClock(); syncGrowBtn();
+        running = true; syncRunBtn(); syncClock(); syncGrowBtn(); syncPlayModeUI();
         renderTrainDock();
         showView('mapView');
         save();
@@ -3585,10 +3596,18 @@
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { el.textContent = ''; }, 2600);
       }
-      function canPay(cost) { return money >= (cost.m || 0) && wood >= (cost.w || 0) && stone >= (cost.s || 0) && iron >= (cost.i || 0); }
-      function pay(cost) { money -= cost.m || 0; wood -= cost.w || 0; stone -= cost.s || 0; iron -= cost.i || 0; }
-      function refund(cost) { money += cost.m || 0; wood += cost.w || 0; stone += cost.s || 0; iron += cost.i || 0; }
+      // あそびかた： 'free'＝🎈あそびモード（たてる・しくのに お金も しげんも いらない）／'manage'＝🏭けいえいモード（いままで どおり）
+      var playMode = 'manage';
+      function isFreeMode() { return playMode === 'free'; }
+      function canPay(cost) { if (isFreeMode()) return true; return money >= (cost.m || 0) && wood >= (cost.w || 0) && stone >= (cost.s || 0) && iron >= (cost.i || 0); }
+      function pay(cost) { if (isFreeMode()) return; money -= cost.m || 0; wood -= cost.w || 0; stone -= cost.s || 0; iron -= cost.i || 0; }
+      function refund(cost) { if (isFreeMode()) return; money += cost.m || 0; wood += cost.w || 0; stone += cost.s || 0; iron += cost.i || 0; }
+      function syncPlayModeUI() {
+        document.body.classList.toggle('free-mode', isFreeMode());
+        document.querySelectorAll('.pmode-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-pmode') === playMode); });
+      }
       function refundFloat(x, y, cost) {
+        if (isFreeMode()) return;
         var s = '💰+' + (cost.m || 0);
         if (cost.w) s += ' 🪵+' + cost.w;
         if (cost.s) s += ' 🪨+' + cost.s;
@@ -5797,6 +5816,18 @@
           g.lineWidth = Math.max(2, ts * 0.06);
           g.strokeRect((moveOrigin.x - cam.x) * ts + 3, (moveOrigin.y - cam.y) * ts + 3, moveOrigin.w * ts - 6, moveOrigin.h * ts - 6);
         }
+        // 🔗 つなぐ： えきを みどりの わくで しめし、えらんだ えきは オレンジで ぴかぴか
+        if (buildMode === 'rail' && tool === 'link') {
+          var lp = 0.55 + 0.35 * Math.sin(now / 200);
+          for (var lk in buildings) {
+            var lb = buildings[lk];
+            if (!isStationKind(lb.kind) || isUC(lb)) continue;
+            var lpp = lk.split(','), lsz = bSize(lb);
+            g.strokeStyle = lk === linkFrom ? 'rgba(255,138,61,' + lp.toFixed(2) + ')' : 'rgba(47,191,113,0.85)';
+            g.lineWidth = Math.max(3, ts * (lk === linkFrom ? 0.12 : 0.07));
+            g.strokeRect((+lpp[0] - cam.x) * ts + 2, (+lpp[1] - cam.y) * ts + 2, lsz.w * ts - 4, lsz.h * ts - 4);
+          }
+        }
         // ✋で もっている なかま： もとの ばしょの わく と、ゆびの ところに うすく
         if (buildMode === 'crew' && movingW) {
           g.strokeStyle = 'rgba(255, 138, 61, 0.95)'; g.lineWidth = Math.max(2, ts * 0.06);
@@ -6231,6 +6262,77 @@
       document.getElementById('tcTidy').addEventListener('click', function () { resolveTrace('tidy'); });
       document.getElementById('tcCancel').addEventListener('click', function () { resolveTrace('cancel'); });
       document.getElementById('traceChoice').addEventListener('click', function (e) { if (e.target === this) resolveTrace('cancel'); });
+      /* ---------- 🔗 つなぐ： えきを 2つ タップすると、まがりの すくない みちで せんろを しく ----------
+         はじめの えきの となり（せんろが あれば そこから）→ つぎの えきの となり まで。
+         ほかの せんろは またがない（十字に ならない）。かかる 代金は ふつうの せんろと おなじ */
+      var linkFrom = null;
+      function stationCellsAround(sk) {
+        var p = sk.split(','), ax = +p[0], ay = +p[1], s = bSize(buildings[sk]), out = [];
+        for (var x = ax; x < ax + s.w; x++) { out.push({ x: x, y: ay - 1 }); out.push({ x: x, y: ay + s.h }); }
+        for (var y = ay; y < ay + s.h; y++) { out.push({ x: ax - 1, y: y }); out.push({ x: ax + s.w, y: y }); }
+        return out.filter(function (c) { return c.x >= 0 && c.y >= 0 && c.x < COLS && c.y < ROWS && (rails[key(c.x, c.y)] || !traceBlockedCell(c.x, c.y)); });
+      }
+      function linkRoute(fromKey, toKey) {
+        var around = stationCellsAround(fromKey), goals = {}, startSet = {}, starts = [];
+        stationCellsAround(toKey).forEach(function (c) { goals[key(c.x, c.y)] = 1; });
+        var fp0 = fromKey.split(','), fs0 = bSize(buildings[fromKey]), fcx = +fp0[0] + fs0.w / 2, fcy = +fp0[1] + fs0.h / 2;
+        // はじめの えきに せんろが あれば、その せんろが つながっている 線の どこからでも えだわかれ できる
+        // （えきに ちかい ところほど 優先。もう わかれみちの マスからは えだわかれ しない）
+        var seen = {}, queue = around.filter(function (c) { return rails[key(c.x, c.y)]; });
+        queue.forEach(function (c) { seen[key(c.x, c.y)] = 1; });
+        for (var qi = 0; qi < queue.length; qi++) {
+          var qc = queue[qi], qcell = rails[key(qc.x, qc.y)];
+          connections(qcell).forEach(function (d) {
+            var nx = qc.x + DX[d], ny = qc.y + DY[d], nk = key(nx, ny), nc = rails[nk];
+            if (!nc || seen[nk] || connections(nc).indexOf(opp(d)) < 0) return;
+            seen[nk] = 1; queue.push({ x: nx, y: ny });
+          });
+        }
+        queue.forEach(function (c) { if (connections(rails[key(c.x, c.y)]).length < 3) starts.push(c); });
+        if (!starts.length) starts = around.filter(function (c) { return !rails[key(c.x, c.y)]; });
+        starts.forEach(function (c) { startSet[key(c.x, c.y)] = 1; });
+        var W = COLS, N = COLS * ROWS * 5, dist = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1);
+        var buckets = [], TURN = 3;
+        function push(cost, id) { (buckets[cost] || (buckets[cost] = [])).push(id); }
+        starts.forEach(function (c) { var c0 = Math.round((Math.abs(c.x + 0.5 - fcx) + Math.abs(c.y + 0.5 - fcy)) * 0.5), id = (c.y * W + c.x) * 5 + 4; if (c0 < dist[id]) { dist[id] = c0; push(c0, id); } });
+        var found = -1;
+        for (var cost = 0; cost < buckets.length && found < 0; cost++) {
+          var bk = buckets[cost]; if (!bk) continue;
+          for (var bi = 0; bi < bk.length; bi++) {
+            var id = bk[bi]; if (dist[id] !== cost) continue;
+            var cell = (id / 5) | 0, dir = id % 5, cx = cell % W, cy = (cell / W) | 0, ck = key(cx, cy);
+            if (goals[ck] && !startSet[ck]) { found = id; break; }
+            for (var d = 0; d < 4; d++) {
+              var nx = cx + DX[d], ny = cy + DY[d];
+              if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
+              var nk = key(nx, ny);
+              if (!goals[nk]) {
+                if (traceBlockedCell(nx, ny)) continue;
+                if (rails[nk]) continue; // せんろの マスには はいらない（十字に ならない）
+              }
+              var nc = cost + 1 + (dir !== 4 && dir !== d ? TURN : 0), nid = (ny * W + nx) * 5 + d;
+              if (nc < dist[nid]) { dist[nid] = nc; prev[nid] = id; push(nc, nid); }
+            }
+          }
+        }
+        if (found < 0) return null;
+        var path = [];
+        for (var cur = found; cur >= 0; cur = prev[cur]) { var cc = (cur / 5) | 0; path.unshift({ x: cc % W, y: (cc / W) | 0 }); }
+        return path;
+      }
+      function linkTap(x, y) {
+        var sk = bldMap[key(x, y)];
+        if (!sk || !isStationKind(buildings[sk].kind) || isUC(buildings[sk])) {
+          toast(linkFrom ? '🚉 つなぎたい えきを タップしてね' : '🚉 えきを タップしてね');
+          return;
+        }
+        if (!linkFrom || linkFrom === sk) { linkFrom = sk; sndToggle(); toast('🚉 つぎの えきを タップしてね'); return; }
+        var path = linkRoute(linkFrom, sk);
+        linkFrom = null;
+        if (!path) { toast('つなげる みちが みつからないよ'); tone(300, 0.12, 'sine', 0.1); return; }
+        if (path.length === 1) { toast('もう つながっているよ'); return; }
+        commitTrace(path);
+      }
       function commitTrace(path) {
         if (!path || !path.length) return;
         // 各マスが 軌跡の 前後どちらに つながるか（向きの 集合）を 集める
@@ -6366,6 +6468,11 @@
             }
           }
           if (changed) { sndErase(); ensureTrains(); saveSoon(); }
+          return;
+        }
+        if (tool === 'link') {
+          if (isDrag) return;
+          linkTap(x, y);
           return;
         }
         if (tool === 'rot') {
@@ -6907,6 +7014,7 @@
       });
       /* ---------- つくる モード（せんろ／たてもの／なかま） ---------- */
       function selectTool(t) {
+        if (t !== 'link') linkFrom = null;
         if (t !== 'move') cancelMove();
         tool = t;
         document.querySelectorAll('.tbtn.tool').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-tool') === t); });
@@ -7102,6 +7210,16 @@
       mapModal.addEventListener('click', function (e) { if (e.target === mapModal) mapModal.hidden = true; });
       // さいしょから やりなおす： マップ・でんしゃ・おかね・しげん・じかんを はじめて あそぶ ときと おなじに もどす
       // （きろくの スロットや ずかんは のこる）。こどもの さくひんが きえるので かならず かくにんする
+      document.querySelectorAll('.pmode-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          playMode = b.getAttribute('data-pmode') === 'free' ? 'free' : 'manage';
+          syncPlayModeUI();
+          mapModal.hidden = true;
+          toast(isFreeMode() ? '🎈 なんでも すきなだけ つくれるよ' : '🏭 おかねと しげんで つくるよ');
+          tone(isFreeMode() ? 880 : 520, 0.08, 'sine', 0.12);
+          saveSoon();
+        });
+      });
       document.getElementById('mapRestart').addEventListener('click', function () {
         mapModal.hidden = true;
         askConfirm('🌱 さいしょから やりなおす？<br />マップ・でんしゃ・おかねが ぜんぶ さいしょに もどるよ。<br />のこしたい ときは 先に 💾きろく へ ほぞんしてね', restartGame);
@@ -7123,7 +7241,7 @@
         setZoom(cam.zoom);
         ensureTrains();
         lastShown.m = -1; lastShown.w = -1; lastShown.s = -1; lastShown.i = -1; lastShown.p = -1;
-        syncHUD(); syncGrowBtn(); syncClock();
+        syncHUD(); syncGrowBtn(); syncClock(); syncPlayModeUI();
         renderTrainDock();
         notifySound('new-map', { size: size });
         showView('mapView');
@@ -8761,6 +8879,7 @@
         trains = [newTrain(TRAIN_COLORS[0], '', null)];
         money = 400; wood = 50; stone = 50; iron = 50;
         gameSec = 120; // はじめて あそぶ ときは あさ から
+        playMode = 'free'; // はじめては 🎈あそびモード（つくりたい ものが すぐ つくれる）
         save();
       } else {
         // おみやげ（上限つき・やさしい待ち）
@@ -8786,6 +8905,7 @@
       ensureTrains();
       syncRunBtn();
       syncGrowBtn();
+      syncPlayModeUI();
       notifyEnvIfChanged(true);
       syncColorRow();
       syncShapeRow();
