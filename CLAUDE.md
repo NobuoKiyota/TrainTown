@@ -91,9 +91,12 @@
 ## 7. GitHub Pages 公開手順
 
 1. このリポジトリに `index.html`（ゲーム本体）、`README.md`、`CLAUDE.md`（本資料）、`.gitignore` を置く。
-2. GitHub の Settings → Pages → Build and deployment で Source を「Deploy from a branch」、Branch を `main` / `(root)` に設定。
+2. GitHub の Settings → Pages → Build and deployment で Source を「Deploy from a branch」、Branch を **`release`** / `(root)` に設定（2026-11-30〜。家族に渡しているURLの中身を勝手に変えないため）。
 3. 公開URLは `https://<ユーザー名>.github.io/TrainTown/` 形式。どの端末のブラウザでも開ける。
-4. セーブデータのJSON（子どもの作品データ）はリポジトリにコミットしない（`.gitignore` で `*.json` の保存データを除外。ただし将来アプリが必要とするJSONは個別に判断）。
+4. 公開の運用: 開発は `main`（と音担当の `sound`）で行い、公開ページには出ない。公開ページを更新するのは、ユーザーが「releaseに反映して」と頼んだときだけ（`main` を `release` に fast-forward して push）。公開した版には `v1.0`, `v1.1` … のタグを付ける。`release` へ直接コミット・push しない。
+   - v1.0 = `f2dfb4b`（家族向けに最初に固定した版）
+5. 別のゲーム（売り物の新版など）を同じ `nobuokiyota.github.io` で公開する場合は、ブラウザ上で同じサイト扱いになり保存データ（localStorage・IndexedDB）を共有してしまう。新版は保存キー・DB名を必ず別にすること。
+6. セーブデータのJSON（子どもの作品データ）はリポジトリにコミットしない（`.gitignore` で `*.json` の保存データを除外。ただし将来アプリが必要とするJSONは個別に判断）。
 
 ## 7.5 並行作業の分担（Claude Code と Antigravity）
 
@@ -114,7 +117,7 @@
   - 子どもがスマホ回線で開くので、ファイルは小さく（効果音は短いmp3/ogg、BGMは1曲1〜3MB程度まで）。GitHub は1ファイル100MBまで。
   - `file://` で直接開いた場合は `fetch` が使えないので、`new Audio('SE/xxx.mp3')` 方式が安全。音が読めなくても今の合成音（`tone`）で鳴るようにしておく。
   - スマホは最初のタップまで音が出せない（自動再生の制限）。BGMは最初のタップ後に開始する。
-- Git の進め方: どちらも作業前に最新を取り込み、作業はブランチを分ける（例: Claude Code は `main`、Antigravity は `sound` ブランチ）。同じファイルを触る区画が分かれているので、取り込み（merge）時の衝突は起きにくい。未コミットの変更を抱えたまま相手に渡さない。
+- Git の進め方: どちらも作業前に最新を取り込み、作業はブランチを分ける（例: Claude Code は `main`、Antigravity は `sound` ブランチ）。公開用の `release` ブランチには どちらも直接 push しない（§7 の4）。同じファイルを触る区画が分かれているので、取り込み（merge）時の衝突は起きにくい。未コミットの変更を抱えたまま相手に渡さない。
 
 ## 8. Claude Code への依頼文テンプレート
 
