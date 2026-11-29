@@ -305,6 +305,25 @@
       .g-go { flex: none; min-height: 48px; padding: 6px 12px; font-size: 15px; }
       #guideToggle.on { background: var(--btn-on); color: var(--btn-on-ink); border-color: #e0aa00; }
       .undo-bar .help-btn { margin-left: 4px; }
+      /* ---- その ばの ヒント（たりない もの ➜ かいけつ） ---- */
+      .hint-bubble {
+        position: fixed; z-index: 60; display: flex; align-items: center; gap: 6px;
+        background: #fff; border: 4px solid #ff8a3d; border-radius: 22px; padding: 6px 10px;
+        box-shadow: 0 6px 0 rgba(0,0,0,0.18); animation: hbPop 0.25s ease-out;
+      }
+      .hint-bubble::after { content: ''; position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); border: 10px solid transparent; border-top-color: #ff8a3d; }
+      .hb-need { font-size: 34px; line-height: 1; animation: hbShake 0.6s ease-in-out infinite; }
+      .hb-arrow { font-size: 22px; color: #ff8a3d; font-weight: 900; }
+      .hb-go { font-size: 34px; line-height: 1; width: 66px; height: 66px; border-radius: 50%; border: 4px solid #e0aa00; background: var(--btn-on); cursor: pointer; animation: hbPulse 0.9s ease-in-out infinite; touch-action: manipulation; }
+      .hb-wait { position: relative; width: 56px; height: 56px; }
+      .hb-wait svg { width: 56px; height: 56px; transform: rotate(-90deg); }
+      .hb-wait span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+      .hb-ring-bg { fill: none; stroke: #e6eef5; stroke-width: 6; }
+      .hb-ring { fill: none; stroke: #2fbf71; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.2s linear; }
+      .hb-ok { font-size: 38px; line-height: 1; }
+      @keyframes hbPop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      @keyframes hbShake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+      @keyframes hbPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
       /* ---- もどす／やりなおす（つくるモードの 左上） ---- */
       .undo-bar { position: absolute; top: 8px; left: 8px; z-index: 7; display: flex; gap: 6px; }
       .undo-bar[hidden] { display: none; }
@@ -3659,13 +3678,90 @@
         ['m', 'w', 's', 'i'].forEach(function (r) { var need = cost[r] || 0, have = Math.floor(resHave(r)); if (need > have) out.push({ r: r, need: need, have: have }); });
         return out;
       }
-      function cantMsg(cost) {
+      // つくれなかった ときは、その ばしょに 「たりない もの ➜ かいけつボタン」 の 絵だけを だす（もじ なし・1つだけ）
+      // anchor: {x, y}（マップの マス） か {el}（ボタン）
+      function cantMsg(cost, anchor) {
         tone(300, 0.12, 'sine', 0.1);
         var sl = cost ? shortList(cost) : [];
-        if (!sl.length) { toast('しげんが たりないよ'); return; }
+        if (!sl.length) return;
         if (!guideOn) { toast(sl.map(function (s) { return RES_INFO[s.r].icon; }).join('') + ' が たりないよ'); return; }
-        showShortCard(sl);
+        showHint(pickHint(sl), anchor);
       }
+      // いちばん さきに やる 1つ： まだ だれも あつめて いない しげん（き→いし→てつ）→ あつめている しげん → おかね
+      function pickHint(sl) {
+        var order = ['w', 's', 'i', 'm'];
+        sl.sort(function (a, b) { return order.indexOf(a.r) - order.indexOf(b.r); });
+        for (var i = 0; i < sl.length; i++) if (sl[i].r !== 'm' && resRate(sl[i].r) <= 0) return sl[i];
+        for (var j = 0; j < sl.length; j++) if (sl[j].r !== 'm') return sl[j];
+        return sl[0];
+      }
+      var hintTimer = null, hintState = null;
+      function closeHint() {
+        var el = document.getElementById('hintBubble');
+        if (el) el.remove();
+        if (hintTimer) { clearInterval(hintTimer); hintTimer = null; }
+        hintState = null;
+      }
+      function hintScreenPos(anchor) {
+        if (anchor && anchor.el) { var r = anchor.el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top }; }
+        var br = board.getBoundingClientRect(), ts = TILE * cam.zoom;
+        if (anchor && typeof anchor.x === 'number') return { x: br.left + (anchor.x + 0.5 - cam.x) * ts, y: br.top + (anchor.y - cam.y) * ts };
+        return { x: br.left + br.width / 2, y: br.top + br.height / 2 };
+      }
+      function showHint(s, anchor) {
+        closeHint();
+        var ri = RES_INFO[s.r], el = document.createElement('div');
+        el.id = 'hintBubble'; el.className = 'hint-bubble';
+        // まつと たまる？（なかまが あつめている／おかねは でんしゃが えきに とまると はいる）
+        // ただし つくるモード中・とめている ときは じかんが すすまないので、🚃 で はしらせてから まつ
+        var canWait = s.r === 'm' ? true : resRate(s.r) > 0;
+        var waiting = canWait && !buildMode && running;
+        var need = '<div class="hb-need">' + ri.icon + '</div>';
+        if (waiting) {
+          el.innerHTML = need + '<div class="hb-arrow">➜</div><div class="hb-wait"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="hb-ring-bg"/><circle cx="22" cy="22" r="18" class="hb-ring" stroke-dasharray="113.1" stroke-dashoffset="113.1"/></svg><span>⏳</span></div>';
+        } else {
+          el.innerHTML = need + '<div class="hb-arrow">➜</div>';
+          var go = document.createElement('button');
+          go.className = 'hb-go';
+          go.textContent = canWait ? '🚃' : s.r === 'w' ? '🪓' : '⛏️';
+          go.setAttribute('aria-label', 'かいけつ');
+          go.addEventListener('click', function (e) {
+            e.stopPropagation(); closeHint();
+            if (canWait) {
+              // はしらせて、そのまま ⏳ で まつ
+              if (buildMode) exitBuild();
+              running = true; syncRunBtn();
+              setTimeout(function () { showHint(s, anchor); }, 60);
+            } else guideAction(s.r);
+          });
+          el.appendChild(go);
+        }
+        document.body.appendChild(el);
+        var p = hintScreenPos(anchor), w = el.offsetWidth, h = el.offsetHeight;
+        el.style.left = clamp(p.x - w / 2, 6, window.innerWidth - w - 6) + 'px';
+        el.style.top = clamp(p.y - h - 10, 6, window.innerHeight - h - 6) + 'px';
+        hintState = { r: s.r, need: s.need, start: performance.now(), waiting: waiting };
+        // まっている あいだは わが みちていく。たまったら ✅
+        hintTimer = setInterval(function () {
+          if (!hintState) return;
+          var have = resHave(hintState.r), ring = el.querySelector('.hb-ring');
+          if (ring) ring.setAttribute('stroke-dashoffset', (113.1 * (1 - clamp(have / hintState.need, 0, 1))).toFixed(1));
+          if (have >= hintState.need) {
+            el.innerHTML = '<div class="hb-need">' + ri.icon + '</div><div class="hb-ok">✅</div>';
+            tone(660, 0.1, 'triangle', 0.12); tone(990, 0.16, 'triangle', 0.12, 0.1);
+            hintState = null;
+            setTimeout(closeHint, 1400);
+            return;
+          }
+          // まち では ない ときは しばらくで きえる（まちの ときは たまるまで のこる）
+          if (!hintState.waiting && performance.now() - hintState.start > 7000) closeHint();
+        }, 200);
+      }
+      // どこか ほかを さわったら ひっこめる
+      document.addEventListener('pointerdown', function (e) {
+        var el = document.getElementById('hintBubble');
+        if (el && !el.contains(e.target) && hintState && !hintState.waiting) closeHint();
+      }, true);
       function resRow(r, extra) {
         var ri = RES_INFO[r], row = document.createElement('div');
         row.className = 'guide-row';
@@ -6515,12 +6611,12 @@
           }
         });
         // マスごとに 代金を はらって おく。おけない・お金が たりない マスは スキップして ✕を しばらく 残す
-        var placed = 0, skipped = 0, newCells = [], noMoney = false;
+        var placed = 0, skipped = 0, newCells = [], noMoney = null;
         order.forEach(function (k) {
           if (rails[k]) return; // 既存レールは そのまま（代金なし・新しい レールが こちらに 合わせて つながる）
           var p = k.split(','), x = +p[0], y = +p[1];
           if (x < 0 || x >= COLS || y < 0 || y >= ROWS || traceCellBlocked(x, y) || !canPay(COSTS.rail)) {
-            if (!(x < 0 || x >= COLS || y < 0 || y >= ROWS || traceCellBlocked(x, y))) noMoney = true;
+            if (!noMoney && !(x < 0 || x >= COLS || y < 0 || y >= ROWS || traceCellBlocked(x, y))) noMoney = { x: x, y: y };
             skipped++;
             if (x >= 0 && x < COLS && y >= 0 && y < ROWS) traceSkips.push({ x: x, y: y, until: performance.now() + 2600 });
             return;
@@ -6558,7 +6654,7 @@
         // まわりの 既存レールを 自動で つなぎなおす（まっすぐ→わかれみち など）
         if (placed > 0) autoJoinRails(newCells.concat(order.filter(function (k) { return rails[k] && newCells.indexOf(k) < 0; })));
         if (placed > 0) { sndPlace(); ensureTrains(); }
-        if (noMoney) cantMsg(COSTS.rail);
+        if (noMoney) cantMsg(COSTS.rail, noMoney);
         else if (skipped > 0) toast('✕の マスは おけなかったよ');
         else if (placed > 0) toast('🛤️ せんろが できた！');
         syncHUD();
@@ -6650,7 +6746,7 @@
             // ものが ある ところには おけない（かわの うえだけは はし＝レール OK）
             var blockedByWorker = workers.some(function (w) { return w.x === x && w.y === y; });
             if ((t !== '.' && t !== 'W' && t !== 'M') || bldMap[k] || decor[k] || landmarkMap[k] || mineMap[k] || blockedByWorker) { if (!isDrag) toast('ここには おけないよ'); return; }
-            if (!canPay(COSTS.rail)) { if (!isDrag) cantMsg(COSTS.rail); return; }
+            if (!canPay(COSTS.rail)) { if (!isDrag) cantMsg(COSTS.rail, { x: x, y: y }); return; }
             pay(COSTS.rail);
             rails[k] = { t: tool, r: autoRot(tool, x, y), sw: 0 };
             sndPlace(); ensureTrains(); saveSoon();
@@ -6659,7 +6755,7 @@
           if (isDrag) return;
           if (cell.t === tool) { cell.r = (cell.r + 1) % 4; sndRotate(); saveSoon(); }
           else if (canPay(COSTS.rail)) { pay(COSTS.rail); rails[k] = { t: tool, r: autoRot(tool, x, y), sw: 0 }; sndPlace(); ensureTrains(); saveSoon(); }
-          else cantMsg(COSTS.rail);
+          else cantMsg(COSTS.rail, { x: x, y: y });
           return;
         }
         if (tool === 'move') {
@@ -6700,7 +6796,7 @@
           var kind = tool.slice(2);
           var bfp = chooseFootprint(kind, x, y, null);
           if (!bfp) { toast('あいている くさはらに おいてね'); return; }
-          if (!canPay(COSTS[kind])) { cantMsg(COSTS[kind]); return; }
+          if (!canPay(COSTS[kind])) { cantMsg(COSTS[kind], { x: x, y: y }); return; }
           pay(COSTS[kind]);
           buildings[key(bfp.x, bfp.y)] = { kind: kind, w: bfp.w, h: bfp.h, v: nextBuildV };
           nextBuildV = rollV();
@@ -6743,7 +6839,7 @@
             // ブルドーザーは 使い切り： 木・岩・鉄くずを タップすると 現れて、数秒で こわして 消える（1回ごとに 代金を はらう）
             if (!decor[k]) { toast('こわす ものを タップしてね'); return; }
             if (dozerJobs.some(function (j) { return j.x === x && j.y === y; })) return;
-            if (!canPay(COSTS.bulldozer)) { cantMsg(COSTS.bulldozer); return; }
+            if (!canPay(COSTS.bulldozer)) { cantMsg(COSTS.bulldozer, { x: x, y: y }); return; }
             pay(COSTS.bulldozer);
             dozerJobs.push({ x: x, y: y, left: 2.5, ph: Math.random() * 6 });
             sndBuy();
@@ -6757,7 +6853,7 @@
             tone(300, 0.12, 'sine', 0.1);
             return;
           }
-          if (!canPay(COSTS[wk])) { cantMsg(COSTS[wk]); return; }
+          if (!canPay(COSTS[wk])) { cantMsg(COSTS[wk], { x: x, y: y }); return; }
           pay(COSTS[wk]);
           workers.push({ kind: wk, x: x, y: y, ph: Math.random() * 6 });
           sndBuy();
@@ -7276,6 +7372,7 @@
       }
       function exitBuild() {
         if (!buildMode) return;
+        if (hintState && !hintState.waiting) closeHint();
         cancelMove();
         if (pendingTrace) resolveTrace('cancel');
         traceActive = false; tracePath = null;
@@ -8015,7 +8112,7 @@
       document.getElementById('buyTrainBtn').addEventListener('click', function () {
         if (trains.length >= MAX_TRAINS) { toast('でんしゃは ' + MAX_TRAINS + ' だいまでだよ'); return; }
         if (!Object.keys(rails).length) { toast('まず レールを おいてね'); return; }
-        if (!canPay(COSTS.train)) { cantMsg(COSTS.train); return; }
+        if (!canPay(COSTS.train)) { cantMsg(COSTS.train, { el: document.getElementById('buyTrainBtn') }); return; }
         pay(COSTS.train);
         var tr = newTrain(TRAIN_COLORS[trains.length % TRAIN_COLORS.length], '', null);
         trains.push(tr);
@@ -8156,7 +8253,7 @@
           bAdd.addEventListener('click', function () {
             if (trains.length >= MAX_TRAINS) { toast('でんしゃは ' + MAX_TRAINS + ' だいまでだよ'); return; }
             if (!Object.keys(rails).length) { toast('まず レールを おいてね'); return; }
-            if (!canPay(COSTS.train)) { cantMsg(COSTS.train); return; }
+            if (!canPay(COSTS.train)) { cantMsg(COSTS.train, { el: bAdd }); return; }
             pay(COSTS.train);
             var ntr = newTrain(item.color || TRAIN_COLORS[0], item.name || '', item.face, item.shape, item.parts, item.stripe, item.faceStamps, item.facePen);
             ntr.winShape = item.winShape || 'rect';
