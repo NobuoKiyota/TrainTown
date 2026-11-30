@@ -105,6 +105,8 @@
       }
       @media (max-width: 560px) { .train-dock { right: 8px; } }
       .dock-item { position: relative; width: 58px; height: 46px; flex: none; }
+      .dock-name { position: absolute; left: 50%; bottom: -3px; transform: translateX(-50%); max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        padding: 0 5px; border-radius: 8px; background: rgba(255,255,255,0.92); color: #23405a; font: 800 10px/14px "M PLUS Rounded 1c", sans-serif; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
       .dock-chip {
         width: 58px; height: 46px; border-radius: 12px; padding: 0;
         border: 3px solid rgba(0, 0, 0, 0.25); cursor: pointer;
@@ -197,7 +199,9 @@
       }
       .dpad-btn.held { background: rgba(255, 210, 63, 0.55); }
       .dpad-cell { pointer-events: none; }
-      .dpad-center { background: radial-gradient(circle, rgba(35, 64, 90, 0.22) 0 4px, transparent 5px); }
+      .dpad-center { background: rgba(255,255,255,0.22); border: 2px dashed rgba(35, 64, 90, 0.3); border-radius: 50%; pointer-events: auto; cursor: move; touch-action: none;
+        display: flex; align-items: center; justify-content: center; color: rgba(35, 64, 90, 0.55); font-size: 18px; }
+      .dpad-center.held { background: rgba(255, 210, 63, 0.55); }
       @media (max-width: 560px) {
         .dpad { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); right: 8px; }
       }
@@ -991,7 +995,7 @@
             <button class="dpad-btn" data-dx="0" data-dy="-1" aria-label="うえへ うごかす">▲</button>
             <span class="dpad-cell"></span>
             <button class="dpad-btn" data-dx="-1" data-dy="0" aria-label="ひだりへ うごかす">◀</button>
-            <span class="dpad-cell dpad-center"></span>
+            <span class="dpad-cell dpad-center" aria-label="十字キーを うごかす">✥</span>
             <button class="dpad-btn" data-dx="1" data-dy="0" aria-label="みぎへ うごかす">▶</button>
             <span class="dpad-cell"></span>
             <button class="dpad-btn" data-dx="0" data-dy="1" aria-label="したへ うごかす">▼</button>
@@ -3181,12 +3185,19 @@
       var WIN_SHAPES = ['rect', 'round', 'tall', 'wide', 'arch'];
       function normWinShape(s) { return WIN_SHAPES.indexOf(s) >= 0 ? s : 'rect'; }
       function normCars(n) { n = Math.round(+n); return n >= 2 && n <= 4 ? n : 2; }
+      // でんしゃの いる ばしょ（マス・はいった むき・でる むき・すすみぐあい）を ほぞんする（2026-11-30〜。ない ふるい データは いままでどおり せんろの さきとうに おく）
+      function trainPosData(t) {
+        var st = t.stored ? null : t.st || (t.parked ? t.lastSt : null);
+        if (!st) return undefined;
+        return { x: st.x, y: st.y, from: st.from, to: st.to, t: Math.round((st.t || 0) * 1000) / 1000, parked: t.st ? undefined : true };
+      }
       function trainFromData(t) {
         var n = newTrain(t.color, t.name, t.face, t.shape, t.parts, t.stripe, t.faceStamps, t.facePen);
         n.winShape = normWinShape(t.winShape); n.cars = normCars(t.cars);
         // しまって ある でんしゃは マップに ださない（ドックから よびだす）
         if (t.stored) { n.stored = true; n.parked = true; }
         if (t.sw && typeof t.sw === 'object') n.sw = t.sw;
+        if (!t.stored && t.pos && typeof t.pos.x === 'number') n.savedSt = t.pos;
         return n;
       }
       function newTrain(color, name, face, shape, parts, stripe, faceStamps, facePen) {
@@ -3220,6 +3231,17 @@
       function ensureTrains() {
         var changed = false;
         trains.forEach(function (tr, i) {
+          // ほぞんした ばしょに もどす（せんろが かわって いたら いままでどおり）
+          if (tr.savedSt) {
+            var sv = tr.savedSt, sc = rails[key(sv.x, sv.y)]; tr.savedSt = null;
+            var okSv = sc && connections(sc).indexOf(sv.from) >= 0 && connections(sc).indexOf(sv.to) >= 0;
+            if (okSv) {
+              var st0 = { x: sv.x, y: sv.y, from: sv.from, to: sv.to, t: clamp(+sv.t || 0, 0, 0.99), wait: 0, dist: 0 };
+              if (sv.parked) { tr.parked = true; tr.lastSt = st0; tr.st = null; }
+              else { tr.st = st0; tr.trail = []; tr.parked = false; }
+              changed = true;
+            }
+          }
           if (tr.parked) {
             var ls = tr.lastSt;
             if (ls && rails[key(ls.x, ls.y)] && exitFor(rails[key(ls.x, ls.y)], ls.from) === ls.to) {
@@ -3512,7 +3534,7 @@
             terrain: terrain.map(function (r) { return r.join(''); }),
             growth: growth.map(function (r) { return r.map(function (v) { return Math.round(v * 20); }).join(','); }),
             rails: rails, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
-            trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored, sw: t.sw && Object.keys(t.sw).length ? t.sw : undefined }; }),
+            trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored, sw: t.sw && Object.keys(t.sw).length ? t.sw : undefined, pos: trainPosData(t) }; }),
             autoGrow: autoGrow, guide: guideOn, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
             cam: { x: cam.x, y: cam.y, zoom: cam.zoom }, gt: Math.floor(gameSec), at: Date.now()
           };
@@ -3590,7 +3612,7 @@
           terrain: terrain.map(function (r) { return r.join(''); }),
           growth: growth.map(function (r) { return r.map(function (v) { return Math.round(v * 20); }).join(','); }),
           rails: rails, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
-          trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored, sw: t.sw && Object.keys(t.sw).length ? t.sw : undefined }; }),
+          trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored, sw: t.sw && Object.keys(t.sw).length ? t.sw : undefined, pos: trainPosData(t) }; }),
           autoGrow: autoGrow, guide: guideOn, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
           cam: { x: cam.x, y: cam.y, zoom: cam.zoom }, gt: Math.floor(gameSec), at: Date.now()
         };
@@ -8668,6 +8690,45 @@
         b.addEventListener('lostpointercapture', release);
       });
 
+      /* 十字キーの まんなか（✥）を もって ドラッグすると、十字キーを すきな ばしょへ うごかせる。
+         ばしょは マップの わくに たいする わりあいで 'densha-ui-v1' に ほぞん */
+      var UI_KEY = 'densha-ui-v1';
+      function loadUiPrefs() { try { return JSON.parse(localStorage.getItem(UI_KEY)) || {}; } catch (e) { return {}; } }
+      function applyDpadPos() {
+        var dp = document.getElementById('dpad'), pr = loadUiPrefs().dpad;
+        if (!dp || !pr || !dp.offsetParent) return;
+        var par = dp.offsetParent, W = par.clientWidth, H = par.clientHeight;
+        var x = clamp(pr.x * W, 0, Math.max(0, W - dp.offsetWidth)), y = clamp(pr.y * H, 0, Math.max(0, H - dp.offsetHeight));
+        dp.style.left = x + 'px'; dp.style.top = y + 'px'; dp.style.right = 'auto'; dp.style.bottom = 'auto';
+      }
+      (function () {
+        var dp = document.getElementById('dpad'), hd = dp && dp.querySelector('.dpad-center'), drag = null;
+        if (!hd) return;
+        hd.addEventListener('pointerdown', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          try { hd.setPointerCapture(e.pointerId); } catch (err) {}
+          var r = dp.getBoundingClientRect();
+          drag = { id: e.pointerId, ox: e.clientX - r.left, oy: e.clientY - r.top };
+          hd.classList.add('held'); tone(600, 0.05, 'sine', 0.06);
+        });
+        hd.addEventListener('pointermove', function (e) {
+          if (!drag || e.pointerId !== drag.id) return;
+          var par = dp.offsetParent, pr = par.getBoundingClientRect();
+          var x = clamp(e.clientX - pr.left - drag.ox, 0, par.clientWidth - dp.offsetWidth), y = clamp(e.clientY - pr.top - drag.oy, 0, par.clientHeight - dp.offsetHeight);
+          dp.style.left = x + 'px'; dp.style.top = y + 'px'; dp.style.right = 'auto'; dp.style.bottom = 'auto';
+        });
+        function end(e) {
+          if (!drag || (e && e.pointerId !== drag.id)) return;
+          drag = null; hd.classList.remove('held');
+          var par = dp.offsetParent; if (!par) return;
+          var o = loadUiPrefs(); o.dpad = { x: dp.offsetLeft / par.clientWidth, y: dp.offsetTop / par.clientHeight };
+          try { localStorage.setItem(UI_KEY, JSON.stringify(o)); } catch (err) {}
+        }
+        hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end);
+        window.addEventListener('resize', function () { setTimeout(applyDpadPos, 50); });
+        setTimeout(applyDpadPos, 0);
+      })();
+
       /* ---------- キーボード（PC むけ ショートカット） ----------
          カメラ： WASD／やじるし（Shift で はやく）  ズーム： Q・E／＋・−
          ふつう： 1 せんろ 2 たてもの 3 なかま 4 きろく、B つくる、Space はしる／とめる、F でんしゃを おいかける（じゅんばん）、H きてき、M おと
@@ -9083,7 +9144,7 @@
         notifySound('new-map', { size: size, theme: theme || 'normal' });
         mapUndoStack = []; mapRedoStack = [];
         trains = keepTrains;
-        trains.forEach(function (tr) { tr.st = null; tr.parked = !!tr.stored; tr.lastSt = null; });
+        trains.forEach(function (tr) { tr.st = null; tr.parked = !!tr.stored; tr.lastSt = null; tr.savedSt = null; });
         trainPlaceIdx = -1;
         followIdx = -1;
         document.getElementById('followBar').hidden = true;
@@ -9379,41 +9440,13 @@
             hand.className = 'dock-hand';
             hand.textContent = tr.stored ? '🏠' : '✋';
             item.appendChild(hand);
-          } else {
-            var storeBtn = document.createElement('button');
-            storeBtn.className = 'dock-store';
-            storeBtn.textContent = '🏠';
-            storeBtn.setAttribute('aria-label', (tr.name ? tr.name + ' ごう' : 'れっしゃ' + (i + 1) + 'ごう') + ' を しまう');
-            storeBtn.addEventListener('click', function (e) { e.stopPropagation(); storeTrain(i); });
-            item.appendChild(storeBtn);
           }
-          if (followIdx === i) {
-            var camBadge = document.createElement('span');
-            camBadge.className = 'dock-cam';
-            camBadge.textContent = '📷';
-            item.appendChild(camBadge);
-          }
-          var wrench = document.createElement('button');
-          wrench.className = 'dock-wrench';
-          wrench.textContent = '🔧';
-          wrench.setAttribute('aria-label', (tr.name ? tr.name + ' ごう' : 'れっしゃ' + (i + 1) + 'ごう') + ' を へんしゅう');
-          wrench.addEventListener('click', function (e) {
-            e.stopPropagation();
-            selTrain = i;
-            showView('trainsView');
-            tone(700, 0.06, 'sine', 0.1);
-          });
-          item.appendChild(wrench);
-          if (!tr.parked && tr.st) {
-            var revBtn = document.createElement('button');
-            revBtn.className = 'dock-rev';
-            revBtn.textContent = '🔄';
-            revBtn.setAttribute('aria-label', (tr.name ? tr.name + ' ごう' : 'れっしゃ' + (i + 1) + 'ごう') + ' の むきを ぎゃくにする');
-            revBtn.addEventListener('click', function (e) {
-              e.stopPropagation();
-              reverseTrain(i);
-            });
-            item.appendChild(revBtn);
+          // ちいさい ボタン（しまう・むき・へんしゅう）は でんしゃの わっかメニューに まとめたので おかない（2026-11-30）
+          if (tr.name) {
+            var nm = document.createElement('span');
+            nm.className = 'dock-name';
+            nm.textContent = tr.name;
+            item.appendChild(nm);
           }
           dock.appendChild(item);
         });
