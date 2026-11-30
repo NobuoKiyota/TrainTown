@@ -1082,6 +1082,7 @@
           <button class="tbtn tool" data-tool="b:school" data-page="2"><span class="big-emoji">🏫</span><span class="lb">がっこう</span><span class="cost">💰400</span></button>
           <button class="tbtn tool" data-tool="b:fire" data-page="2"><span class="big-emoji">🚒</span><span class="lb">しょうぼうしょ</span><span class="cost">💰300</span></button>
           <button class="tbtn tool" data-tool="b:post" data-page="2"><span class="big-emoji">🏣</span><span class="lb">ゆうびんきょく</span><span class="cost">💰140</span></button>
+          <button class="tbtn tool" data-tool="b:busstop" data-page="2"><span class="big-emoji">🚏</span><span class="lb">バスてい</span><span class="cost">💰60</span></button>
           <button class="tbtn tool" data-tool="b:park" data-page="3"><span class="big-emoji">🌳</span><span class="lb">こうえん</span><span class="cost">💰100</span></button>
           <button class="tbtn tool" data-tool="b:ferris" data-page="3"><span class="big-emoji">🎡</span><span class="lb">かんらんしゃ</span><span class="cost">💰600</span></button>
           <button class="tbtn tool tool-fixed" data-tool="move"><span class="big-emoji">✋</span><span class="lb">うごかす</span></button>
@@ -2636,7 +2637,7 @@
       /* ---------- ねだん ---------- */
       var COSTS = {
         rail: { m: 5, w: 1, i: 1 },
-        mansion: { m: 350 }, school: { m: 400 }, fire: { m: 300 }, post: { m: 140 }, park: { m: 100 }, ferris: { m: 600 },
+        mansion: { m: 350 }, school: { m: 400 }, fire: { m: 300 }, post: { m: 140 }, busstop: { m: 60 }, park: { m: 100 }, ferris: { m: 600 },
         station: { m: 150, w: 10 }, station_big: { m: 400, w: 25 }, garage: { m: 250, w: 20, i: 10 },
         house: { m: 80 }, house_big: { m: 180 },
         building: { m: 250 }, building_big: { m: 500 },
@@ -5183,6 +5184,21 @@
           }
           signBoard(g, sx + W * 0.36, sy + m * 1.5 + H * 0.66 - ts * 0.84, 'しょうぼう', '#ffffff', '#e63946', ts, 0.13);
           top = rt.topY;
+        } else if (kind === 'busstop') {
+          // バスてい： コンクリートの しき・あおい やねの まちあいしょ・ベンチ・まるい かんばん
+          g.fillStyle = '#d5d9dd'; roundRectPath(g, sx + W * 0.08, sy + H * 0.5, W * 0.84, H * 0.42, ts * 0.06); g.fill();
+          g.fillStyle = '#ffffff'; g.fillRect(sx + W * 0.08, sy + H * 0.88, W * 0.84, ts * 0.03);
+          g.fillStyle = '#9aa5ae'; g.fillRect(sx + W * 0.16, sy + H * 0.3, ts * 0.04, H * 0.5); g.fillRect(sx + W * 0.6, sy + H * 0.3, ts * 0.04, H * 0.5);
+          g.fillStyle = '#8a5a33'; roundRectPath(g, sx + W * 0.18, sy + H * 0.62, W * 0.42, ts * 0.08, ts * 0.03); g.fill();
+          g.fillStyle = 'rgba(207,233,247,0.75)'; g.fillRect(sx + W * 0.17, sy + H * 0.34, W * 0.44, H * 0.26);
+          g.fillStyle = '#2f6fd0'; roundRectPath(g, sx + W * 0.1, sy + H * 0.24, W * 0.58, ts * 0.11, ts * 0.04); g.fill();
+          var bpx = sx + W * 0.8, bpy = sy + H * 0.2;
+          g.fillStyle = '#6b7780'; g.fillRect(bpx - ts * 0.02, bpy, ts * 0.04, H * 0.66);
+          g.fillStyle = '#ffffff'; g.beginPath(); g.arc(bpx, bpy, ts * 0.13, 0, 7); g.fill();
+          g.strokeStyle = '#2f6fd0'; g.lineWidth = Math.max(1.5, ts * 0.04); g.stroke();
+          g.fillStyle = '#2f6fd0'; g.font = '900 ' + Math.round(ts * 0.13) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText('バス', bpx, bpy + ts * 0.005);
+          top = sy + H * 0.06;
         } else if (kind === 'post') {
           // ゆうびんきょく： 〒マーク と あかい ポスト
           var rp = drawBlock(g, sx + W * 0.1, sy + H * 0.36, W * 0.8, H * 0.56, H * 0.44, '#ffffff', '#e8452f', ts);
@@ -6661,7 +6677,7 @@
       var LOD_COL = {
         station: ['#d9dde1', '#4361ee'], station_big: ['#d9dde1', '#c8553d'], garage: ['#c9ced3', '#5b6b7a'], building: ['#bcd8ea', '#8fa9bf'],
         building_big: ['#8fb8d8', '#5f80a0'], hospital: ['#ffffff', '#e63946'], police: ['#e3edf7', '#2f4a8a'], super: ['#fffaf0', '#8338ec'],
-        mansion: ['#f3ead8', '#9aa5ad'], school: ['#fff4e0', '#c8553d'], fire: ['#e63946', '#b8323d'], post: ['#ffffff', '#e8452f'], park: ['#8fd884', '#5fae55'], ferris: ['#e9dcc0', '#4361ee']
+        mansion: ['#f3ead8', '#9aa5ad'], school: ['#fff4e0', '#c8553d'], fire: ['#e63946', '#b8323d'], post: ['#ffffff', '#e8452f'], busstop: ['#e8f0f8', '#2f6fd0'], park: ['#8fd884', '#5fae55'], ferris: ['#e9dcc0', '#4361ee']
       };
       function drawBuildingLOD(g, sx, sy, ts, kind, w, h, seed) {
         var W = w * ts, H = h * ts, m = ts * 0.1, col = LOD_COL[kind] || ['#fffaf0', '#e4572e'];
@@ -9684,7 +9700,7 @@
       /* しょうぼうしょ・けいさつしょ・びょういん・えき は、みちが ちかく（ROAD_LINK_MAX マス いない）に あれば
          じどうで みちを のばして つなぐ（ながく なりすぎない ように 4マスまで）。とおい ときは 「みちが ちかくに ないよ」 */
       var ROAD_LINK_MAX = 4, roadLinkTick = 0;
-      function needsRoadLink(kind) { return !!SERVICE[kind] || isStationKind(kind); }
+      function needsRoadLink(kind) { return !!SERVICE[kind] || isStationKind(kind) || kind === 'busstop'; }
       function layRoadLink(k) {
         var b = buildings[k];
         if (!b || isUC(b) || !needsRoadLink(b.kind)) return 'none';
@@ -9702,7 +9718,7 @@
         var b = buildings[k]; if (!b || !needsRoadLink(b.kind)) return;
         var r = layRoadLink(k), p = k.split(','), s = bSize(b), cx = +p[0] + (s.w - 1) / 2;
         if (r === 'ok') { addFloat(cx, +p[1], '🛣️', '#6b7780'); tone(440, 0.06, 'triangle', 0.08); tone(587, 0.08, 'triangle', 0.08, 0.08); }
-        else if (r === 'far' && SERVICE[b.kind]) showAdvice(cx, +p[1], '🛣️ どうろが ちかくに ないよ', 'warn', 3200);
+        else if (r === 'far' && (SERVICE[b.kind] || b.kind === 'busstop')) showAdvice(cx, +p[1], '🛣️ どうろが ちかくに ないよ', 'warn', 3200);
       }
       // ときどき（あとから みちが ちかくに きた ときも つなぐ）
       function roadLinkStep() {
@@ -9882,7 +9898,37 @@
       /* ---------- 🚌 バス： みちが ある えきに 1だいずつ。えきまえの バスてい から、つながった みちの とおくまで いって もどる ----------
          バスていで 3びょう とまって、また でる。ふみきりでは はたらく くるまと おなじに まつ。
          でんしゃが はしって いる ときだけ うごく。ほぞんは しない（みちと えきから きまる）。おかねは ふえない（えんしゅつ） */
-      var buses = [], BUS_MAX = 8, BUS_DWELL = 3, busSyncAt = 0;
+      var buses = [], BUS_MAX = 8, BUS_DWELL = 3, BUS_STOP_DWELL = 2.5, busSyncAt = 0;
+      // えきの となりの みちから、つながった バスてい（じゅんばんに 1つ）までの みち。かえりは おなじ みちを もどる
+      function busStopRoute(bs) {
+        var b = buildings[bs.sk]; if (!b) return null;
+        var p = bs.sk.split(','), s = bSize(b), x0 = +p[0], y0 = +p[1];
+        var prev = {}, q = [];
+        for (var yy = y0 - 1; yy <= y0 + s.h; yy++) for (var xx = x0 - 1; xx <= x0 + s.w; xx++) {
+          var inX = xx >= x0 && xx < x0 + s.w, inY = yy >= y0 && yy < y0 + s.h, k0 = key(xx, yy);
+          if (inX !== inY && roads[k0] && prev[k0] === undefined) { prev[k0] = null; q.push([xx, yy]); }
+        }
+        for (var i = 0; i < q.length; i++) {
+          for (var d = 0; d < 4; d++) {
+            var nx = q[i][0] + DX[d], ny = q[i][1] + DY[d], nk = key(nx, ny);
+            if (roads[nk] && prev[nk] === undefined) { prev[nk] = key(q[i][0], q[i][1]); q.push([nx, ny]); }
+          }
+        }
+        // とどく バスてい（となりの みちマス）
+        var stops = [];
+        Object.keys(buildings).sort().forEach(function (k) {
+          var sb = buildings[k]; if (sb.kind !== 'busstop') return;
+          var sp = k.split(','), sx = +sp[0], sy = +sp[1];
+          for (var dd = 0; dd < 4; dd++) { var rk = key(sx + DX[dd], sy + DY[dd]); if (prev[rk] !== undefined) { stops.push({ k: k, road: rk }); return; } }
+        });
+        if (!stops.length) return null;
+        bs.si = ((bs.si === undefined ? -1 : bs.si) + 1) % stops.length;
+        var st = stops[bs.si], go = [];
+        for (var c = st.road; c; c = prev[c]) { var cp = c.split(','); go.unshift([+cp[0] + 0.5, +cp[1] + 0.5]); }
+        if (go.length < 2) go.push(go[0]);
+        var back = go.slice(0, -1).reverse();
+        return { path: go.concat(back), mid: go.length - 1, key: st.k };
+      }
       var BUS_COLORS = ['#ffd23f', '#4cc9f0', '#8ed081', '#ff9fb2'];
       function busStation(sk) { var b = buildings[sk]; return b && isStationKind(b.kind) && !isUC(b); }
       function syncBuses() {
@@ -9905,13 +9951,32 @@
             bs.dwell -= Math.min(0.1, (now - bs.last) / 1000); bs.last = now;
             if (bs.dwell > 0) return;
             var p = bs.sk.split(','), sz = bSize(buildings[bs.sk]);
-            var r = roadRouteFrom({ x: +p[0], y: +p[1], w: sz.w, h: sz.h });
-            if (!r) { bs.dwell = 3; return; }
-            bs.path = r.slice(1, -1); bs.pos = 0; bs.t0 = now; bs.last = now; bs.waiting = false; bs.waitT = 0;
+            // バスていが あれば じゅんばんに まわる（いって とまって もどる）。なければ とおくまで いって もどる
+            var sr = busStopRoute(bs);
+            if (sr) { bs.path = sr.path; bs.mid = sr.mid; bs.midDone = false; bs.midWait = 0; bs.midKey = sr.key; }
+            else {
+              var r = roadRouteFrom({ x: +p[0], y: +p[1], w: sz.w, h: sz.h });
+              if (!r) { bs.dwell = 3; return; }
+              bs.path = r.slice(1, -1); bs.mid = undefined;
+            }
+            bs.pos = 0; bs.t0 = now; bs.last = now; bs.waiting = false; bs.waitT = 0;
             bs.stop = bs.path[0];
             return;
           }
-          if (!updateRoadCar(bs, now)) { bs.stop = bs.path[bs.path.length - 1]; bs.path = null; bs.dwell = BUS_DWELL; }
+          // バスていで とまって いる
+          if (bs.midWait > 0) {
+            bs.midWait -= Math.min(0.1, (now - bs.last) / 1000); bs.last = now;
+            if (bs.midWait <= 0) bs.midDone = true;
+            return;
+          }
+          var before = bs.pos, ok = updateRoadCar(bs, now);
+          if (bs.pos - before > 1.5) bs.midDone = true; // ふみきりで ひきかえした
+          if (ok && bs.mid !== undefined && !bs.midDone && bs.pos >= bs.mid) {
+            bs.pos = bs.mid; bs.midWait = BUS_STOP_DWELL;
+            var mp = bs.path[bs.mid], si = soundPos(mp[0] - 0.5, mp[1] - 0.5); si.kind = 'bus'; notifySound('bus-stop', si);
+            return;
+          }
+          if (!ok) { bs.stop = bs.path[bs.path.length - 1]; bs.path = null; bs.dwell = BUS_DWELL; }
         });
       }
       // バス（うえから）： いろの からだ、よこに まどの ならび、しろい やねに エアコン、まえに おおきな まど
@@ -11927,6 +11992,7 @@
           can.move = true; can.erase = true; can.name = isNameable(b.kind) && !isUC(b);
           if (isUC(b)) info = '🏗️ こうじちゅう ' + Math.round(b.uc * 100) + '%';
           else if (isStationKind(b.kind)) { var si = stationInfoFor(ob.key); info = '💰 +' + si.gain + '　🏠 ' + si.houses + 'けん'; }
+          else if (b.kind === 'busstop') { var bsp = ob.key.split(','); info = fpTouchesRoad({ x: +bsp[0], y: +bsp[1], w: 1, h: 1 }) ? '🚌 バスが とまるよ' : '🛣️ どうろが ちかくに ないよ'; }
           else if (b.kind === 'garage') { var gt = garageTrains(ob.key).length; info = gt ? '🚃 ×' + gt + ' やすんでるよ' : '🚃 まだ からっぽ'; }
           else if (SERVICE[b.kind]) info = '👥 ' + (POP[b.kind] || 0) + 'にん はたらいてるよ　👆 ' + (b.kind === 'fire' ? '🚒' : b.kind === 'police' ? '🚓' : '🚑');
           // いえ（いえ・おおきいいえ・マンション）は すんでる、それ いがいは はたらいてる
