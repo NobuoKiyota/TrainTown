@@ -7150,7 +7150,8 @@
             g.strokeRect((qx5 - cam.x) * ts + 3, (qy5 - cam.y) * ts + 3, ts - 6, ts - 6);
           }
         }
-        // でんしゃ
+        // でんしゃ（えらんでいる でんしゃの とおりみちは でんしゃの したに）
+        drawTrainSwitchGuide(g, ts, now, 'route');
         drawAllTrains(g, ts, now);
         // ゆびで もっている でんしゃ
         if (holding) {
@@ -8268,16 +8269,19 @@
         }
         for (var h = used * 2; h < els.length; h++) els[h].style.display = 'none';
       }
-      function drawTrainSwitchGuide(g, ts, now) {
+      // layer === 'route' は とおりみち だけ（でんしゃの したに かく。かおを かくさない）。それ いがいは ▼ と わかれみちの やじるし
+      function drawTrainSwitchGuide(g, ts, now, layer) {
         if (guideIdx < 0 || buildMode) return;
         var tr = trains[guideIdx];
         if (!tr || !tr.st || tr.stored) { guideIdx = -1; return; }
         // えらんでいる でんしゃの うえに しるし（おいかけて いない ときも どの でんしゃか わかる）
         var hp = trainPosOf(tr), hx = (hp.x / TILE - cam.x) * ts, hy = (hp.y / TILE - cam.y) * ts - ts * 0.9 - Math.abs(Math.sin(now / 260)) * ts * 0.15;
-        g.save(); g.fillStyle = '#ff8a3d'; g.strokeStyle = '#ffffff'; g.lineWidth = 2;
-        g.beginPath(); g.moveTo(hx - ts * 0.22, hy - ts * 0.2); g.lineTo(hx + ts * 0.22, hy - ts * 0.2); g.lineTo(hx, hy + ts * 0.08); g.closePath(); g.fill(); g.stroke(); g.restore();
+        if (layer !== 'route') {
+          g.save(); g.fillStyle = '#ff8a3d'; g.strokeStyle = '#ffffff'; g.lineWidth = 2;
+          g.beginPath(); g.moveTo(hx - ts * 0.22, hy - ts * 0.2); g.lineTo(hx + ts * 0.22, hy - ts * 0.2); g.lineTo(hx, hy + ts * 0.08); g.closePath(); g.fill(); g.stroke(); g.restore();
+        }
         // この さき（200マス）で とおる わかれみちを、はいる がわ・でる がわ つきで しらべる
-        var onPath = {}, pst = tr.st, px0 = pst.x, py0 = pst.y, pto = pst.to, route = [[pst.x + 0.5, pst.y + 0.5]];
+        var onPath = {}, pst = tr.st, px0 = pst.x, py0 = pst.y, pto = pst.to, route = [[hp.x / TILE, hp.y / TILE]];
         var planK = swPlan && swPlan.ti === guideIdx && swPlan.cur ? swPlan.cur.k : null, routeEnd = planK ? 200 : 36;
         for (var pn = 0; pn < 200; pn++) {
           var pnx = px0 + DX[pto], pny = py0 + DY[pto], pk = key(pnx, pny), pc = rails[pk];
@@ -8289,7 +8293,8 @@
           if (pc.t === 'p') { if (onPath[pk]) break; onPath[pk] = { en: pen, ex: pex, choice: pen === switchStem(pc) }; }
           px0 = pnx; py0 = pny; pto = pex;
         }
-        // とおりみち（オレンジの みち＋すすむ むきに ながれる ＞。さきは うすく）
+        // とおりみち（オレンジの みち＋すすむ むきに ながれる ＞。さきは うすく）。でんしゃの したの そうで かく
+        if (layer !== 'route') route = [];
         if (route.length > 1) {
           g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
           var rw = Math.max(5, ts * 0.2);
@@ -8315,6 +8320,7 @@
           }
           g.restore();
         }
+        if (layer === 'route') return;
         var x0 = Math.max(0, Math.floor(cam.x) - 1), y0 = Math.max(0, Math.floor(cam.y) - 1);
         var x1 = Math.min(COLS - 1, Math.ceil(cam.x + viewW / ts)), y1 = Math.min(ROWS - 1, Math.ceil(cam.y + viewH / ts));
         var tcol = tr.color || '#ff8a3d';
