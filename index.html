@@ -2786,6 +2786,8 @@
       var terrain = [];      // ROWS x COLS: '.' くさ / 'W' みず / 'F' はやし / 'M' やま
       var growth = [];       // はやしの そだち具合 0..1
       var rails = {};        // "x,y" -> {t,r,sw}
+      var roads = {};        // "x,y" -> 1（みち。🏗️まちで じどうで のびる）
+      var ROAD_EVERY = 3, ROAD_GAP = 4, ROAD_MAX = 600, roadTick = 0, roadTidyAt = 0;
       var buildings = {};    // "x,y" -> {kind}
       var decor = {};        // "x,y" -> {kind:'tree'|'pine'|'sakura'|'rock'|'rock_big'}
       var landmarks = [];    // {kind:'torii'|'castle'|'tower',x,y,w,h} かんこう めいしょ（固定）
@@ -3060,6 +3062,7 @@
       /* ---------- マップ ランダム生成 ---------- */
       function genMap(size, theme) {
         if (size) setMapSize(size);
+        roads = {}; roadTick = 0;
         var TP = themeParams(theme || 'normal');
         var x, y, i, area = (COLS * ROWS) / 4096;
         terrain = []; growth = [];
@@ -3604,7 +3607,7 @@
           var data = {
             terrain: terrain.map(function (r) { return r.join(''); }),
             growth: growth.map(function (r) { return r.map(function (v) { return Math.round(v * 20); }).join(','); }),
-            rails: rails, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
+            rails: rails, roads: roads, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
             trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored, sw: t.sw && Object.keys(t.sw).length ? t.sw : undefined, pos: trainPosData(t), tid: t.tid }; }),
             autoGrow: autoGrow, guide: guideOn, swAuto: 1, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
             cam: { x: cam.x, y: cam.y, zoom: cam.zoom }, gt: Math.floor(gameSec), at: Date.now()
@@ -3653,7 +3656,7 @@
           terrain = d.terrain.map(function (r) { return r.split(''); });
           growth = (d.growth || []).map(function (r) { return r.split(',').map(function (v) { return (+v) / 20; }); });
           while (growth.length < ROWS) growth.push(new Array(COLS).fill(0));
-          rails = d.rails || {}; buildings = d.buildings || {}; decor = d.decor || {};
+          rails = d.rails || {}; roads = d.roads || {}; buildings = d.buildings || {}; decor = d.decor || {};
           if (!d.swAuto) migrateSwitchFix();
           if (d.landmarks && d.landmarks.length) { landmarks = d.landmarks; rebuildLandmarkMap(); } else setupLandmarks();
           // ブルドーザーは 使い切りに なったので、昔の 常駐ブルドーザーは のぞく
@@ -3683,7 +3686,7 @@
         return {
           terrain: terrain.map(function (r) { return r.join(''); }),
           growth: growth.map(function (r) { return r.map(function (v) { return Math.round(v * 20); }).join(','); }),
-          rails: rails, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
+          rails: rails, roads: roads, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
           trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored, sw: t.sw && Object.keys(t.sw).length ? t.sw : undefined, pos: trainPosData(t), tid: t.tid }; }),
           autoGrow: autoGrow, guide: guideOn, swAuto: 1, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
           cam: { x: cam.x, y: cam.y, zoom: cam.zoom }, gt: Math.floor(gameSec), at: Date.now()
@@ -3699,7 +3702,7 @@
           terrain = d.terrain.map(function (r) { return String(r).split(''); });
           growth = (d.growth || []).map(function (r) { return String(r).split(',').map(function (v) { return (+v) / 20; }); });
           while (growth.length < ROWS) growth.push(new Array(COLS).fill(0));
-          rails = d.rails || {}; buildings = d.buildings || {}; decor = d.decor || {};
+          rails = d.rails || {}; roads = d.roads || {}; buildings = d.buildings || {}; decor = d.decor || {};
           if (!d.swAuto) migrateSwitchFix();
           if (d.landmarks && d.landmarks.length) { landmarks = d.landmarks; rebuildLandmarkMap(); } else setupLandmarks();
           workers = (d.workers || []).filter(function (w) { return w.kind !== 'bulldozer'; });
@@ -6618,10 +6621,21 @@
       /* ---------- ふみきり（じどう）： まちの なかの まっすぐな せんろに、ひとが わたりそうな ところへ かってに つく ----------
          せんろ・たてものが かわると つけなおす（ほぞん データには はいらない）。でんしゃが ちかづくと ランプが ひかり、しゃだんきが おりる */
       var crossings = [], crossSig = '', crossAt = 0;
-      function crossingSig() { return Object.keys(rails).length + '/' + Object.keys(buildings).length + '/' + COLS; }
+      function crossingSig() { return Object.keys(rails).length + '/' + Object.keys(buildings).length + '/' + COLS + '/' + Object.keys(roads).length; }
       function computeCrossings() {
         var keep = {};
         crossings.forEach(function (c) { keep[c.k] = c; });
+        // みちが ある ときは、みちが せんろを よこぎる ところ だけが ふみきり
+        if (Object.keys(roads).length) {
+          var real = [];
+          for (var rk in roads) {
+            var rc = rails[rk]; if (!rc || rc.t !== 's') continue;
+            var rp = rk.split(','), o2 = keep[rk];
+            real.push({ k: rk, x: +rp[0], y: +rp[1], hz: rc.r % 2 === 0, real: true, on: o2 ? o2.on : false, arm: o2 ? o2.arm : 0 });
+          }
+          crossings = real;
+          return;
+        }
         var cand = [];
         for (var k in rails) {
           var cell = rails[k];
@@ -6655,7 +6669,10 @@
         crossings = out;
       }
       function ensureCrossings() {
-        var s = crossingSig(), now = performance.now();
+        var now = performance.now();
+        // こどもが かつ： みちの うえに おかれた ものが あれば その マスの みちを けす（つくるモード中も）
+        if (now - roadTidyAt > 500) { roadTidyAt = now; if (tidyRoads()) saveSoon(); }
+        var s = crossingSig();
         if (s !== crossSig || now - crossAt > 4000) { crossSig = s; crossAt = now; computeCrossings(); }
       }
       // おとの がわが つかう： いまの カメラの まんなか（マス単位）
@@ -6692,8 +6709,8 @@
           if (c.x < x0 - 2 || c.x > x1 + 2 || c.y < y0 - 2 || c.y > y1 + 2) return;
           var cx = (c.x + 0.5 - cam.x) * ts, cy = (c.y + 0.5 - cam.y) * ts;
           g.save(); g.translate(cx, cy); if (!c.hz) g.rotate(Math.PI / 2);
-          // みちは たて（ローカル y）に のびる
-          g.fillStyle = '#8e969d'; g.fillRect(-ts * 0.36, -ts * 1.5, ts * 0.72, ts * 3);
+          // みちは たて（ローカル y）に のびる（ほんとうの みちが ある ときは みちの ほうで える）
+          if (!c.real) { g.fillStyle = '#8e969d'; g.fillRect(-ts * 0.36, -ts * 1.5, ts * 0.72, ts * 3); }
           g.fillStyle = '#5f676e'; g.fillRect(-ts * 0.5, -ts * 0.42, ts * 1.0, ts * 0.84);
           g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = Math.max(1, ts * 0.03);
           g.beginPath(); g.moveTo(-ts * 0.33, -ts * 1.5); g.lineTo(-ts * 0.33, -ts * 0.5); g.moveTo(ts * 0.33, -ts * 1.5); g.lineTo(ts * 0.33, -ts * 0.5);
@@ -7176,6 +7193,7 @@
           g.stroke();
         }
         ensureCrossings();
+        drawRoads(g, ts, x0, y0, x1, y1);
         drawCrossingRoads(g, ts, x0, y0, x1, y1);
         // レール（たてものより 先： 高い たてものが うしろの せんろに すこし かさなって 立体的に みえる）
         for (var k3 in rails) {
@@ -11041,6 +11059,179 @@
 
       /* ---------- しゅうにゅう・しげん（やさしい待ち） ---------- */
       var workFxTimer = 0;
+      /* ---------- みち（どうろ）： 🏗️まち が ON の あいだ、えきの まえから じどうで すこしずつ のびる ----------
+         プレイヤーは みちを しかない。たてものは みちぞいに だけ たつ（みちが さき、たてものは あと）。
+         みちと みちの あいだは ROAD_GAP マス あける（いえが みちに むいて ならぶ くかく）。
+         せんろを まっすぐ ちょっかくに よこぎる ところは ふみきり。
+         こどもが みちの うえに せんろ・たてもの などを おいたら、その マスの みちは きえる（こどもが かつ）。
+         ほぞんは roads: {"x,y": 1}（ない きゅうセーブは みち なし） */
+      function roadOkCell(x, y) { return cellFreeFor(x, y, null) && !roads[key(x, y)]; }
+      function roadStations() {
+        return Object.keys(buildings).filter(function (k) { var b = buildings[k]; return isStationKind(b.kind) && !isUC(b); }).map(function (k) {
+          var p = k.split(','), s = bSize(buildings[k]); return { k: k, x: +p[0], y: +p[1], w: s.w, h: s.h };
+        });
+      }
+      function nearAnyStation(sts, x, y, r) {
+        for (var i = 0; i < sts.length; i++) if (rectDist(sts[i].x, sts[i].y, sts[i].w, sts[i].h, x, y, 1, 1) <= r) return true;
+        return false;
+      }
+      // みちが せんろを よこぎれる マス（まっすぐの せんろを ちょっかくに、くさはらの うえ）
+      function roadCrossable(x, y, d) {
+        var c = rails[key(x, y)];
+        return !!c && c.t === 's' && terrAt(x, y) === '.' && (c.r % 2 === 0) === (d % 2 === 1);
+      }
+      // n に みちを のばして よいか： よこ（d に ちょっかく）に ROAD_GAP マス いないに ほかの みちが ない。
+      // まえ（d の むき）が みちなら つながって よい（くかくが とじる）
+      function roadSpacingOk(nx, ny, d) {
+        for (var side = 1; side <= 3; side += 2) {
+          var pd = (d + side) % 4;
+          for (var s = 1; s <= ROAD_GAP; s++) if (roads[key(nx + DX[pd] * s, ny + DY[pd] * s)]) return false;
+        }
+        return true;
+      }
+      function roadNbDirs(x, y) { var o = []; for (var d = 0; d < 4; d++) if (roads[key(x + DX[d], y + DY[d])]) o.push(d); return o; }
+      // まがりかどや わかれみちから ROAD_GAP マス いないに ほかの わかれみちを つくらない
+      function branchNear(x, y, alongD) {
+        for (var s = -ROAD_GAP; s <= ROAD_GAP; s++) {
+          if (!s) continue;
+          var bx = x + DX[alongD] * s, by = y + DY[alongD] * s;
+          if (!roads[key(bx, by)]) continue;
+          if (roadNbDirs(bx, by).length !== 2 || roadNbDirs(bx, by).some(function (dd) { return dd % 2 !== alongD % 2; })) return true;
+        }
+        return false;
+      }
+      function growRoadStep() {
+        var sts = roadStations();
+        if (!sts.length || Object.keys(roads).length >= ROAD_MAX) return false;
+        // 1) みちが まだ つながって いない えき： えきの となりに さいしょの 1マス（せんろの はんたいがわ＝えきまえ を えらぶ）
+        for (var i = 0; i < sts.length; i++) {
+          var s = sts[i], touch = false, best = null;
+          for (var yy = s.y - 1; yy <= s.y + s.h; yy++) for (var xx = s.x - 1; xx <= s.x + s.w; xx++) {
+            var inX = xx >= s.x && xx < s.x + s.w, inY = yy >= s.y && yy < s.y + s.h;
+            if (inX === inY) continue; // かどと なかは のぞく（となりの 4ほうこう だけ）
+            if (roads[key(xx, yy)]) { touch = true; continue; }
+            if (!roadOkCell(xx, yy)) continue;
+            var out = !inY ? (yy < s.y ? 3 : 1) : (xx < s.x ? 2 : 0), sc = Math.random();
+            for (var d0 = 0; d0 < 4; d0++) if (rails[key(xx + DX[d0], yy + DY[d0])]) sc -= 5;
+            if (roadOkCell(xx + DX[out], yy + DY[out])) sc += 3;
+            if (!best || sc > best.sc) best = { x: xx, y: yy, sc: sc };
+          }
+          if (!touch && best) { placeRoad(best.x, best.y); return true; }
+        }
+        // 2) のばす： さきっぽを まっすぐ（いちばん おおい）／まがる／とちゅうから ちょっかくに わかれる
+        var cands = [];
+        for (var k in roads) {
+          var p = k.split(','), x = +p[0], y = +p[1], nb = roadNbDirs(x, y);
+          for (var d = 0; d < 4; d++) {
+            if (nb.indexOf(d) >= 0) continue;
+            var nx = x + DX[d], ny = y + DY[d], cross = false;
+            if (!nearAnyStation(sts, nx, ny, STATION_AREA + 1)) continue;
+            if (rails[key(nx, ny)]) {
+              // ふみきり： せんろの むこうがわも いっしょに しく
+              if (!roadCrossable(nx, ny, d) || !roadOkCell(nx + DX[d], ny + DY[d]) || !roadSpacingOk(nx + DX[d], ny + DY[d], d)) continue;
+              if (crossingNear(nx, ny)) continue;
+              cross = true;
+            } else if (!roadOkCell(nx, ny)) continue;
+            if (!roadSpacingOk(nx, ny, d)) continue;
+            var sc;
+            if (nb.length === 0) sc = 6;
+            else if (nb.length === 1) sc = nb[0] === opp(d) ? 10 : 2;              // まっすぐ／まがる
+            else if (nb.length === 2 && nb[0] % 2 === nb[1] % 2 && d % 2 !== nb[0] % 2) { // まっすぐな とちゅうから わかれる
+              if (branchNear(x, y, nb[0])) continue;
+              sc = 3;
+            } else continue;
+            cands.push({ x: nx, y: ny, d: d, cross: cross, sc: sc + Math.random() * 4 });
+          }
+        }
+        if (!cands.length) return false;
+        cands.sort(function (a, b) { return b.sc - a.sc; });
+        var c = cands[0];
+        placeRoad(c.x, c.y);
+        if (c.cross) placeRoad(c.x + DX[c.d], c.y + DY[c.d]);
+        return true;
+      }
+      function crossingNear(x, y) {
+        for (var k in roads) {
+          if (!rails[k]) continue;
+          var p = k.split(',');
+          if (Math.max(Math.abs(+p[0] - x), Math.abs(+p[1] - y)) < 6) return true;
+        }
+        return false;
+      }
+      function placeRoad(x, y) {
+        roads[key(x, y)] = 1;
+        notifySound('road-grow', soundPos(x, y));
+      }
+      // こどもが かつ： みちの うえに せんろ（ふみきりに ならない もの）・たてもの・かざり・なかま などが きたら その マスの みちを けす
+      function tidyRoads() {
+        var gone = false;
+        for (var k in roads) {
+          var p = k.split(','), x = +p[0], y = +p[1];
+          var blocked = terrAt(x, y) !== '.' || bldMap[k] || decor[k] || landmarkMap[k] || mineMap[k] || hasWorker(x, y);
+          if (!blocked && rails[k]) {
+            var nb = roadNbDirs(x, y);
+            blocked = !nb.some(function (d) { return roadCrossable(x, y, d); });
+          }
+          if (blocked) { delete roads[k]; gone = true; }
+        }
+        return gone;
+      }
+      // みちに となりあう あいた マス（えきの はんいの なか）＝ たてものを たてる ばしょ の こうほ
+      function roadSideCells(s) {
+        var out = [];
+        for (var k in roads) {
+          var p = k.split(','), x = +p[0], y = +p[1];
+          if (rectDist(s.x, s.y, s.w, s.h, x, y, 1, 1) > STATION_AREA) continue;
+          for (var d = 0; d < 4; d++) { var nx = x + DX[d], ny = y + DY[d]; if (!roads[key(nx, ny)] && cellFreeFor(nx, ny, null)) out.push([nx, ny]); }
+        }
+        return out;
+      }
+      function fpOnRoad(fp) {
+        for (var yy = fp.y; yy < fp.y + fp.h; yy++) for (var xx = fp.x; xx < fp.x + fp.w; xx++) if (roads[key(xx, yy)]) return true;
+        return false;
+      }
+      function fpTouchesRoad(fp) {
+        for (var yy = fp.y - 1; yy <= fp.y + fp.h; yy++) for (var xx = fp.x - 1; xx <= fp.x + fp.w; xx++) {
+          var inX = xx >= fp.x && xx < fp.x + fp.w, inY = yy >= fp.y && yy < fp.y + fp.h;
+          if (inX !== inY && roads[key(xx, yy)]) return true;
+        }
+        return false;
+      }
+      // みちを える（せんろより した）。となりの みちへ うでを のばして つなぐ。えきにも つなぐ
+      function drawRoads(g, ts, x0, y0, x1, y1) {
+        var any = false;
+        for (var k0 in roads) { any = true; break; }
+        if (!any) return;
+        var W = ts * 0.72, S = ts * 0.92;
+        for (var y = y0 - 1; y <= y1 + 1; y++) for (var x = x0 - 1; x <= x1 + 1; x++) {
+          if (!roads[key(x, y)]) continue;
+          var cx = (x + 0.5 - cam.x) * ts, cy = (y + 0.5 - cam.y) * ts, arms = [];
+          for (var d = 0; d < 4; d++) {
+            var nk = key(x + DX[d], y + DY[d]);
+            if (roads[nk] || (bldMap[nk] && buildings[bldMap[nk]] && isStationKind(buildings[bldMap[nk]].kind))) arms.push(d);
+          }
+          // ほどう → しゃどう の じゅん
+          [[S, '#d9d3c4'], [W, LOD ? '#7f878e' : '#7d858c']].forEach(function (lay) {
+            var w = lay[0]; g.fillStyle = lay[1];
+            g.fillRect(cx - w / 2, cy - w / 2, w, w);
+            arms.forEach(function (d) {
+              if (d === 0) g.fillRect(cx, cy - w / 2, ts / 2 + 0.5, w);
+              else if (d === 2) g.fillRect(cx - ts / 2 - 0.5, cy - w / 2, ts / 2 + 0.5, w);
+              else if (d === 1) g.fillRect(cx - w / 2, cy, w, ts / 2 + 0.5);
+              else g.fillRect(cx - w / 2, cy - ts / 2 - 0.5, w, ts / 2 + 0.5);
+            });
+          });
+          if (LOD || rails[key(x, y)]) continue;
+          // まんなかの しろい てんせん（まっすぐな ところ だけ）
+          if (arms.length === 2 && arms[0] % 2 === arms[1] % 2) {
+            g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = Math.max(1, ts * 0.04);
+            g.beginPath();
+            if (arms[0] % 2 === 0) { g.moveTo(cx - ts * 0.3, cy); g.lineTo(cx - ts * 0.08, cy); g.moveTo(cx + ts * 0.08, cy); g.lineTo(cx + ts * 0.3, cy); }
+            else { g.moveTo(cx, cy - ts * 0.3); g.lineTo(cx, cy - ts * 0.08); g.moveTo(cx, cy + ts * 0.08); g.lineTo(cx, cy + ts * 0.3); }
+            g.stroke();
+          }
+        }
+      }
       /* ---------- まちが そだつ（自動発展）： 駅の ちかくに 工事現場が でき、時間が たつと たてものが できあがる ----------
          たてものの データに uc（0〜1＝工事の すすみぐあい）と auto（じどうで たった しるし）を つける。
          自動の たてものは むりょう（けしても お金は もどらない）。工事は でんしゃが はしっている 間だけ すすむ */
@@ -11070,10 +11261,13 @@
           var houses = 0;
           for (var hk in buildings) { var hb = buildings[hk]; if (/^house|^building/.test(hb.kind) && !isUC(hb)) { var hp = hk.split(','), hs = bSize(hb); if (rectDist(sx, sy, ss.w, ss.h, +hp[0], +hp[1], hs.w, hs.h) <= STATION_AREA) houses++; } }
           var kind = pickGrowKind(houses);
-          var tx = sx - STATION_AREA + Math.floor(Math.random() * (ss.w + STATION_AREA * 2)), ty = sy - STATION_AREA + Math.floor(Math.random() * (ss.h + STATION_AREA * 2));
+          // みちぞいの あいた マスに たてる（みちが まだ ない えきの まわりには たてない）
+          var side = roadSideCells({ x: sx, y: sy, w: ss.w, h: ss.h });
+          if (!side.length) continue;
+          var pick = side[Math.floor(Math.random() * side.length)], tx = pick[0], ty = pick[1];
           var fp = chooseFootprint(kind, tx, ty, null);
-          if (!fp || nearRail(fp.x, fp.y, fp.w, fp.h)) continue;
-          if (rectDist(sx, sy, ss.w, ss.h, fp.x, fp.y, fp.w, fp.h) > 4) continue;
+          if (!fp || nearRail(fp.x, fp.y, fp.w, fp.h) || fpOnRoad(fp) || !fpTouchesRoad(fp)) continue;
+          if (rectDist(sx, sy, ss.w, ss.h, fp.x, fp.y, fp.w, fp.h) > STATION_AREA) continue;
           buildings[key(fp.x, fp.y)] = { kind: kind, w: fp.w, h: fp.h, v: rollV(), uc: 0, auto: 1 };
           notifySound('grow-start', { kind: kind });
           rebuildBldMap();
@@ -11101,6 +11295,8 @@
           } else sites++;
         }
         if (autoGrow) {
+          roadTick++;
+          if (roadTick >= ROAD_EVERY) { roadTick = 0; if (growRoadStep()) changed = true; }
           growTick++;
           if (growTick >= GROW_EVERY && sites < GROW_MAX_SITES) { growTick = 0; if (trySpawnSite()) changed = true; }
         }
