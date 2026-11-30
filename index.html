@@ -48,7 +48,14 @@
         padding: 2px 0 6px; background: var(--bg); flex: none;
         width: 100%; box-sizing: border-box;
       }
-      #resIdle[hidden], #mapYes128[hidden] { display: none; }
+      #resIdle[hidden], #mapYes128[hidden], #mapModal .row[hidden] { display: none; }
+      #mapModal .modal { width: min(560px, 94vw); max-width: none; }
+      .map-themes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 4px; }
+      .map-theme { border: 3px solid #c9d2da; background: #f6f9fb; border-radius: 16px; padding: 8px 4px; cursor: pointer; min-height: 84px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 800 13px "M PLUS Rounded 1c", sans-serif; color: #23405a; }
+      .map-theme .mt-ic { font-size: 34px; line-height: 1; }
+      .map-theme:hover { border-color: #ff8a3d; background: #fff1e6; }
+      @media (max-height: 540px) { .map-theme { min-height: 64px; padding: 4px 2px; font-size: 11px; } .map-theme .mt-ic { font-size: 26px; } }
       #resIdle { color: #6a5acd; }
       .res {
         display: inline-flex; align-items: center; gap: 3px;
@@ -887,11 +894,16 @@
       .sw-choice.sub { opacity: 0.85; border-width: 3px; }
       /* ---------- でんしゃを タップした ときの △ メニュー（ぶんき／くわしく／カメラ） ---------- */
       #trainRing { position: fixed; z-index: 46; width: 0; height: 0; }
-      #trainRing .tr-b { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; padding: 0; cursor: pointer;
+      #trainRing .tr-loop { position: absolute; width: 184px; height: 184px; left: -92px; top: -92px; border-radius: 50%;
+        border: 8px solid rgba(255,138,61,0.55); box-shadow: 0 0 0 3px rgba(255,255,255,0.7), inset 0 0 0 3px rgba(255,255,255,0.7); pointer-events: none; animation: peekIn 0.15s ease-out; }
+      #trainRing.big .tr-b { width: 78px; height: 78px; margin: -39px 0 0 -39px; font-size: 14px; border-width: 5px; }
+      #trainRing.big .tr-b .ti { font-size: 34px; }
+      #trainRing .tr-close { border-color: #9fb0bf; color: #5b6b7a; }
+      #trainRing .tr-b { position: absolute; width: 66px; height: 66px; margin: -33px 0 0 -33px; border-radius: 50%; padding: 0; cursor: pointer;
         border: 4px solid #ff8a3d; background: rgba(255,255,255,0.96); color: #23405a; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: 800 12px/1.1 "M PLUS Rounded 1c", sans-serif;
         animation: peekIn 0.15s ease-out; }
-      #trainRing .tr-b .ti { font-size: 28px; line-height: 1; }
+      #trainRing .tr-b .ti { font-size: 26px; line-height: 1; }
       #trainRing .tr-b.on { background: #ffd23f; }
       #trainRing { transition: opacity 0.6s; }
       #trainRing.fade { opacity: 0; pointer-events: none; }
@@ -1245,8 +1257,15 @@
     <!-- ================= モーダル ================= -->
     <div class="modal-bg" id="mapModal" hidden>
       <div class="modal" role="dialog" aria-label="かくにん">
-        <p>あたらしい マップに する？<br />いまの レールと たてものは きえるよ。<br />（でんしゃと おかねは そのまま）</p>
-        <div class="row">
+        <p>どんな マップに する？<br />いまの レールと たてものは きえるよ。（でんしゃと おかねは そのまま）</p>
+        <div class="map-themes">
+          <button type="button" class="map-theme" data-theme="plain"><span class="mt-ic">🌾</span>ひろい とち</button>
+          <button type="button" class="map-theme" data-theme="river"><span class="mt-ic">🌊</span>おおきい かわ</button>
+          <button type="button" class="map-theme" data-theme="sea"><span class="mt-ic">🏖️</span>うみべの まち</button>
+          <button type="button" class="map-theme" data-theme="mount"><span class="mt-ic">⛰️</span>やまが おおい</button>
+          <button type="button" class="map-theme" data-theme="random"><span class="mt-ic">🎲</span>おまかせ</button>
+        </div>
+        <div class="row" hidden>
           <button class="big-btn" id="mapYes64" style="background:#ef5d7a;border-color:#d63d5c;">🗺️ ふつう</button>
           <!-- 2026-11-30: 64×64 を ひょうじゅんに。ひろい（128）は こどもには ひろすぎるので かくす（となりの まち＝ROADMAP M3 で ひろげる予定。128の セーブは そのまま よめる） -->
           <button class="big-btn" id="mapYes128" hidden style="background:#4361ee;border-color:#2f49bd;">🗺️🗺️ ひろい</button>
@@ -2971,9 +2990,27 @@
         return null;
       }
 
+      /* ---------- マップの けいこう（ちけいの わりあい）----------
+         みずうみ・かわ・やま・はやし・うみ の かずや ふとさを まとめた もの。おまかせ は まいかい ランダムに きめる。
+         ここに 1つ たせば あたらしい けいこうが ふえる */
+      var MAP_THEMES = {
+        normal: { lakes: 3, lakeR: 3, rivers: 1, riverW: 1, mtn: 10, mtR: 2, forest: 11, decor: 260, sea: 0 },
+        plain:  { lakes: 1, lakeR: 2, rivers: 1, riverW: 1, mtn: 3,  mtR: 1, forest: 7,  decor: 200, sea: 0 },
+        river:  { lakes: 2, lakeR: 3, rivers: 2, riverW: 3, mtn: 7,  mtR: 2, forest: 11, decor: 240, sea: 0 },
+        sea:    { lakes: 1, lakeR: 2, rivers: 1, riverW: 2, mtn: 6,  mtR: 2, forest: 9,  decor: 220, sea: 0.3 },
+        mount:  { lakes: 2, lakeR: 2, rivers: 1, riverW: 1, mtn: 26, mtR: 3, forest: 16, decor: 260, sea: 0 }
+      };
+      var MAP_THEME_LABEL = { normal: '🗺️ あたらしい マップ', plain: '🌾 ひろい とち', river: '🌊 おおきい かわ', sea: '🏖️ うみべの まち', mount: '⛰️ やまが おおい', random: '🎲 おまかせ' };
+      function themeParams(theme) {
+        if (theme !== 'random') return MAP_THEMES[theme] || MAP_THEMES.normal;
+        function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+        return { lakes: ri(0, 4), lakeR: ri(2, 4), rivers: ri(0, 3), riverW: ri(1, 3), mtn: ri(2, 26), mtR: ri(1, 3), forest: ri(5, 17), decor: ri(180, 280),
+          sea: Math.random() < 0.4 ? 0.15 + Math.random() * 0.2 : 0 };
+      }
       /* ---------- マップ ランダム生成 ---------- */
-      function genMap(size) {
+      function genMap(size, theme) {
         if (size) setMapSize(size);
+        var TP = themeParams(theme || 'normal');
         var x, y, i, area = (COLS * ROWS) / 4096;
         terrain = []; growth = [];
         for (y = 0; y < ROWS; y++) {
@@ -2989,28 +3026,35 @@
             }
           }
         }
-        // みずうみ 3つ
-        blob(4 + Math.floor(Math.random() * 10), 3 + Math.floor(Math.random() * 8), 3, 'W');
-        blob(COLS - 14 + Math.floor(Math.random() * 8), ROWS - 12 + Math.floor(Math.random() * 6), 3, 'W');
-        blob(6 + Math.floor(Math.random() * (COLS - 12)), ROWS - 14 + Math.floor(Math.random() * 6), 2, 'W');
-        // ひろい マップは みずうみを ふやす
-        for (i = 0; i < Math.round(3 * (area - 1)); i++) blob(10 + Math.floor(Math.random() * (COLS - 20)), 10 + Math.floor(Math.random() * (ROWS - 20)), 2 + Math.floor(Math.random() * 3), 'W');
-        // かわ（うえから したへ ゆらゆら）。ひろい マップは 2本
-        for (var rv = 0; rv < (COLS > 64 ? 2 : 1); rv++) {
-          var rx = COLS > 64 ? Math.floor(COLS * (rv === 0 ? 0.3 : 0.68)) + Math.floor(Math.random() * 10) - 5 : 6 + Math.floor(Math.random() * (COLS - 12));
+        // うみ（みぎ か した の はしに、なみうつ かいがん）
+        if (TP.sea > 0) {
+          var seaRight = Math.random() < 0.5, along = seaRight ? ROWS : COLS, across = seaRight ? COLS : ROWS;
+          var depth = Math.round(across * TP.sea), edge = across - depth;
+          for (var a = 0; a < along; a++) {
+            edge = clamp(edge + Math.floor(Math.random() * 3) - 1, across - depth - 3, across - depth + 3);
+            for (var b = edge; b < across; b++) { if (seaRight) terrain[a][b] = 'W'; else terrain[b][a] = 'W'; }
+          }
+        }
+        // みずうみ
+        for (i = 0; i < Math.round(TP.lakes * area); i++) blob(6 + Math.floor(Math.random() * (COLS - 12)), 6 + Math.floor(Math.random() * (ROWS - 12)), Math.max(2, TP.lakeR - Math.floor(Math.random() * 2)), 'W');
+        // かわ（うえから したへ ゆらゆら）。ふとさ は けいこう しだい。スタートの まわり（ひだりうえ）は さける
+        var nRiv = Math.round(TP.rivers * (COLS > 64 ? 2 : 1));
+        for (var rv = 0; rv < nRiv; rv++) {
+          var rx = clamp(18 + Math.floor((COLS - 26) * (rv + 0.5) / nRiv) + Math.floor(Math.random() * 9) - 4, 2, COLS - 3 - TP.riverW);
           for (y = 0; y < ROWS; y++) {
-            terrain[y][rx] = 'W';
-            if (Math.random() < 0.35) terrain[y][rx + 1] = 'W';
-            var nrx = clamp(rx + Math.floor(Math.random() * 3) - 1, 2, COLS - 3);
+            for (var ww = 0; ww < TP.riverW; ww++) terrain[y][rx + ww] = 'W';
+            if (Math.random() < 0.35) terrain[y][rx + TP.riverW] = 'W';
+            var nrx = clamp(rx + Math.floor(Math.random() * 3) - 1, 2, COLS - 3 - TP.riverW);
             // ななめに ずれる ときは よこにも 1マス のばして、川が とぎれず つながる ように
-            if (nrx !== rx) terrain[y][nrx] = 'W';
+            if (nrx !== rx) for (ww = 0; ww < TP.riverW; ww++) terrain[y][nrx + ww] = 'W';
             rx = nrx;
           }
         }
-        // やま（ひろい マップは おおきい 山も）
-        for (i = 0; i < Math.round(10 * area); i++) blob(3 + Math.floor(Math.random() * (COLS - 6)), 2 + Math.floor(Math.random() * (ROWS - 4)), 1 + Math.floor(Math.random() * (COLS > 64 ? 3 : 2)), 'M');
+        // やま（ひろい マップは おおきい 山も）。うみの うえには つくらない
+        function landBlob(cx, cy, r, ch) { if (terrain[cy] && terrain[cy][cx] !== 'W') blob(cx, cy, r, ch); }
+        for (i = 0; i < Math.round(TP.mtn * area); i++) landBlob(3 + Math.floor(Math.random() * (COLS - 6)), 2 + Math.floor(Math.random() * (ROWS - 4)), 1 + Math.floor(Math.random() * (TP.mtR + (COLS > 64 ? 1 : 0))), 'M');
         // はやし（資源）： 子どもが せんろを ひきやすいよう、かたまりを すくなめに
-        for (i = 0; i < Math.round(11 * area); i++) blob(2 + Math.floor(Math.random() * (COLS - 4)), 2 + Math.floor(Math.random() * (ROWS - 4)), 2 + Math.floor(Math.random() * 2), 'F');
+        for (i = 0; i < Math.round(TP.forest * area); i++) landBlob(2 + Math.floor(Math.random() * (COLS - 4)), 2 + Math.floor(Math.random() * (ROWS - 4)), 2 + Math.floor(Math.random() * 2), 'F');
         for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++)
           if (terrain[y][x] === 'F') growth[y][x] = 0.35 + Math.random() * 0.5;
         // かんこう めいしょ（四隅の役割は 作り直しても 同じ）
@@ -3032,7 +3076,7 @@
           }
         });
         // かざり 兼 ブルドーザーで こわせる もの（木・岩・鉄くず）： じゃまに ならない 程度に すこしだけ
-        for (i = 0; i < Math.round(260 * area); i++) {
+        for (i = 0; i < Math.round(TP.decor * area); i++) {
           x = Math.floor(Math.random() * COLS); y = Math.floor(Math.random() * ROWS);
           if (terrain[y][x] !== '.') continue;
           if (isLandmarkCell(x, y)) continue;
@@ -8042,16 +8086,25 @@
 
       /* ---------- でんしゃを タップ → でんしゃの まわりに △ の 3つ ボタン（🔀ぶんき／🔍くわしく／📷カメラ）。
          ボタンは でんしゃに ついて うごく。くわしく → おおきい メニュー ---------- */
-      var trainRingIdx = -1, trainRingT0 = 0; // さわらずに 7びょう たったら すっと きえる
+      var trainRingIdx = -1, trainRingT0 = 0, TRAIN_RING_R = 92; // さわらずに 7びょう たったら すっと きえる
       function closeTrainRing() { trainRingIdx = -1; var el = document.getElementById('trainRing'); if (el) el.remove(); }
       function openTrainRing(i) {
         closeTrainRing(); closeTrainMenu();
         var tr = trains[i]; if (!tr || !tr.st || tr.stored) return;
         trainRingIdx = i; guideIdx = i; selTrain = i; trainRingT0 = performance.now();
         var el = document.createElement('div'); el.id = 'trainRing';
-        el.innerHTML = '<button type="button" class="tr-b" data-a="sw" style="left:0;top:-82px"><span class="ti">🔀</span>ぶんき</button>' +
-          '<button type="button" class="tr-b" data-a="info" style="left:-71px;top:41px"><span class="ti">🔍</span>くわしく</button>' +
-          '<button type="button" class="tr-b" data-a="cam" style="left:71px;top:41px"><span class="ti">📷</span>カメラ</button>';
+        // でんしゃを かこむ わっかに、ボタンを じゅずつなぎで ぜんぶ だす（ならびは いつも おなじ。うえから とけいまわり）
+        var RING = [['sw', '🔀', 'ぶんき'], ['cam', '📷', 'カメラ'], ['rev', '🔄', 'むき'], ['paint', '🎨', 'おえかき'],
+          ['face', '😊', 'かお'], ['name', '🏷️', 'なまえ'], ['store', '🏠', 'しまう'], ['close', '✕', 'とじる']];
+        // スマホ（ゆびで さわる たんまつ）は ボタンも わっかも おおきく
+        TRAIN_RING_R = matchMedia('(pointer: coarse)').matches ? 104 : 92;
+        el.classList.toggle('big', TRAIN_RING_R > 92);
+        var html = '<div class="tr-loop" style="width:' + TRAIN_RING_R * 2 + 'px;height:' + TRAIN_RING_R * 2 + 'px;left:' + -TRAIN_RING_R + 'px;top:' + -TRAIN_RING_R + 'px"></div>';
+        RING.forEach(function (it, n) {
+          var an = -Math.PI / 2 + n * Math.PI * 2 / RING.length;
+          html += '<button type="button" class="tr-b' + (it[0] === 'close' ? ' tr-close' : '') + '" data-a="' + it[0] + '" style="left:' + Math.round(Math.cos(an) * TRAIN_RING_R) + 'px;top:' + Math.round(Math.sin(an) * TRAIN_RING_R) + 'px"><span class="ti">' + it[1] + '</span>' + it[2] + '</button>';
+        });
+        el.innerHTML = html;
         el.addEventListener('pointerdown', function (e) { e.stopPropagation(); trainRingT0 = performance.now(); });
         function syncCam() { el.querySelector('[data-a="cam"]').classList.toggle('on', followIdx === i); }
         syncCam();
@@ -8059,9 +8112,15 @@
           b.addEventListener('click', function () {
             var a = b.getAttribute('data-a');
             if (a === 'cam') { if (followIdx === i) stopFollow(); else startFollow(i); syncCam(); tone(660, 0.05, 'sine', 0.08); return; }
+            if (a === 'rev') { reverseTrain(i); return; }
             closeTrainRing();
-            if (a === 'info') openTrainMenu(i);
-            else startSwPlan(i);
+            if (a === 'close') { tone(500, 0.05, 'sine', 0.06); return; }
+            if (a === 'sw') { startSwPlan(i); return; }
+            if (a === 'store') { storeTrain(i); return; }
+            selTrain = i;
+            if (a === 'face') { showView('faceView'); return; }
+            showView('trainsView');
+            if (a === 'name') setTimeout(function () { try { nameInput.focus(); nameInput.select(); } catch (e) {} }, 80);
           });
         });
         document.body.appendChild(el);
@@ -8075,8 +8134,9 @@
         if (age > 7600) { closeTrainRing(); return; }
         el.classList.toggle('fade', age > 7000);
         var p = trainPosOf(tr), c = cellToClient(p.x / TILE, p.y / TILE), br = board.getBoundingClientRect();
-        el.style.left = clamp(c.x, br.left + 116, br.right - 116) + 'px';
-        el.style.top = clamp(c.y, br.top + 128, br.bottom - 86) + 'px';
+        var mg = TRAIN_RING_R + (TRAIN_RING_R > 92 ? 42 : 38);
+        el.style.left = (br.width > mg * 2 ? clamp(c.x, br.left + mg, br.right - mg) : br.left + br.width / 2) + 'px';
+        el.style.top = (br.height > mg * 2 ? clamp(c.y, br.top + mg, br.bottom - mg) : br.top + br.height / 2) + 'px';
       }
 
       /* ---------- 🔀 ぶんき： この さきの わかれみちを ひとつずつ えらぶ。
@@ -8987,6 +9047,9 @@
       var mapModal = document.getElementById('mapModal');
       document.getElementById('newMapBtn').addEventListener('click', function () { mapModal.hidden = false; });
       document.getElementById('mapNo').addEventListener('click', function () { mapModal.hidden = true; });
+      document.querySelectorAll('#mapModal .map-theme').forEach(function (b) {
+        b.addEventListener('click', function () { var th = b.getAttribute('data-theme'); mapModal.hidden = true; askSaveFirst(function () { regenMap(64, th); }); });
+      });
       [[64, 'mapYes64'], [128, 'mapYes128']].forEach(function (ms) {
         document.getElementById(ms[1]).addEventListener('click', function () { mapModal.hidden = true; askSaveFirst(function () { regenMap(ms[0]); }); });
       });
@@ -9012,12 +9075,12 @@
       document.getElementById('saveFirstNo').addEventListener('click', function () { saveFirstDone(true); });
       document.getElementById('saveFirstCancel').addEventListener('click', function () { saveFirstDone(false); });
       saveFirstModal.addEventListener('click', function (e) { if (e.target === saveFirstModal) saveFirstDone(false); });
-      function regenMap(size) {
+      function regenMap(size, theme) {
         mapModal.hidden = true;
         var keepTrains = trains;
-        genMap(size);
+        genMap(size, theme);
         setZoom(cam.zoom);
-        notifySound('new-map', { size: size });
+        notifySound('new-map', { size: size, theme: theme || 'normal' });
         mapUndoStack = []; mapRedoStack = [];
         trains = keepTrains;
         trains.forEach(function (tr) { tr.st = null; tr.parked = !!tr.stored; tr.lastSt = null; });
@@ -9026,7 +9089,7 @@
         document.getElementById('followBar').hidden = true;
         ensureTrains();
         sndBuy();
-        toast(size > 64 ? '🎲 ひろい マップだよ！' : '🎲 あたらしい マップだよ！');
+        toast(size > 64 ? '🎲 ひろい マップだよ！' : (MAP_THEME_LABEL[theme] || MAP_THEME_LABEL.normal) + ' だよ！');
         saveSoon();
       }
       mapModal.addEventListener('click', function (e) { if (e.target === mapModal) mapModal.hidden = true; });
@@ -9242,7 +9305,7 @@
       }
       function startFollow(i) {
         followIdx = i; selTrain = i; guideIdx = i;
-        document.getElementById('followBar').hidden = false;
+        // おいかけ中の したの バー（ぎゃくむき／しまう／カメラを やめる）は、わっかメニューに まとめたので ださない（2026-11-30）
         showView('mapView');
         renderTrainDock();
         var hasSw = false; for (var rk in rails) if (rails[rk].t === 'p') { hasSw = true; break; }
@@ -11322,7 +11385,7 @@
           done: function () { return workers.some(function (w) { return w.kind === 'cutter'; }); } },
         { icon: '🚃', text: 'でんしゃを タップしよう',
           target: function () { return tutRunTarget() || { train: 0, sub: '🚃 うごいている でんしゃを タップ' }; },
-          done: function () { return followIdx >= 0; } },
+          done: function () { return followIdx >= 0 || trainRingIdx >= 0; } },
         { icon: '🎨', text: 'でんしゃの いろを かえよう',
           enter: function () { tut.colors = trains.map(function (t) { return t.color; }); },
           target: function () {
