@@ -753,6 +753,47 @@
         .rh-text { font-size: 24px; }
       }
       @keyframes rhTurn { 0%, 25% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
+      /* ---------- しらべる カード（ダブルタップ） ---------- */
+      #inspectCard { position: fixed; z-index: 45; width: 228px; transform: translate(-50%, -100%); background: rgba(255,255,255,0.97);
+        border: 3px solid #4361ee; border-radius: 18px; padding: 8px 10px 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+        font: 800 15px "M PLUS Rounded 1c", sans-serif; color: #23405a; }
+      #inspectCard .ic-head { display: flex; align-items: center; gap: 8px; }
+      #inspectCard .ic-emoji { font-size: 30px; line-height: 1; }
+      #inspectCard .ic-name { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+      #inspectCard .ic-x { border: none; background: #eef2f5; border-radius: 50%; width: 28px; height: 28px; font-size: 14px; cursor: pointer; color: #5b6b7a; }
+      #inspectCard .ic-info { margin: 6px 2px 8px; font-size: 15px; min-height: 1.3em; }
+      #inspectCard .ic-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      #inspectCard .ic-btns button { border: 2px solid #c9d2da; background: #f6f9fb; border-radius: 12px; padding: 5px 2px 4px; cursor: pointer;
+        font: 800 12px "M PLUS Rounded 1c", sans-serif; color: #23405a; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; }
+      #inspectCard .ic-btns button .ib { font-size: 20px; line-height: 1; height: 22px; display: flex; align-items: center; }
+      #inspectCard .ic-btns button svg { width: 30px; height: 20px; }
+      #inspectCard .ic-btns button.off { visibility: hidden; }
+      #inspectCard .ic-btns button.sure { background: #ffe3e7; border-color: #e63946; color: #c1121f; }
+      #inspectCard::after { content: ''; position: absolute; left: 50%; bottom: -11px; margin-left: -9px; border: 9px solid transparent; border-top-color: #4361ee; border-bottom: 0; }
+      .autorec { border: 2px solid #cfe0ef; border-radius: 14px; padding: 8px 10px; margin-bottom: 10px; background: #f5faff; color: #23405a; }
+      .autorec .slot-btn { flex: 0 0 auto; padding: 6px 12px; }
+      .autorec .fh { margin: 0 0 6px; font-weight: 800; }
+      .autorec .ar-int { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+      .autorec .ar-int button { border: 2px solid #c9d2da; background: #fff; border-radius: 999px; padding: 4px 10px; font: 800 13px "M PLUS Rounded 1c", sans-serif; cursor: pointer; color: #23405a; }
+      .autorec .ar-int button.on { background: #4361ee; border-color: #2f49bd; color: #fff; }
+      .autorec .ar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px dashed #d7e3ee; font-size: 13px; font-weight: 700; }
+      /* ---------- れんしゅう（チュートリアル） ---------- */
+      #tutHand { position: fixed; z-index: 60; pointer-events: none; font-size: 46px; line-height: 1; transform: translate(-50%, -100%); filter: drop-shadow(0 3px 3px rgba(0,0,0,0.35)); animation: tutBob 0.8s ease-in-out infinite; }
+      @keyframes tutBob { 0%, 100% { margin-top: -6px; } 50% { margin-top: 4px; } }
+      #tutBar { position: fixed; z-index: 55; top: 96px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+        background: rgba(255,255,255,0.96); border: 3px solid #ffd23f; border-radius: 999px; padding: 6px 8px 6px 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+        font: 800 17px "M PLUS Rounded 1c", sans-serif; color: #23405a; white-space: nowrap; }
+      #tutBar .tut-dots { display: flex; gap: 4px; }
+      #tutBar .tut-dots i { width: 9px; height: 9px; border-radius: 50%; background: #d7dde2; }
+      #tutBar .tut-dots i.done { background: #2fbf71; }
+      #tutBar .tut-dots i.now { background: #ffb703; box-shadow: 0 0 0 2px #ffe08a; }
+      #tutBar button { font: 800 13px "M PLUS Rounded 1c", sans-serif; border: 2px solid #c9d2da; background: #f4f7f9; color: #5b6b7a; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+      #tutOk { position: fixed; z-index: 61; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: 96px; pointer-events: none; animation: tutPop 1.1s ease-out forwards; }
+      @keyframes tutPop { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(-50%, -60%) scale(1); opacity: 0; } }
+      .res.tut-glow { animation: tutGlow 0.6s ease-in-out 5; }
+      @keyframes tutGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,183,3,0); transform: scale(1); } 50% { box-shadow: 0 0 0 5px rgba(255,183,3,0.85); transform: scale(1.12); } }
+      .tut-stamp { font-size: 84px; line-height: 1.1; animation: tutPop2 0.7s ease-out; }
+      @keyframes tutPop2 { 0% { transform: scale(0.2) rotate(-20deg); } 70% { transform: scale(1.15) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
     </style>
   </head>
   <body>
@@ -1066,6 +1107,7 @@
       <div class="modal record" role="dialog" aria-label="きろく">
         <h3>💾 きろく</h3>
         <p class="lead">いまの マップと でんしゃを まるごと のこせるよ。<br />「もどす」を おすと、その ときの まま あそべるよ</p>
+        <div class="autorec" id="autoRecBox"></div>
         <div id="slotList"></div>
         <div class="record-file">
           <p class="fh">📁 ファイルに のこす</p>
@@ -3009,6 +3051,9 @@
       function stationInfoAt(x, y) {
         var sk = stationKeyNear(x, y);
         if (!sk) return null;
+        return stationInfoFor(sk);
+      }
+      function stationInfoFor(sk) {
         var b = buildings[sk], p = sk.split(','), ax = +p[0], ay = +p[1], s = bSize(b);
         // えきから 4マス いないの いえ（たてものの どこかが 入っていれば OK）
         var pop = 0, houses = 0;
@@ -3160,6 +3205,7 @@
       /* ---------- ほぞん ---------- */
       var SAVE_KEY = 'densha-course-v3';
       function save() {
+        if (tut) return; // れんしゅう中は ほんとうの セーブに かきこまない
         try {
           var data = {
             terrain: terrain.map(function (r) { return r.join(''); }),
@@ -3176,7 +3222,7 @@
       }
       var saveTimer = null;
       var saveDirty = false; // 編集が あって まだ フィードバックして いないか（定期ほぞんで 表示が チカチカしないように）
-      function saveSoon() { saveDirty = true; if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
+      function saveSoon() { if (typeof autoRecMark === 'function') autoRecMark(); saveDirty = true; if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
       // まっている ほぞんを いますぐ 実行する（画面きりかえ・アプリを とじる ときに デザインを のこすため）
       function flushSave() {
         if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
@@ -3517,6 +3563,7 @@
       document.getElementById('recordBtn').addEventListener('click', function () {
         flushSave();
         renderSlots();
+        renderAutoRec();
         recordModal.hidden = false;
         tone(700, 0.06, 'sine', 0.1);
       });
@@ -3830,6 +3877,16 @@
       function openHelp() {
         var box = document.getElementById('helpList');
         box.innerHTML = '';
+        // れんしゅう（チュートリアル）を もういちど
+        if (!tut) {
+          var tr0 = document.createElement('div');
+          tr0.className = 'guide-row';
+          tr0.innerHTML = '<div class="g-icon">🎓</div><div class="g-body"><div class="g-how">れんしゅう</div><div class="g-tip">ちいさな マップで あそびかたを おぼえよう</div></div>';
+          var tgo = document.createElement('button');
+          tgo.className = 'big-btn g-go'; tgo.textContent = '👉 やってみる';
+          tgo.addEventListener('click', function () { document.getElementById('helpModal').hidden = true; startTutorial(); });
+          tr0.appendChild(tgo); box.appendChild(tr0);
+        }
         ['m', 'w', 's', 'i'].forEach(function (r) {
           var rate = resRate(r), extra = '';
           if (r !== 'm') extra = '<div class="g-wait">' + (rate > 0 ? '🙂 いま あつめているよ' : 'まだ だれも あつめて いないよ') + '</div>';
@@ -5947,9 +6004,9 @@
          おけない・きをつけて の ときに、その マスの うえに みじかい ことば（えもじ＋ひらがな）を だす。
          しからない。「〜しよう」「〜だよ」で どうすれば よいかを つたえる。level: 'ng'（おけない）/'warn'（おけるけど ちゅうい）/'info' */
       var advice = null;
-      function showAdvice(x, y, text, level) {
+      function showAdvice(x, y, text, level, ms) {
         if (!text) return;
-        advice = { x: x, y: y, text: text, level: level || 'ng', until: performance.now() + 2600 };
+        advice = { x: x, y: y, text: text, level: level || 'ng', until: performance.now() + (ms || 2600) };
       }
       // その マスが ふさがっている わけ（forRail: せんろを おく とき）
       function cellBlockAdvice(x, y, forRail) {
@@ -6434,6 +6491,7 @@
         drawDispatches(g, ts, now, true);
         drawSwitchFx(g, ts, now);
         drawGuideTarget(g, ts, now);
+        drawTutorial(g, ts, now);
         drawEdgeGlow(g);
         // えきの なまえ（つけたら 白い ふだで つねに みせる）
         labels.forEach(function (lb) {
@@ -7379,17 +7437,16 @@
           var pc0 = cellFromEvent(e), tsz0 = TILE * cam.zoom;
           panStart = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, cell: { x: pc0.x, y: pc0.y }, wx: cam.x + pc0.sx / tsz0, wy: cam.y + pc0.sy / tsz0 };
           if (followIdx >= 0) stopFollow();
-          // つうじょうモード： えきを ダブルタップ／ダブルクリックで なまえを つける
+          // つうじょうモード： たてもの・なかま・めいしょを ダブルタップ／ダブルクリックで「しらべる」カード
           if (!buildMode) {
-            var sc = cellFromEvent(e), sk2 = bldMap[key(sc.x, sc.y)] || '', sb = sk2 ? buildings[sk2] : null;
-            if (sb && isNameable(sb.kind)) {
-              var nowTap = performance.now();
-              if (lastStationTap.k === sk2 && nowTap - lastStationTap.t < 450) {
-                lastStationTap = { k: '', t: 0 };
-                openStationName(sk2);
-              } else {
-                lastStationTap = { k: sk2, t: nowTap };
-              }
+            var sc = cellFromEvent(e), ob = inspectTargetAt(sc.x, sc.y), nowTap = performance.now();
+            if (ob && lastStationTap.k === ob.id && nowTap - lastStationTap.t < 450 && Math.hypot(e.clientX - lastStationTap.cx, e.clientY - lastStationTap.cy) < 28) {
+              lastStationTap = { k: '', t: 0 };
+              openInspect(ob);
+              inspectOpenedAt = nowTap;
+            } else {
+              lastStationTap = { k: ob ? ob.id : '', t: nowTap, cx: e.clientX, cy: e.clientY };
+              closeInspect();
             }
           }
           return;
@@ -7472,6 +7529,7 @@
           // ドックで えらんだ でんしゃの おき場所まち： せんろ以外を タップしたら おしえる
           if (trainPlaceIdx >= 0 && panStart && !panStart.moved) toast('🛤️ せんろを タップしてね');
           // しゃこを タップ： なかで やすんでいる でんしゃを となりの せんろへ だす
+          else if (performance.now() - inspectOpenedAt < 600) { /* しらべる カードを ひらいた タップ */ }
           else if (!buildMode && panStart && !panStart.moved && panStart.cell && garageTap(panStart.cell.x, panStart.cell.y)) { /* だした */ }
           // しょうぼうしょ・けいさつしょ・びょういんを タップ： はたらく くるまが しゅつどう
           else if (!buildMode && panStart && !panStart.moved && panStart.cell && serviceTap(panStart.cell.x, panStart.cell.y)) { /* しゅつどう */ }
@@ -7662,7 +7720,8 @@
           else if (k === '3' || code === 'Escape') resolveTrace('cancel');
           else handled = false;
         } else if (code === 'Escape') {
-          if (hintState && !hintState.waiting) closeHint();
+          if (inspectObj) closeInspect();
+          else if (hintState && !hintState.waiting) closeHint();
           else if (movingB || movingW) cancelMove();
           else if (buildMode && linkFrom) linkFrom = null;
           else if (trainPlaceIdx >= 0) { trainPlaceIdx = -1; renderTrainDock(); }
@@ -7799,6 +7858,7 @@
 
       function enterBuild(mode) {
         if (buildMode === mode) return;
+        closeInspect();
         buildMode = mode;
         lastBuildMode = mode;
         running = false;
@@ -7955,7 +8015,7 @@
       /* ---------- えきの なまえ（ダブルタップで つける） ---------- */
       var stationModal = document.getElementById('stationModal');
       var stationNameInput = document.getElementById('stationNameInput');
-      var lastStationTap = { k: '', t: 0 };
+      var lastStationTap = { k: '', t: 0, cx: 0, cy: 0 };
       var editingStationKey = null;
       function openStationName(k) {
         var b = buildings[k];
@@ -8245,6 +8305,7 @@
       /* ---------- タブ ---------- */
       var views = ['mapView', 'trainsView', 'faceView'];
       function showView(id) {
+        closeInspect();
         flushSave(); // 画面を かえる前に 編集中の デザインを 確実に ほぞんする
         if (id !== 'mapView' && buildMode) exitBuild();
         views.forEach(function (v) { document.getElementById(v).hidden = v !== id; });
@@ -9701,6 +9762,497 @@
       // じどう ほぞん
       setInterval(save, 8000);
 
+      /* ---------- しらべる カード ----------
+         つうじょうモードで たてもの・なかま・めいしょを ダブルタップ（ダブルクリック）すると、そばに 小さな カード。
+         なまえ と みじかい じょうほう（絵と数字）、ボタンは いつも おなじ ならび： ✋うごかす／🏷️なまえ／けす（けすは 2かい おして たしかめる） */
+      var inspectObj = null, inspectOpenedAt = 0, inspectSure = 0;
+      var LM_INFO = { tower: ['🗼', 'タワー'], castle: ['🏯', 'おしろ'], torii: ['⛩️', 'とりい'] };
+      function inspectTargetAt(x, y) {
+        var k = key(x, y);
+        if (bldMap[k] && buildings[bldMap[k]]) return { id: 'b:' + bldMap[k], type: 'b', key: bldMap[k] };
+        var w = workers.find(function (ww) { return ww.x === x && ww.y === y; });
+        if (w) return { id: 'w:' + k, type: 'w', w: w };
+        if (landmarkMap[k]) return { id: 'l:' + landmarkMap[k].kind, type: 'l', lm: landmarkMap[k] };
+        return null;
+      }
+      function paletteInfo(toolId) {
+        var b = document.querySelector('.tbtn.tool[data-tool="' + toolId + '"]');
+        var em = b && b.querySelector('.big-emoji'), lb = b && b.querySelector('.lb');
+        return { emoji: em ? em.textContent : '❔', name: lb ? lb.textContent : '' };
+      }
+      function inspectRect(ob) {
+        if (ob.type === 'b') { var p = ob.key.split(','), sz = bSize(buildings[ob.key]); return { x: +p[0], y: +p[1], w: sz.w, h: sz.h }; }
+        if (ob.type === 'w') return { x: ob.w.x, y: ob.w.y, w: 1, h: 1 };
+        return { x: ob.lm.x, y: ob.lm.y, w: ob.lm.w, h: ob.lm.h };
+      }
+      function inspectAlive(ob) {
+        if (ob.type === 'b') return !!buildings[ob.key];
+        if (ob.type === 'w') return workers.indexOf(ob.w) >= 0;
+        return true;
+      }
+      function inspectContent(ob) {
+        var emoji, name, info = '', can = { move: false, name: false, erase: false };
+        if (ob.type === 'b') {
+          var b = buildings[ob.key], pi = paletteInfo('b:' + b.kind);
+          emoji = pi.emoji; name = b.name || pi.name;
+          can.move = true; can.erase = true; can.name = isNameable(b.kind) && !isUC(b);
+          if (isUC(b)) info = '🏗️ こうじちゅう ' + Math.round(b.uc * 100) + '%';
+          else if (isStationKind(b.kind)) { var si = stationInfoFor(ob.key); info = '💰 +' + si.gain + '　🏠 ' + si.houses + 'けん'; }
+          else if (b.kind === 'garage') { var gt = garageTrains(ob.key).length; info = gt ? '🚃 ×' + gt + ' やすんでるよ' : '🚃 まだ からっぽ'; }
+          else if (SERVICE[b.kind]) info = '👥 ' + (POP[b.kind] || 0) + 'にん　👆 ' + (b.kind === 'fire' ? '🚒' : b.kind === 'police' ? '🚓' : '🚑');
+          else if (POP[b.kind]) info = '👥 ' + POP[b.kind] + 'にん すんでるよ';
+          else if (SHOP_STYLE[b.kind] || b.kind === 'super' || b.kind === 'ferris') info = '💰 ときどき ふえるよ';
+          else info = '😊';
+        } else if (ob.type === 'w') {
+          var wk = ob.w.kind, wp = paletteInfo('w:' + wk), yv = workerYieldAt(wk, ob.w.x, ob.w.y);
+          emoji = wp.emoji; name = wp.name; can.move = true; can.erase = true;
+          info = yv === 'wood' ? '🪵 あつめてるよ' : yv === 'stone' ? '🪨 あつめてるよ' : yv === 'iron' ? '🔩 あつめてるよ'
+            : (wk === 'cutter' ? '🌲 とおいよ ✋で うごかそう' : '⛰️ とおいよ ✋で うごかそう');
+        } else {
+          var li = LM_INFO[ob.lm.kind] || ['⭐', 'めいしょ'];
+          emoji = li[0]; name = li[1]; info = '⭐ まちの めいしょ';
+        }
+        return { emoji: emoji, name: name, info: info, can: can };
+      }
+      function openInspect(ob) {
+        closeInspect();
+        inspectObj = ob; inspectSure = 0;
+        var c = inspectContent(ob);
+        var el = document.createElement('div'); el.id = 'inspectCard';
+        el.innerHTML = '<div class="ic-head"><span class="ic-emoji"></span><span class="ic-name"></span><button type="button" class="ic-x" aria-label="とじる">✕</button></div>' +
+          '<div class="ic-info"></div><div class="ic-btns">' +
+          '<button type="button" data-act="move"><span class="ib">✋</span>うごかす</button>' +
+          '<button type="button" data-act="name"><span class="ib">🏷️</span>なまえ</button>' +
+          '<button type="button" data-act="erase"><span class="ib"><svg viewBox="0 0 40 24" aria-hidden="true"><rect x="7" y="6" width="22" height="13" rx="3" fill="#ff9fb2" stroke="#d63d5c" stroke-width="2" transform="rotate(-8 18 12)"/><rect x="22" y="5" width="9" height="13" rx="2" fill="#cfe3f2" transform="rotate(-8 18 12)"/></svg></span><span class="il">けす</span></button></div>';
+        el.querySelector('.ic-emoji').textContent = c.emoji;
+        el.querySelector('.ic-name').textContent = c.name;
+        el.querySelector('.ic-info').textContent = c.info;
+        ['move', 'name', 'erase'].forEach(function (a) { el.querySelector('[data-act="' + a + '"]').classList.toggle('off', !c.can[a]); });
+        el.querySelector('.ic-x').addEventListener('click', closeInspect);
+        el.querySelector('[data-act="move"]').addEventListener('click', inspectMove);
+        el.querySelector('[data-act="name"]').addEventListener('click', function () { var k = inspectObj && inspectObj.key; closeInspect(); if (k) openStationName(k); });
+        el.querySelector('[data-act="erase"]').addEventListener('click', inspectErase);
+        el.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+        document.body.appendChild(el);
+        placeInspect();
+        tone(880, 0.06, 'sine', 0.08);
+      }
+      function closeInspect() {
+        inspectObj = null;
+        var el = document.getElementById('inspectCard');
+        if (el) el.remove();
+      }
+      function placeInspect() {
+        var el = document.getElementById('inspectCard');
+        if (!el || !inspectObj) return;
+        if (!inspectAlive(inspectObj) || document.getElementById('mapView').hidden) { closeInspect(); return; }
+        var r = inspectRect(inspectObj), top = cellToClient(r.x + r.w / 2, r.y - 0.1), br = board.getBoundingClientRect();
+        var hw = el.offsetWidth / 2, x = clamp(top.x, br.left + hw + 4, br.right - hw - 4), y = top.y;
+        // うえに はいらない ときは したに だす
+        if (y - el.offsetHeight < br.top + 4) { y = cellToClient(0, r.y + r.h + 0.15).y + el.offsetHeight + 12; el.classList.add('below'); }
+        el.style.left = x + 'px'; el.style.top = clamp(y, br.top + el.offsetHeight + 4, br.bottom) + 'px';
+      }
+      function inspectMove() {
+        var ob = inspectObj; if (!ob) return;
+        var r = inspectRect(ob);
+        closeInspect();
+        if (ob.type === 'b') { enterBuild('build'); selectTool('move'); }
+        else { enterBuild('crew'); selectTool('w:move'); }
+        gestureBefore = mapState();
+        placeAt(r.x, r.y, false);
+        tone(660, 0.06, 'sine', 0.08);
+      }
+      function inspectErase() {
+        var ob = inspectObj; if (!ob) return;
+        var btn = document.querySelector('#inspectCard [data-act="erase"]'), now = performance.now();
+        if (!inspectSure || now - inspectSure > 3000) {
+          inspectSure = now;
+          btn.classList.add('sure'); btn.querySelector('.il').textContent = 'ほんとに？';
+          tone(520, 0.08, 'triangle', 0.08);
+          setTimeout(function () { if (inspectSure === now && btn.isConnected) { inspectSure = 0; btn.classList.remove('sure'); btn.querySelector('.il').textContent = 'けす'; } }, 3000);
+          return;
+        }
+        var r = inspectRect(ob), keep = tool;
+        closeInspect();
+        tool = 'e';
+        try { placeAt(r.x, r.y, false); } finally { tool = keep; }
+        syncHUD();
+      }
+
+      /* ---------- その場の ヒント（いちどだけ） ----------
+         こまった ときに その ものの うえに 1かいだけ だす。おぼえた ことは densha-hints-v1 に のこす */
+      var HINT_KEY = 'densha-hints-v1', hintsSeen = (function () { try { return JSON.parse(localStorage.getItem(HINT_KEY)) || {}; } catch (e) { return {}; } })();
+      var hintNextCheck = 0, hintPlayStart = performance.now();
+      function markHint(id) { hintsSeen[id] = Date.now(); try { localStorage.setItem(HINT_KEY, JSON.stringify(hintsSeen)); } catch (e) {} }
+      function onScreen(x, y) {
+        var ts = TILE * cam.zoom, sx = (x + 0.5 - cam.x) * ts, sy = (y + 0.5 - cam.y) * ts;
+        return sx > ts && sy > ts * 1.5 && sx < viewW - ts && sy < viewH - ts * 2.5;
+      }
+      function hintTick(now) {
+        if (now < hintNextCheck || tut || buildMode || advice || inspectObj || document.getElementById('mapView').hidden || document.querySelector('.modal-bg:not([hidden])')) return;
+        hintNextCheck = now + 3000;
+        if (now - hintPlayStart < 15000) return;
+        var i, w;
+        // とおくて とれない なかま → ダブルタップで うごかせる
+        if (!hintsSeen.far) for (i = 0; i < workers.length; i++) {
+          w = workers[i];
+          if (w.kind !== 'bulldozer' && !workerYieldAt(w.kind, w.x, w.y) && onScreen(w.x, w.y)) { showAdvice(w.x, w.y, '👆👆 ダブルタップで うごかせるよ', 'info', 5000); markHint('far'); return; }
+        }
+        // しげんが すくなくて あつめる なかまが 1人 → ふやすと はやい
+        if (!hintsSeen.more && running) {
+          var cut = workers.filter(function (ww) { return ww.kind === 'cutter'; }), exc = workers.filter(function (ww) { return ww.kind === 'excavator'; });
+          var pick = wood < 20 && cut.length === 1 ? cut[0] : (stone < 20 || iron < 20) && exc.length === 1 ? exc[0] : null;
+          if (pick && onScreen(pick.x, pick.y)) { showAdvice(pick.x, pick.y, (pick.kind === 'cutter' ? '🪓' : '⛏️') + ' なかまを ふやすと はやいよ', 'info', 5000); markHint('more'); return; }
+        }
+        // はじめての しらべる： みえている いえや えきで
+        if (!hintsSeen.inspect && now - hintPlayStart > 40000) {
+          for (var bk in buildings) {
+            var bb = buildings[bk], bp = bk.split(',');
+            if ((bb.kind === 'house' || isStationKind(bb.kind)) && !isUC(bb) && onScreen(+bp[0], +bp[1])) { showAdvice(+bp[0], +bp[1], '👆👆 ダブルタップで しらべられるよ', 'info', 5000); markHint('inspect'); return; }
+          }
+        }
+      }
+
+      /* ---------- じどう きろく ----------
+         さいごに さわってから すこし まって（3びょう）、まえの じどう きろくから えらんだ じかん（1ぷん など）が たっていたら、
+         いまの じょうたいを のこす。3つまで：「さっき」「10ぷん いじょう まえ」「1じかん いじょう まえ」に わけて もつ（IndexedDB の autorec-v1） */
+      var AUTOREC_SET_KEY = 'densha-autorec-v1', AUTOREC_STEPS = [0, 1, 3, 5, 10];
+      var autoRecSet = (function () { try { var v = JSON.parse(localStorage.getItem(AUTOREC_SET_KEY)); if (v && typeof v.min === 'number') return v; } catch (e) {} return { min: 1 }; })();
+      var autoRecs = [null, null, null], autoRecDirtyAt = 0, autoRecLastAt = Date.now();
+      idbGet('autorec-v1').then(function (a) { if (Array.isArray(a)) autoRecs = [a[0] || null, a[1] || null, a[2] || null]; });
+      function autoRecMark() { autoRecDirtyAt = Date.now(); }
+      function autoRecTick() {
+        if (!autoRecSet.min || !autoRecDirtyAt || tut) return;
+        var now = Date.now();
+        if (now - autoRecDirtyAt < 3000 || now - autoRecLastAt < autoRecSet.min * 60000) return;
+        if (traceActive || pendingTrace || movingB || movingW || Object.keys(pointers).length) return;
+        var e = { name: 'じどう', savedAt: now, data: deepCopy(snapshotData()) };
+        var a = autoRecs;
+        if (a[0] && (!a[1] || now - a[1].savedAt >= 10 * 60000)) {
+          if (a[1] && (!a[2] || a[1].savedAt - a[2].savedAt >= 60 * 60000)) a[2] = a[1];
+          a[1] = a[0];
+        }
+        a[0] = e;
+        autoRecDirtyAt = 0; autoRecLastAt = now;
+        idbSet('autorec-v1', a);
+      }
+      setInterval(function () { try { autoRecTick(); } catch (e) {} }, 2000);
+      function agoText(t) {
+        var m = Math.floor((Date.now() - t) / 60000);
+        return m < 1 ? 'いま' : m < 60 ? m + 'ぷん まえ' : Math.floor(m / 60) + 'じかん まえ';
+      }
+      function renderAutoRec() {
+        var box = document.getElementById('autoRecBox');
+        if (!box) return;
+        box.innerHTML = '<p class="fh">🔁 じどう きろく</p><div class="ar-int"></div>';
+        var int = box.querySelector('.ar-int');
+        AUTOREC_STEPS.forEach(function (m) {
+          var b = document.createElement('button'); b.type = 'button';
+          b.textContent = m ? m + 'ぷん' : 'しない';
+          b.classList.toggle('on', autoRecSet.min === m);
+          b.addEventListener('click', function () {
+            autoRecSet.min = m;
+            try { localStorage.setItem(AUTOREC_SET_KEY, JSON.stringify(autoRecSet)); } catch (e) {}
+            renderAutoRec(); tone(700, 0.05, 'sine', 0.08);
+          });
+          int.appendChild(b);
+        });
+        autoRecs.forEach(function (r) {
+          if (!r) return;
+          var row = document.createElement('div'); row.className = 'ar-row';
+          var t = document.createElement('span'); t.textContent = '🕐 ' + agoText(r.savedAt) + '　' + slotSummary(r);
+          var rb = document.createElement('button'); rb.className = 'slot-btn restore'; rb.textContent = '▶️ もどす';
+          rb.addEventListener('click', function () {
+            askConfirm('🕐 ' + agoText(r.savedAt) + ' に もどす？<br />いまの マップは 上書きされるよ', function () {
+              recordModal.hidden = true;
+              applyAndPlay(r.data, '🔁 ' + agoText(r.savedAt) + ' に もどしたよ！');
+            });
+          });
+          row.appendChild(t); row.appendChild(rb); box.appendChild(row);
+        });
+      }
+
+      /* ---------- れんしゅう（チュートリアル） ----------
+         18×18 の ちいさな マップで 7つの てじゅんを ひとつずつ。おす ところを 👇 で みせ、できたら ✅。
+         ほんとうの セーブには かきこまない（はじめる まえの じょうたいを tutBackup に とっておき、おわったら もどす）。
+         さいごまで できたら スタンプ（densha-stamps-v1）と、いちどだけ おまけ しげん */
+      var tut = null, tutBackup = null, TUT_N = 18;
+      var TUT_ST_A = { x: 3, y: 6 }, TUT_ST_B = { x: 13, y: 6 }, TUT_PATH_Y = 7, TUT_HOUSE = { x: 6, y: 5 };
+      var TUT_BONUS = { m: 200, w: 30, s: 30, i: 30 }, STAMP_KEY = 'densha-stamps-v1';
+      function readStamps() { try { return JSON.parse(localStorage.getItem(STAMP_KEY)) || {}; } catch (e) { return {}; } }
+      function tutPath() { var out = []; for (var x = 2; x <= 15; x++) out.push({ x: x, y: TUT_PATH_Y }); return out; }
+      function buildTutorialWorld() {
+        setMapSize(TUT_N);
+        terrain = []; growth = [];
+        for (var y = 0; y < TUT_N; y++) { terrain.push(new Array(TUT_N).fill('.')); growth.push(new Array(TUT_N).fill(0)); }
+        // ちいさな はやし（みぎした）と いけ（ひだりした）
+        for (y = 11; y <= 15; y++) for (var x = 11; x <= 15; x++) if ((x - 13) * (x - 13) + (y - 13) * (y - 13) <= 5) { terrain[y][x] = 'F'; growth[y][x] = 0.8; }
+        for (y = 12; y <= 14; y++) for (x = 2; x <= 4; x++) if ((x - 3) * (x - 3) + (y - 13) * (y - 13) <= 1) terrain[y][x] = 'W';
+        rails = {}; buildings = {}; decor = {}; workers = []; mines = []; dozerJobs = []; dispatches = [];
+        rebuildMineMap();
+        landmarks = []; rebuildLandmarkMap();
+        [[1, 1, 'tree'], [16, 1, 'pine'], [8, 15, 'sakura'], [16, 9, 'tree'], [1, 9, 'pine']].forEach(function (d) { decor[key(d[0], d[1])] = { kind: d[2] }; });
+        buildings[key(TUT_ST_A.x, TUT_ST_A.y)] = { kind: 'station', w: 2, h: 1 };
+        buildings[key(TUT_ST_B.x, TUT_ST_B.y)] = { kind: 'station', w: 2, h: 1 };
+        rebuildBldMap();
+        yieldCache = null;
+        trains = [newTrain(TRAIN_COLORS[0], '', null)];
+        selTrain = 0;
+        money = 500; wood = 60; stone = 60; iron = 60;
+        gameSec = 150; snowCover = 0; autoGrow = false; growTick = 0;
+        floats = []; traceSkips = []; trainPlaceIdx = -1; trainPick = null;
+        movingB = null; moveOrigin = null; movingW = null;
+        mapUndoStack = []; mapRedoStack = [];
+        var z = Math.min(viewW / (TUT_N * TILE), viewH / (13 * TILE));
+        setZoom(z);
+        var ts = TILE * cam.zoom;
+        cam.x = TUT_N / 2 - viewW / ts / 2; cam.y = 8.5 - viewH / ts / 2;
+      }
+      function startTutorial() {
+        if (tut) return;
+        if (buildMode) exitBuild();
+        stopFollow();
+        if (pendingTrace) resolveTrace('cancel');
+        flushSave();
+        tutBackup = deepCopy(snapshotData());
+        tut = { step: 0, wait: 0, base: 0, colors: null, recordPressed: false };
+        buildTutorialWorld();
+        lastShown.m = -1; lastShown.w = -1; lastShown.s = -1; lastShown.i = -1; lastShown.p = -1;
+        running = true;
+        syncHUD(); syncGrowBtn(); syncClock(); syncRunBtn(); syncColorRow(); syncShapeRow();
+        renderTrainDock();
+        showView('mapView');
+        tutEnterStep(0);
+        tutUI(true);
+        sndWhistle();
+      }
+      // はやしの すぐ そばで きが とれる あき地（せんろの となりは さける）
+      function tutCutCell() {
+        var best = null, bd = 1e9;
+        for (var y = 1; y < ROWS - 1; y++) for (var x = 1; x < COLS - 1; x++) {
+          if (!isFreeGrass(x, y) || workerYieldAt('cutter', x, y) !== 'wood' || Math.abs(y - TUT_PATH_Y) <= 1) continue;
+          var d = Math.abs(x - 13) + Math.abs(y - 13);
+          if (d < bd) { bd = d; best = { x: x, y: y }; }
+        }
+        return best;
+      }
+      function stationsLinked() {
+        function around(st) {
+          var out = [];
+          for (var dx = -1; dx <= 2; dx++) for (var dy = -1; dy <= 1; dy++) {
+            if ((dx === -1 || dx === 2) && dy !== 0) continue;
+            if (dx >= 0 && dx <= 1 && dy === 0) continue;
+            if (rails[key(st.x + dx, st.y + dy)]) out.push(key(st.x + dx, st.y + dy));
+          }
+          return out;
+        }
+        var goal = {}; around(TUT_ST_B).forEach(function (k) { goal[k] = 1; });
+        var q = around(TUT_ST_A), seen = {};
+        q.forEach(function (k) { seen[k] = 1; });
+        while (q.length) {
+          var k = q.shift();
+          if (goal[k]) return true;
+          var p = k.split(','), x = +p[0], y = +p[1];
+          for (var d = 0; d < 4; d++) { var nk = key(x + DX[d], y + DY[d]); if (rails[nk] && !seen[nk]) { seen[nk] = 1; q.push(nk); } }
+        }
+        return false;
+      }
+      function tutVisible(el) { if (!el) return null; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && el.offsetParent !== null ? el : null; }
+      function tutDoneBtn() { return tutVisible(document.querySelector('#buildPanel:not([hidden]) .doneBuild')); }
+      // いまの もくひょう： { el } か { cell } か { path } か { train }
+      function tutGoToMode(mode) {
+        if (document.getElementById('mapView').hidden) return { el: document.querySelector('.vnav-btn[data-view="mapView"]') };
+        if (buildMode && buildMode !== mode) return { el: tutDoneBtn() };
+        if (!buildMode) return { el: document.querySelector('.parent-btn[data-mode="' + mode + '"]') };
+        return null;
+      }
+      function tutRunTarget() {
+        if (document.getElementById('mapView').hidden) return { el: document.querySelector('.vnav-btn[data-view="mapView"]') };
+        if (buildMode) return { el: tutDoneBtn() };
+        if (!running) return { el: document.getElementById('runBtn') };
+        return null;
+      }
+      var TUT_STEPS = [
+        { icon: '🛤️', text: 'えきから えきへ なぞろう',
+          target: function () {
+            var t = tutGoToMode('rail'); if (t) return t;
+            if (tool !== 'trace') { var tb = tutVisible(document.querySelector('#toolsRail [data-tool="trace"]')); if (tb) return { el: tb }; }
+            return { path: tutPath() };
+          },
+          done: stationsLinked },
+        { icon: '▶', text: 'はしらせて 💰を ふやそう', glow: ['resMoney'],
+          enter: function () { tut.base = money; },
+          target: function () { return tutRunTarget() || { train: 0 }; },
+          done: function () { if (buildMode || !running) tut.base = Math.min(tut.base, money); return money > tut.base; } },
+        { icon: '🏠', text: 'えきの ちかくに いえを たてよう', glow: ['resPop'],
+          target: function () {
+            var t = tutGoToMode('build'); if (t) return t;
+            if (tool !== 'b:house') { var hb = tutVisible(document.querySelector('#toolsBuild [data-tool="b:house"]')); return { el: hb || document.getElementById('pagerNext') }; }
+            return { cell: isFreeGrass(TUT_HOUSE.x, TUT_HOUSE.y) ? TUT_HOUSE : null };
+          },
+          done: function () { return Object.keys(buildings).some(function (k) { return buildings[k].kind === 'house'; }); } },
+        { icon: '🪓', text: 'はやしの そばに おこう', glow: ['resWood'],
+          target: function () {
+            var t = tutGoToMode('crew'); if (t) return t;
+            if (tool !== 'w:cutter') return { el: tutVisible(document.querySelector('#toolsCrew [data-tool="w:cutter"]')) };
+            if (!tut.cutCell || !isFreeGrass(tut.cutCell.x, tut.cutCell.y)) tut.cutCell = tutCutCell();
+            return { cell: tut.cutCell };
+          },
+          done: function () { return workers.some(function (w) { return w.kind === 'cutter'; }); } },
+        { icon: '🚃', text: 'でんしゃを タップしよう',
+          target: function () { return tutRunTarget() || { train: 0 }; },
+          done: function () { return followIdx >= 0; } },
+        { icon: '🎨', text: 'でんしゃの いろを かえよう',
+          enter: function () { tut.colors = trains.map(function (t) { return t.color; }); },
+          target: function () {
+            if (document.getElementById('trainsView').hidden) return { el: document.querySelector('.vnav-btn[data-view="trainsView"]') };
+            var sw = document.querySelectorAll('#colorRow > *');
+            for (var i = 0; i < sw.length; i++) if (i >= 3 && !sw[i].classList.contains('on') && tutVisible(sw[i])) return { el: sw[i] };
+            return null;
+          },
+          done: function () { return trains.some(function (t, i) { return t.color !== tut.colors[i]; }); } }
+      ];
+      function tutEnterStep(i) {
+        tut.step = i; tut.cutCell = null;
+        var st = TUT_STEPS[i];
+        if (st && st.enter) st.enter();
+        tutSyncBar();
+      }
+      function tutUI(on) {
+        ['tutHand', 'tutBar'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
+        if (!on) return;
+        var hand = document.createElement('div'); hand.id = 'tutHand'; hand.textContent = '👇'; hand.style.display = 'none';
+        document.body.appendChild(hand);
+        var bar = document.createElement('div'); bar.id = 'tutBar';
+        bar.innerHTML = '<span class="tut-dots"></span><span class="tut-txt"></span><button type="button">⏭ とばす</button>';
+        bar.querySelector('button').addEventListener('click', function () { askConfirm('⏭ れんしゅうを おわる？', function () { endTutorial(false); }); });
+        document.body.appendChild(bar);
+        tutSyncBar();
+      }
+      function tutSyncBar() {
+        var bar = document.getElementById('tutBar');
+        if (!bar || !tut) return;
+        var st = TUT_STEPS[tut.step], dots = '';
+        for (var i = 0; i < TUT_STEPS.length; i++) dots += '<i class="' + (i < tut.step ? 'done' : i === tut.step ? 'now' : '') + '"></i>';
+        bar.querySelector('.tut-dots').innerHTML = dots;
+        bar.querySelector('.tut-txt').textContent = st ? st.icon + ' ' + st.text : '🏅';
+      }
+      function tutGlow(ids) {
+        (ids || []).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.classList.remove('tut-glow'); void el.offsetWidth; el.classList.add('tut-glow');
+          setTimeout(function () { el.classList.remove('tut-glow'); }, 3200);
+        });
+      }
+      function tutCelebrate() {
+        var ok = document.createElement('div'); ok.id = 'tutOk'; ok.textContent = '✅';
+        document.body.appendChild(ok);
+        setTimeout(function () { ok.remove(); }, 1150);
+        tone(784, 0.1, 'triangle', 0.1); tone(1046, 0.16, 'triangle', 0.1, 0.1);
+      }
+      function cellToClient(cx, cy) {
+        var r = board.getBoundingClientRect(), ts = TILE * cam.zoom, sc = r.width / (viewW || r.width);
+        return { x: r.left + (cx - cam.x) * ts * sc, y: r.top + (cy - cam.y) * ts * sc, inside: true };
+      }
+      function tutTick(now) {
+        if (!tut) return;
+        var st = TUT_STEPS[tut.step];
+        if (!st) return;
+        // せんろが できたら でんしゃを のせる
+        if (tut.step >= 1 && trains.some(function (t) { return !t.st && !t.parked && !t.stored; })) ensureTrains();
+        if (now > tut.wait && st.done()) {
+          tutCelebrate(); tutGlow(st.glow);
+          if (tut.step + 1 >= TUT_STEPS.length) { tut.step++; tutSyncBar(); setTimeout(function () { finishTutorial(); }, 900); }
+          else { tutEnterStep(tut.step + 1); tut.wait = now + 1200; }
+        }
+        // 👇 の いち
+        var hand = document.getElementById('tutHand');
+        if (!hand) return;
+        var tg = now > tut.wait && TUT_STEPS[tut.step] ? TUT_STEPS[tut.step].target() : null, pt = null;
+        var mapOn = !document.getElementById('mapView').hidden;
+        if (tg && tg.el && tutVisible(tg.el)) { var r = tg.el.getBoundingClientRect(); pt = { x: r.left + r.width / 2, y: r.top + 6 }; }
+        else if (tg && tg.cell && mapOn) pt = cellToClient(tg.cell.x + 0.5, tg.cell.y + 0.1);
+        else if (tg && tg.path && mapOn) {
+          var f = (now % 2600) / 2600, pth = tg.path, pf = Math.min(1, f * 1.25) * (pth.length - 1), i0 = Math.floor(pf), i1 = Math.min(pth.length - 1, i0 + 1), fr = pf - i0;
+          pt = cellToClient(pth[i0].x + 0.5 + (pth[i1].x - pth[i0].x) * fr, pth[i0].y + 0.5 + (pth[i1].y - pth[i0].y) * fr);
+          pt.y += 4;
+        } else if (tg && tg.train !== undefined && mapOn) {
+          var tr = trains[tg.train];
+          if (tr && tr.st) { var tp = trainPosOf(tr); pt = cellToClient(tp.x / TILE, tp.y / TILE - 0.3); }
+        }
+        if (pt && !document.querySelector('.modal-bg:not([hidden])')) { hand.style.display = ''; hand.style.left = pt.x + 'px'; hand.style.top = pt.y + 'px'; }
+        else hand.style.display = 'none';
+      }
+      // マップの うえの しるし（なぞる みちの てんせん・おく マスの わく）
+      function drawTutorial(g, ts, now) {
+        if (!tut || now < tut.wait) return;
+        var st = TUT_STEPS[tut.step];
+        if (!st) return;
+        var tg = st.target();
+        if (!tg) return;
+        g.save();
+        if (tg.path) {
+          g.strokeStyle = 'rgba(255,183,3,0.95)'; g.lineWidth = Math.max(4, ts * 0.16); g.lineCap = 'round';
+          g.setLineDash([ts * 0.22, ts * 0.22]); g.lineDashOffset = -now / 40;
+          g.beginPath();
+          tg.path.forEach(function (c, i) { var x = (c.x + 0.5 - cam.x) * ts, y = (c.y + 0.5 - cam.y) * ts; if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+          g.stroke(); g.setLineDash([]);
+          [tg.path[0], tg.path[tg.path.length - 1]].forEach(function (c) {
+            g.fillStyle = '#ffb703'; g.beginPath(); g.arc((c.x + 0.5 - cam.x) * ts, (c.y + 0.5 - cam.y) * ts, ts * 0.2, 0, 7); g.fill();
+          });
+        }
+        if (tg.cell) {
+          var cx = (tg.cell.x + 0.5 - cam.x) * ts, cy = (tg.cell.y + 0.5 - cam.y) * ts, ph = (now / 600) % 1;
+          g.strokeStyle = 'rgba(255,210,63,' + (1 - ph).toFixed(2) + ')'; g.lineWidth = Math.max(3, ts * 0.08);
+          g.beginPath(); g.arc(cx, cy, ts * (0.35 + ph * 0.5), 0, 7); g.stroke();
+          g.strokeStyle = '#ffd23f'; g.lineWidth = Math.max(3, ts * 0.07);
+          g.strokeRect(cx - ts * 0.46, cy - ts * 0.46, ts * 0.92, ts * 0.92);
+        }
+        g.restore();
+      }
+      function finishTutorial() {
+        if (!tut) return;
+        var stamps = readStamps(), first = !stamps.tutorial;
+        var bg = document.createElement('div'); bg.className = 'modal-bg'; bg.id = 'tutDone';
+        bg.innerHTML = '<div class="modal" role="dialog" aria-label="できた" style="text-align:center">' +
+          '<div class="tut-stamp">🏅</div><p style="font-size:22px;font-weight:800;margin:4px 0">はじめての うんてんし！</p>' +
+          (first ? '<p style="font-size:20px;font-weight:800;margin:6px 0">💰+' + TUT_BONUS.m + ' 🪵+' + TUT_BONUS.w + ' 🪨+' + TUT_BONUS.s + ' 🔩+' + TUT_BONUS.i + '</p>' : '') +
+          '<div class="row"><button class="big-btn" type="button">▶ あそぶ</button></div></div>';
+        bg.querySelector('button').addEventListener('click', function () { bg.remove(); endTutorial(true); });
+        document.body.appendChild(bg);
+        var hand = document.getElementById('tutHand'); if (hand) hand.style.display = 'none';
+        sndBuy(); sndWhistle();
+      }
+      function endTutorial(completed) {
+        if (!tut) return;
+        tut = null;
+        tutUI(false);
+        var d = tutBackup; tutBackup = null;
+        dispatches = []; yieldCache = null;
+        var stamps = readStamps(), bonus = completed && !stamps.tutorial;
+        if (completed && !stamps.tutorial) { stamps.tutorial = Date.now(); try { localStorage.setItem(STAMP_KEY, JSON.stringify(stamps)); } catch (e) {} }
+        if (!d || !applyAndPlay(d, bonus ? '🏅 おまけを もらったよ！' : '🗺️ マップに もどったよ')) {
+          // もどせない ときは あたらしい マップで はじめる
+          setMapSize(64); restartGame();
+        }
+        if (bonus) { money += TUT_BONUS.m; wood += TUT_BONUS.w; stone += TUT_BONUS.s; iron += TUT_BONUS.i; tutGlow(['resMoney', 'resWood', 'resStone', 'resIron']); }
+        syncHUD(); syncColorRow(); syncShapeRow(); renderTrainDock();
+        save();
+      }
+      // れんしゅう中： きろく は「おした」だけ（ほんとうには ほぞんしない）。🎲マップ は あとで
+      document.getElementById('recordBtn').addEventListener('click', function (e) {
+        if (!tut) return;
+        e.stopImmediatePropagation(); e.preventDefault();
+        toast('💾 れんしゅうの あとでね');
+      }, true);
+      document.getElementById('newMapBtn').addEventListener('click', function (e) {
+        if (!tut) return;
+        e.stopImmediatePropagation(); e.preventDefault();
+        toast('🎲 れんしゅうの あとでね');
+      }, true);
+      (function tutLoop() { var n = performance.now(); try { tutTick(n); placeInspect(); hintTick(n); } catch (e) {} requestAnimationFrame(tutLoop); })();
+
       /* ---------- きどう ---------- */
       var savedAt = load();
       if (!savedAt) {
@@ -9743,6 +10295,8 @@
       window.addEventListener('resize', fitBoard);
       window.addEventListener('load', fitBoard);
       setTimeout(fitBoard, 350);
+      // はじめて あそぶ とき（セーブが ない とき）だけ、れんしゅうを じどうで はじめる
+      if (!savedAt) setTimeout(function () { fitBoard(); startTutorial(); }, 500);
 
       /* ---------- スマホ： さいしょの タップで ぜんがめん＋よこ こてい（できる 端末だけ。iPhone は「よこに してね」で あんない） ---------- */
       (function () {
