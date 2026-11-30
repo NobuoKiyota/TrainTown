@@ -8206,6 +8206,7 @@
           buildings[key(mfp.x, mfp.y)] = placed;
           rebuildBldMap();
           relocateEvicted(mEvicted);
+          afterPlaceRoadLink(key(mfp.x, mfp.y));
           var movedStation = isStationKind(movingB);
           movingB = null; moveOrigin = null; movingName = null; movingV = null;
           sndPlace(); saveSoon();
@@ -8227,6 +8228,7 @@
           nextBuildV = rollV();
           rebuildBldMap();
           relocateEvicted(evicted);
+          afterPlaceRoadLink(key(bfp.x, bfp.y));
           sndBuy();
           var popGain = POP[kind] || 0, fcx = bfp.x + (bfp.w - 1) / 2, fcy = bfp.y + (bfp.h - 1) / 2;
           if (popGain > 0) addFloat(fcx, fcy, '👥+' + popGain + 'にん', '#4361ee');
@@ -9656,7 +9658,8 @@
         return [door].concat(go, back, [door]);
       }
       // たてものの まわりの あいた マスから、くさはらを とおって いちばん ちかい みちへ（せんろ・たてもの・みずは とおらない）
-      function linkToRoad(d) {
+      function linkToRoad(d, maxDepth) {
+        maxDepth = maxDepth || 5;
         var q3 = [], prev = {}, depth = {};
         for (var yy = d.y - 1; yy <= d.y + d.h; yy++) for (var xx = d.x - 1; xx <= d.x + d.w; xx++) {
           var inX = xx >= d.x && xx < d.x + d.w, inY = yy >= d.y && yy < d.y + d.h;
@@ -9672,11 +9675,39 @@
               for (var k = ck; k; k = prev[k]) { var pp = k.split(','); cells.unshift([+pp[0], +pp[1]]); }
               return { cells: cells, road: [nx, ny] };
             }
-            if (depth[nk] !== undefined || depth[ck] >= 5 || !cellFreeFor(nx, ny, null)) continue;
+            if (depth[nk] !== undefined || depth[ck] >= maxDepth || !cellFreeFor(nx, ny, null)) continue;
             depth[nk] = depth[ck] + 1; prev[nk] = ck; q3.push([nx, ny]);
           }
         }
         return null;
+      }
+      /* しょうぼうしょ・けいさつしょ・びょういん・えき は、みちが ちかく（ROAD_LINK_MAX マス いない）に あれば
+         じどうで みちを のばして つなぐ（ながく なりすぎない ように 4マスまで）。とおい ときは 「みちが ちかくに ないよ」 */
+      var ROAD_LINK_MAX = 4, roadLinkTick = 0;
+      function needsRoadLink(kind) { return !!SERVICE[kind] || isStationKind(kind); }
+      function layRoadLink(k) {
+        var b = buildings[k];
+        if (!b || isUC(b) || !needsRoadLink(b.kind)) return 'none';
+        var p = k.split(','), s = bSize(b), d = { x: +p[0], y: +p[1], w: s.w, h: s.h };
+        if (fpTouchesRoad(d)) return 'already';
+        var any = false; for (var rk in roads) { any = true; break; }
+        if (!any) return 'far';
+        var link = linkToRoad(d, ROAD_LINK_MAX);
+        if (!link) return 'far';
+        link.cells.forEach(function (c) { placeRoad(c[0], c[1]); });
+        return 'ok';
+      }
+      // たてものを おいた／うごかした あと
+      function afterPlaceRoadLink(k) {
+        var b = buildings[k]; if (!b || !needsRoadLink(b.kind)) return;
+        var r = layRoadLink(k), p = k.split(','), s = bSize(b), cx = +p[0] + (s.w - 1) / 2;
+        if (r === 'ok') { addFloat(cx, +p[1], '🛣️', '#6b7780'); tone(440, 0.06, 'triangle', 0.08); tone(587, 0.08, 'triangle', 0.08, 0.08); }
+        else if (r === 'far' && SERVICE[b.kind]) showAdvice(cx, +p[1], '🛣️ どうろが ちかくに ないよ', 'warn', 3200);
+      }
+      // ときどき（あとから みちが ちかくに きた ときも つなぐ）
+      function roadLinkStep() {
+        for (var k in buildings) { var b = buildings[k]; if (needsRoadLink(b.kind) && !isUC(b) && layRoadLink(k) === 'ok') return true; }
+        return false;
       }
       // path の いち（0〜path.length-1 の すうじ）→ ばしょ・むき（ひだりがわに よせる）
       function roadCarPos(d) {
@@ -11631,6 +11662,7 @@
             changed = true;
           } else sites++;
         }
+        if (++roadLinkTick >= 5) { roadLinkTick = 0; if (roadLinkStep()) changed = true; }
         if (autoGrow) {
           roadTick++;
           if (roadTick >= ROAD_EVERY) { roadTick = 0; if (growRoadStep()) changed = true; }
