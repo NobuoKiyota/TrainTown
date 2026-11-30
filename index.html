@@ -772,6 +772,25 @@
         background: rgba(255,255,255,0.97); border: 3px solid #4361ee; border-radius: 999px; padding: 5px 6px 5px 14px;
         font: 800 16px "M PLUS Rounded 1c", sans-serif; color: #23405a; box-shadow: 0 4px 12px rgba(0,0,0,0.18); animation: peekIn 0.2s ease-out; }
       #lowRes button { border: 2px solid #2f49bd; background: #4361ee; color: #fff; border-radius: 999px; padding: 4px 12px; font: 800 15px "M PLUS Rounded 1c", sans-serif; cursor: pointer; }
+      /* ---------- でんしゃを タップした ときの おおきい メニュー ---------- */
+      #trainMenu { position: fixed; z-index: 46; transform: translate(-50%, -50%); width: 360px; max-width: 92vw;
+        background: rgba(255,255,255,0.94); border: 4px solid #ff8a3d; border-radius: 24px; padding: 10px 12px 12px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.25); font: 800 16px "M PLUS Rounded 1c", sans-serif; color: #23405a; animation: peekIn 0.15s ease-out; }
+      #trainMenu .tm-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+      #trainMenu .tm-head canvas { width: 96px; height: 29px; }
+      #trainMenu .tm-name { flex: 1; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #trainMenu .tm-x { border: none; background: #eef2f5; border-radius: 50%; width: 34px; height: 34px; font-size: 16px; cursor: pointer; color: #5b6b7a; }
+      #trainMenu .tm-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      #trainMenu .tm-btns button { border: 3px solid #c9d2da; background: #f6f9fb; border-radius: 16px; min-height: 78px; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 800 14px "M PLUS Rounded 1c", sans-serif; color: #23405a; }
+      #trainMenu .tm-btns button .ti { font-size: 32px; line-height: 1; }
+      #trainMenu .tm-btns button.on { border-color: #ff8a3d; background: #fff1e6; }
+      /* ---------- つぎの わかれみちを えらぶ まるい ボタン ---------- */
+      .sw-choice { position: fixed; z-index: 30; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; padding: 0; cursor: pointer;
+        border: 4px solid #ff8a3d; background: rgba(255,255,255,0.82); color: #ff8a3d; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        display: flex; align-items: center; justify-content: center; font: 900 30px/1 sans-serif; }
+      .sw-choice.on { background: rgba(255,138,61,0.92); color: #fff; border-color: #fff; transform: scale(1.12); }
+      .sw-choice .swc-arrow { display: inline-block; }
       /* ---------- しらべる カード（ダブルタップ） ---------- */
       #inspectCard { position: fixed; z-index: 45; width: 228px; transform: translate(-50%, -100%); background: rgba(255,255,255,0.97);
         border: 3px solid #4361ee; border-radius: 18px; padding: 8px 10px 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.22);
@@ -833,6 +852,7 @@
         <span class="res" id="resStone"><span class="ic">🪨</span><span id="stoneVal">0</span></span>
         <span class="res" id="resIron"><span class="ic">🔩</span><span id="ironVal">0</span></span>
         <span class="res" id="resPop"><span class="ic">👥</span><span id="popVal">0</span></span>
+        <span class="res" id="resCrew" role="button" tabindex="-1" aria-label="はたらいている なかま" style="cursor:pointer"><span class="ic">🪓</span><span id="crewCut">0</span><span class="ic" style="margin-left:6px">⛏️</span><span id="crewShv">0</span><span class="ic" style="margin-left:6px">🪛</span><span id="crewDrl">0</span></span>
         <span class="res" id="resClock"><span class="ic">🕐</span><span id="clockVal">--:--</span></span>
       </div>
 
@@ -2403,6 +2423,12 @@
         if (entry === switchStem(cell)) return cell.sw ? switchBranch(cell) : switchStraight(cell);
         return switchStem(cell);
       }
+      // でんしゃごとの わかれみち： tr.sw = { "x,y": 0|1 }（その でんしゃだけの むき）。なければ みんなの むき（cell.sw）
+      function trainSwitchOf(tr, k, cell) { return tr && tr.sw && tr.sw[k] !== undefined ? tr.sw[k] : cell.sw; }
+      function exitForTrain(cell, entry, tr, k) {
+        if (cell.t === 'p' && entry === switchStem(cell) && tr && tr.sw && tr.sw[k] !== undefined) return tr.sw[k] ? switchBranch(cell) : switchStraight(cell);
+        return exitFor(cell, entry);
+      }
 
       /* ---------- ねだん ---------- */
       var COSTS = {
@@ -2581,6 +2607,7 @@
       var muted = false;
       var cam = { x: 10, y: 6, zoom: 1 };
       var followIdx = -1;
+      var guideIdx = -1; // わかれみちを えらんでいる でんしゃ（カメラの おいかけを やめても のこる。でんしゃを もう一度 タップ・Esc・つくるモードで やめる）
       var floats = [];       // ふわっと 出る 文字 {wx,wy,txt,life,color}
       var lastSaveAt = 0;
 
@@ -2759,6 +2786,8 @@
       }
       function isForestCell(x, y) { return terrain[y][x] === 'F'; }
       // ほるきかいの 回収物： 近くに こうざん→鉄、岩場（岩・大きい岩）や 山→石、どちらも なければ null
+      // なかま 1人（1だい）が 1びょうに あつめる りょう（2026-11-30 に ゆっくりに した。まえは 木0.7・石0.6・鉄0.6）
+      var CREW_RATE = { wood: 0.25, stone: 0.2, iron: 0.15 };
       var CREW_R = 1; // なかまは となり（まわり 1マス）に ある ものだけ とれる（2026-11-30〜。まえは 4マス）
       // なかまの 回収物： きこり＝林→木／ショベルカー＝岩場・山→石／ドリルカー＝こうざん→鉄（excavator は むかしの セーブ）
       function crewYield(w) {
@@ -2971,6 +3000,7 @@
         n.winShape = normWinShape(t.winShape); n.cars = normCars(t.cars);
         // しまって ある でんしゃは マップに ださない（ドックから よびだす）
         if (t.stored) { n.stored = true; n.parked = true; }
+        if (t.sw && typeof t.sw === 'object') n.sw = t.sw;
         return n;
       }
       function newTrain(color, name, face, shape, parts, stripe, faceStamps, facePen) {
@@ -3223,7 +3253,7 @@
           var nx = st.x + DX[exitSide], ny = st.y + DY[exitSide];
           var entry = opp(exitSide);
           var cell = rails[key(nx, ny)];
-          var ex = cell ? exitFor(cell, entry) : null;
+          var ex = cell ? exitForTrain(cell, entry, tr, key(nx, ny)) : null;
           if (ex === null) {
             // いきどまり： さいごの しゃりょうが あたらしい せんとうに なる（りょうはしに かおが あるので しぜんに おりかえす）
             if (swapTrainEnds(tr)) break;
@@ -3284,7 +3314,7 @@
             terrain: terrain.map(function (r) { return r.join(''); }),
             growth: growth.map(function (r) { return r.map(function (v) { return Math.round(v * 20); }).join(','); }),
             rails: rails, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
-            trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored }; }),
+            trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored, sw: t.sw && Object.keys(t.sw).length ? t.sw : undefined }; }),
             autoGrow: autoGrow, guide: guideOn, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
             cam: { x: cam.x, y: cam.y, zoom: cam.zoom }, gt: Math.floor(gameSec), at: Date.now()
           };
@@ -3362,7 +3392,7 @@
           terrain: terrain.map(function (r) { return r.join(''); }),
           growth: growth.map(function (r) { return r.map(function (v) { return Math.round(v * 20); }).join(','); }),
           rails: rails, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
-          trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored }; }),
+          trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored, sw: t.sw && Object.keys(t.sw).length ? t.sw : undefined }; }),
           autoGrow: autoGrow, guide: guideOn, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
           cam: { x: cam.x, y: cam.y, zoom: cam.zoom }, gt: Math.floor(gameSec), at: Date.now()
         };
@@ -3796,7 +3826,32 @@
         syncToolCosts();
         var p = totalPopulation();
         if (p !== lastShown.p) { popVal.textContent = p; if (lastShown.p >= 0 && p > lastShown.p) bump('resPop'); lastShown.p = p; }
+        // 🪓⛏️🪛 あつめている なかまの かず（しゅるいごと。とれない ところに いる なかまが いれば「1/2」と オレンジで）
+        var cw = crewCounts(), csig = JSON.stringify(cw);
+        if (csig !== lastShown.c) {
+          [['cutter', 'crewCut'], ['shovel', 'crewShv'], ['drill', 'crewDrl']].forEach(function (pp) {
+            var k = pp[0], el = document.getElementById(pp[1]), idle = cw.idleBy[k];
+            el.textContent = idle ? cw[k] + '/' + (cw[k] + idle) : String(cw[k]);
+            el.style.color = idle ? '#e07a10' : '';
+          });
+          if (lastShown.c !== undefined && cw.work > (lastShown.cw || 0)) bump('resCrew');
+          lastShown.c = csig; lastShown.cw = cw.work;
+        }
       }
+      function crewCounts() {
+        var o = { all: 0, work: 0, idle: 0, cutter: 0, shovel: 0, drill: 0, idleBy: { cutter: 0, shovel: 0, drill: 0 } };
+        workers.forEach(function (w) {
+          if (w.kind === 'bulldozer') return;
+          o.all++;
+          if (crewYield(w)) { o.work++; if (o[w.kind] !== undefined) o[w.kind]++; } else { o.idle++; if (o.idleBy[w.kind] !== undefined) o.idleBy[w.kind]++; }
+        });
+        return o;
+      }
+      document.getElementById('resCrew').addEventListener('click', function () {
+        var c = crewCounts();
+        toast(!c.all ? '🪓 なかまを おいてみよう' : c.idle ? '❓' + c.idle + 'にん とれない ところに いるよ' : '🪓🪵 ⛏️🪨 🪛🔩 はたらいてるよ');
+        tone(700, 0.05, 'sine', 0.08);
+      });
       var toastTimer = null;
       function toast(msg) {
         var el = document.getElementById('toast');
@@ -3831,8 +3886,8 @@
       function resRate(r) {
         var n = 0;
         workers.forEach(function (w) {
-          if (r === 'w' && w.kind === 'cutter' && crewYield(w) === 'wood') n += 0.7;
-          if ((r === 's' || r === 'i') && w.kind !== 'cutter') { var y = crewYield(w); if ((r === 's' && y === 'stone') || (r === 'i' && y === 'iron')) n += 0.6; }
+          if (r === 'w' && w.kind === 'cutter' && crewYield(w) === 'wood') n += CREW_RATE.wood;
+          if ((r === 's' || r === 'i') && w.kind !== 'cutter') { var y = crewYield(w); if ((r === 's' && y === 'stone') || (r === 'i' && y === 'iron')) n += CREW_RATE[y]; }
         });
         return n;
       }
@@ -6061,6 +6116,20 @@
         g.fillRect(x - r, y - r, r * 2, r * 2);
       }
       // まちの あかり・でんしゃの ライト・あめを えがく（drawBoard の さいごの ほうで よぶ）
+      function drawAllTrains(g, ts, now) {
+        trains.forEach(function (tr) {
+          if (!tr.st) return;
+          var pos = trainPosOf(tr);
+          var px = pos.x / TILE * ts - cam.x * ts, py = pos.y / TILE * ts - cam.y * ts;
+          var reach = ts * (2.6 + carCount(tr) * 1.95);
+          if (px < -reach || px > viewW + reach || py < -reach || py > viewH + reach) return;
+          // トンネルの 中（山の マス）の しゃりょうは すけて みえる
+          var cars = carPoses(tr).map(function (c) {
+            return { x: c.x / TILE * ts - cam.x * ts, y: c.y / TILE * ts - cam.y * ts, ang: c.ang, a: terrAt(Math.floor(c.x / TILE), Math.floor(c.y / TILE)) === 'M' ? 0.4 : 1 };
+          });
+          drawTrainCars(g, cars, ts, tr, now, running && tr.st.wait <= 0 && !(tr.st.dwell > 0));
+        });
+      }
       function drawEnvironment(g, ts, now, x0, y0, x1, y1) {
         var p = dayPhase(), tn = tintAt(p), rain = rainAmt(), L = lightAmt();
         var aMul = buildMode ? 0.5 : 1;
@@ -6075,6 +6144,13 @@
           g.fillStyle = 'rgba(' + Math.round(rr) + ',' + Math.round(gg2) + ',' + Math.round(bb) + ',' + a.toFixed(3) + ')';
           g.fillRect(0, 0, viewW, viewH);
           g.restore();
+          // よるや あめでも でんしゃは みやすく： くらさの うえに でんしゃを うすく かさねて えがく（まっしろには しない）
+          if (a > 0.05) {
+            g.save();
+            g.globalAlpha = Math.min(0.62, a * 1.3);
+            drawAllTrains(g, ts, now);
+            g.restore();
+          }
         }
         // あかり（ゆうがた・よる）
         var LL = L * aMul;
@@ -6090,6 +6166,11 @@
             var st = isStationKind(b.kind);
             var flick = 0.9 + 0.1 * Math.sin(now / 700 + bx * 3 + by);
             glow(g, gcx, gcy, ts * (1.6 + Math.max(s.w, s.h) * 0.9), st ? '255,200,120' : '255,150,60', (st ? 0.42 : 0.34) * LL * flick);
+            if (b.kind === 'building_big') {
+              // おおきい ビルは つよく ひかる： たかい ところに あたたかい ひかり＋まんなかの こい ひかり（オレンジ寄りで しろく とばない）
+              glow(g, gcx, gcy - ts * 1.1, ts * (2.4 + Math.max(s.w, s.h) * 0.8), '255,175,80', 0.5 * LL * flick);
+              glow(g, gcx, gcy - ts * 0.9, ts * 1.3, '255,210,140', 0.42 * LL * flick);
+            }
           }
           landmarks.forEach(function (lm) {
             var lcx = (lm.x + lm.w / 2 - cam.x) * ts, lcy = (lm.y + lm.h / 2 - cam.y) * ts;
@@ -6824,18 +6905,7 @@
           }
         }
         // でんしゃ
-        trains.forEach(function (tr) {
-          if (!tr.st) return;
-          var pos = trainPosOf(tr);
-          var px = pos.x / TILE * ts - cam.x * ts, py = pos.y / TILE * ts - cam.y * ts;
-          var reach = ts * (2.6 + carCount(tr) * 1.95);
-          if (px < -reach || px > viewW + reach || py < -reach || py > viewH + reach) return;
-          // トンネルの 中（山の マス）の しゃりょうは すけて みえる
-          var cars = carPoses(tr).map(function (c) {
-            return { x: c.x / TILE * ts - cam.x * ts, y: c.y / TILE * ts - cam.y * ts, ang: c.ang, a: terrAt(Math.floor(c.x / TILE), Math.floor(c.y / TILE)) === 'M' ? 0.4 : 1 };
-          });
-          drawTrainCars(g, cars, ts, tr, now, running && tr.st.wait <= 0 && !(tr.st.dwell > 0));
-        });
+        drawAllTrains(g, ts, now);
         // ゆびで もっている でんしゃ
         if (holding) {
           var htr = trains[trainPick.i];
@@ -6854,6 +6924,7 @@
         drawCrossingGates(g, ts, now, x0, y0, x1, y1);
         drawEnvironment(g, ts, now, x0, y0, x1, y1);
         drawDispatches(g, ts, now, true);
+        drawTrainSwitchGuide(g, ts, now);
         drawSwitchFx(g, ts, now);
         drawGuideTarget(g, ts, now);
         drawTutorial(g, ts, now);
@@ -7717,9 +7788,154 @@
         }
         return best;
       }
-      function showSwitchFx(x, y) {
+      function showSwitchFx(x, y, ti) {
         switchFx = switchFx.filter(function (f) { return f.x !== x || f.y !== y; });
-        switchFx.push({ x: x, y: y, t0: performance.now(), dur: 2600 });
+        switchFx.push({ x: x, y: y, t0: performance.now(), dur: 2600, ti: ti === undefined ? -1 : ti });
+      }
+      // この さき（60マス）で、つけねから はいる わかれみち（えらべる ところ）を ちかい じゅんに（むきを かえても いつも いまの むきで）
+      function trainAheadSwitches(tr) {
+        var out = [], seen = {}, st = tr.st, x = st.x, y = st.y, to = st.to;
+        for (var n = 0; n < 60; n++) {
+          var nx = x + DX[to], ny = y + DY[to], k = key(nx, ny), c = rails[k];
+          if (!c) break;
+          var en = opp(to);
+          if (c.t === 'p' && en === switchStem(c)) { if (seen[k]) break; seen[k] = 1; out.push({ k: k, x: nx, y: ny, n: n }); }
+          var ex = exitForTrain(c, en, tr, k);
+          if (ex === null) break;
+          x = nx; y = ny; to = ex;
+        }
+        return out;
+      }
+      /* ---------- でんしゃを タップした ときの おおきい メニュー ----------
+         ドックの チップの ボタンが ちいさいので、でんしゃを タップしたら まんなかに おおきく だす。
+         ボタンは いつも おなじ ならび（📷おいかける／🔄むきを かえる／🎨おえかき／😊かお／🏷️なまえ／🏠しまう） */
+      var trainMenuIdx = -1;
+      function closeTrainMenu() { trainMenuIdx = -1; var el = document.getElementById('trainMenu'); if (el) el.remove(); }
+      function openTrainMenu(i) {
+        closeTrainMenu();
+        var tr = trains[i]; if (!tr) return;
+        trainMenuIdx = i;
+        var el = document.createElement('div'); el.id = 'trainMenu';
+        el.innerHTML = '<div class="tm-head"><canvas width="192" height="58"></canvas><span class="tm-name"></span><button type="button" class="tm-x" aria-label="とじる">✕</button></div>' +
+          '<div class="tm-btns">' +
+          '<button type="button" data-a="follow"><span class="ti">📷</span><span class="tl"></span></button>' +
+          '<button type="button" data-a="rev"><span class="ti">🔄</span>むきを かえる</button>' +
+          '<button type="button" data-a="paint"><span class="ti">🎨</span>おえかき</button>' +
+          '<button type="button" data-a="face"><span class="ti">😊</span>かお</button>' +
+          '<button type="button" data-a="name"><span class="ti">🏷️</span>なまえ</button>' +
+          '<button type="button" data-a="store"><span class="ti">🏠</span>しまう</button></div>';
+        el.querySelector('.tm-name').textContent = tr.name || ('れっしゃ ' + (i + 1) + 'ごう');
+        try { var cv = el.querySelector('canvas'), cg = cv.getContext('2d'); drawTrainSide(cg, 4, 4, 184, 50, tr, null); } catch (e) {}
+        function syncFollowBtn() {
+          var fb = el.querySelector('[data-a="follow"]');
+          fb.querySelector('.tl').textContent = followIdx === i ? 'カメラを やめる' : 'おいかける';
+          fb.classList.toggle('on', followIdx === i);
+        }
+        syncFollowBtn();
+        el.querySelector('.tm-x').addEventListener('click', closeTrainMenu);
+        el.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+        el.querySelectorAll('.tm-btns button').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var a = b.getAttribute('data-a');
+            if (a === 'follow') { if (followIdx === i) { stopFollow(); guideIdx = -1; } else startFollow(i); syncFollowBtn(); return; }
+            if (a === 'rev') { reverseTrain(i); return; }
+            closeTrainMenu();
+            if (a === 'store') { storeTrain(i); return; }
+            selTrain = i;
+            if (a === 'face') { showView('faceView'); return; }
+            showView('trainsView');
+            if (a === 'name') setTimeout(function () { try { nameInput.focus(); nameInput.select(); } catch (e) {} }, 80);
+          });
+        });
+        document.body.appendChild(el);
+        var r = board.getBoundingClientRect();
+        // おいかけると でんしゃは まんなかに くるので、メニューは その うえに（でんしゃを かくさない）
+        el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top + 64 + el.offsetHeight / 2) + 'px';
+      }
+      // メニューの そとを さわったら とじる
+      document.addEventListener('pointerdown', function (e) { if (trainMenuIdx >= 0 && !(e.target.closest && e.target.closest('#trainMenu'))) closeTrainMenu(); }, true);
+
+      /* つぎの わかれみちで「どっちへ いく？」を おおきな まるい ボタン 2つで えらぶ（わかれみちを ねらって タップしなくて いい）。
+         おいかけ中だけ、マップの うえの わかれみちの さきに だす。えらんだ ほうは オレンジ */
+      var swChoiceKey = null;
+      function swChoiceEls() {
+        var els = [];
+        for (var i = 0; i < 2; i++) {
+          var el = document.getElementById('swChoice' + i);
+          if (!el) {
+            el = document.createElement('button'); el.type = 'button'; el.id = 'swChoice' + i; el.className = 'sw-choice'; el.style.display = 'none';
+            el.innerHTML = '<span class="swc-arrow">➜</span>';
+            (function (idx) {
+              el.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+              el.addEventListener('click', function (e) { e.stopPropagation(); chooseSwitch(idx); });
+            })(i);
+            document.body.appendChild(el);
+          }
+          els.push(el);
+        }
+        return els;
+      }
+      function chooseSwitch(idx) {
+        var tr = guideIdx >= 0 ? trains[guideIdx] : null, k = swChoiceKey, cell = k && rails[k];
+        if (!tr || !cell || cell.t !== 'p') return;
+        tr.sw = tr.sw || {};
+        var want = idx === 0 ? 0 : 1; // 0: まっすぐ がわ、1: まがる がわ
+        if (trainSwitchOf(tr, k, cell) !== want) { tr.sw[k] = want; sndToggle(); notifySound('switch', { train: true }); var pp = k.split(','); showSwitchFx(+pp[0], +pp[1], guideIdx); saveSoon(); }
+        else tone(700, 0.05, 'sine', 0.06);
+      }
+      function placeSwitchChoices() {
+        var els = swChoiceEls(), tr = guideIdx >= 0 ? trains[guideIdx] : null, show = null;
+        if (tr && tr.st && !buildMode && !document.getElementById('mapView').hidden && !document.querySelector('.modal-bg:not([hidden])')) {
+          var list = trainAheadSwitches(tr);
+          if (list.length) show = list[0];
+        }
+        if (!show) { swChoiceKey = null; els.forEach(function (el) { el.style.display = 'none'; }); return; }
+        swChoiceKey = show.k;
+        var cell = rails[show.k], cur = trainSwitchOf(tr, show.k, cell), br = board.getBoundingClientRect();
+        [switchStraight(cell), switchBranch(cell)].forEach(function (dir, i) {
+          var el = els[i], c = cellToClient(show.x + 0.5 + DX[dir] * 1.15, show.y + 0.5 + DY[dir] * 1.15);
+          if (c.x < br.left + 20 || c.x > br.right - 20 || c.y < br.top + 20 || c.y > br.bottom - 20) { el.style.display = 'none'; return; }
+          el.style.display = ''; el.style.left = c.x + 'px'; el.style.top = c.y + 'px';
+          el.classList.toggle('on', cur === i);
+          el.firstChild.style.transform = 'rotate(' + (Math.atan2(DY[dir], DX[dir]) * 180 / Math.PI) + 'deg)';
+        });
+      }
+      function drawTrainSwitchGuide(g, ts, now) {
+        if (guideIdx < 0 || buildMode) return;
+        var tr = trains[guideIdx];
+        if (!tr || !tr.st || tr.stored) { guideIdx = -1; return; }
+        // えらんでいる でんしゃの うえに しるし（おいかけて いない ときも どの でんしゃか わかる）
+        var hp = trainPosOf(tr), hx = (hp.x / TILE - cam.x) * ts, hy = (hp.y / TILE - cam.y) * ts - ts * 0.9 - Math.abs(Math.sin(now / 260)) * ts * 0.15;
+        g.save(); g.fillStyle = '#ff8a3d'; g.strokeStyle = '#ffffff'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(hx - ts * 0.22, hy - ts * 0.2); g.lineTo(hx + ts * 0.22, hy - ts * 0.2); g.lineTo(hx, hy + ts * 0.08); g.closePath(); g.fill(); g.stroke(); g.restore();
+        var ahead = {};
+        trainAheadSwitches(tr).forEach(function (a) { ahead[a.k] = a.n; });
+        var x0 = Math.max(0, Math.floor(cam.x) - 1), y0 = Math.max(0, Math.floor(cam.y) - 1);
+        var x1 = Math.min(COLS - 1, Math.ceil(cam.x + viewW / ts)), y1 = Math.min(ROWS - 1, Math.ceil(cam.y + viewH / ts));
+        var tcol = tr.color || '#ff8a3d';
+        for (var yy = y0; yy <= y1; yy++) for (var xx = x0; xx <= x1; xx++) {
+          var kk = key(xx, yy), cell = rails[kk];
+          if (!cell || cell.t !== 'p') continue;
+          if (switchFx.some(function (f) { return f.x === xx && f.y === yy; })) continue;
+          var sw = trainSwitchOf(tr, kk, cell), stem = switchStem(cell), exit = sw ? switchBranch(cell) : switchStraight(cell);
+          if (ahead[kk] === undefined) continue;
+          var near = true, cx = (xx + 0.5 - cam.x) * ts, cy = (yy + 0.5 - cam.y) * ts;
+          var L = ts * 0.9, wid = Math.max(5, ts * 0.17);
+          var sx = cx + DX[stem] * L, sy = cy + DY[stem] * L, ex2 = cx + DX[exit] * L, ey2 = cy + DY[exit] * L;
+          g.save();
+          g.globalAlpha = near ? 0.55 + 0.25 * Math.sin(now / 300) : 0.28;
+          g.lineCap = 'round'; g.lineJoin = 'round';
+          g.strokeStyle = '#ffffff'; g.lineWidth = wid + 5;
+          g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(cx, cy, ex2, ey2); g.stroke();
+          g.strokeStyle = '#ff8a3d'; g.lineWidth = wid;
+          g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(cx, cy, ex2, ey2); g.stroke();
+          var a = Math.atan2(DY[exit], DX[exit]), hl = wid * 1.7;
+          g.fillStyle = '#ff8a3d';
+          g.beginPath(); g.moveTo(ex2 + Math.cos(a) * hl, ey2 + Math.sin(a) * hl); g.lineTo(ex2 + Math.cos(a + 2.4) * hl, ey2 + Math.sin(a + 2.4) * hl); g.lineTo(ex2 + Math.cos(a - 2.4) * hl, ey2 + Math.sin(a - 2.4) * hl); g.closePath(); g.fill();
+          // この でんしゃだけの むきに して ある ときは、でんしゃの いろの まる
+          if (tr.sw && tr.sw[kk] !== undefined) { g.globalAlpha = near ? 0.95 : 0.5; g.fillStyle = tcol; g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, ts * 0.14, 0, 7); g.fill(); g.stroke(); }
+          g.restore();
+        }
       }
       function drawSwitchFx(g, ts, now) {
         switchFx = switchFx.filter(function (f) { return now - f.t0 < f.dur && rails[key(f.x, f.y)] && rails[key(f.x, f.y)].t === 'p'; });
@@ -7728,7 +7944,8 @@
           var alpha = el < 0.75 ? 1 : 1 - (el - 0.75) / 0.25;
           var pop = el < 0.12 ? 0.7 + 0.3 * (el / 0.12) : 1;
           var cx = (f.x + 0.5 - cam.x) * ts, cy = (f.y + 0.5 - cam.y) * ts;
-          var stem = switchStem(cell), on = cell.sw ? switchBranch(cell) : switchStraight(cell), off = cell.sw ? switchStraight(cell) : switchBranch(cell);
+          var swv = f.ti >= 0 && trains[f.ti] ? trainSwitchOf(trains[f.ti], key(f.x, f.y), cell) : cell.sw;
+          var stem = switchStem(cell), on = swv ? switchBranch(cell) : switchStraight(cell), off = swv ? switchStraight(cell) : switchBranch(cell);
           var L = ts * 1.25 * pop, W = Math.max(8, ts * 0.3) * pop;
           function route(exit, col, edge, wid) {
             var sx = cx + DX[stem] * L, sy = cy + DY[stem] * L, ex = cx + DX[exit] * L, ey = cy + DY[exit] * L;
@@ -7893,7 +8110,7 @@
           panning = true;
           var pc0 = cellFromEvent(e), tsz0 = TILE * cam.zoom;
           panStart = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, cell: { x: pc0.x, y: pc0.y }, wx: cam.x + pc0.sx / tsz0, wy: cam.y + pc0.sy / tsz0 };
-          if (followIdx >= 0) stopFollow();
+          if (followIdx >= 0) { if (!buildMode) panStart.keepFollow = true; else stopFollow(); }
           // つうじょうモード： たてもの・なかま・めいしょを ダブルタップ／ダブルクリックで「しらべる」カード
           if (!buildMode) {
             var sc = cellFromEvent(e), ob = inspectTargetAt(sc.x, sc.y), nowTap = performance.now();
@@ -7957,6 +8174,7 @@
         if (panning && panStart) {
           var ts = TILE * cam.zoom;
           if (Math.hypot(e.clientX - panStart.x, e.clientY - panStart.y) > 8) panStart.moved = true;
+          if (panStart.keepFollow && Math.hypot(e.clientX - panStart.x, e.clientY - panStart.y) > 14) { panStart.keepFollow = false; stopFollow(); panStart.cx = cam.x; panStart.cy = cam.y; panStart.x = e.clientX; panStart.y = e.clientY; }
           cam.x = clamp(panStart.cx - (e.clientX - panStart.x) / ts, -2, COLS - 2);
           cam.y = clamp(panStart.cy - (e.clientY - panStart.y) / ts, -2, ROWS - 2);
           return;
@@ -7981,7 +8199,7 @@
           // でんしゃ： もちあげていたら おく。タップだけなら その でんしゃを カメラで おいかける
           if (trainPick) {
             if (trainPick.lifted) dropTrain();
-            else { var ti = trainPick.i; trainPick = null; if (followIdx === ti) stopFollow(); else startFollow(ti); /* 音は sound-module の 警笛（sndWhistle）に まかせる */ }
+            else { var ti = trainPick.i; trainPick = null; if (followIdx !== ti) startFollow(ti); setTimeout(function () { openTrainMenu(ti); }, 0); /* 音は sound-module の 警笛（sndWhistle）に まかせる */ }
           }
           // ドックで えらんだ でんしゃの おき場所まち： せんろ以外を タップしたら おしえる
           if (trainPlaceIdx >= 0 && panStart && !panStart.moved) toast('🛤️ せんろを タップしてね');
@@ -7994,11 +8212,16 @@
           else if (!buildMode && panStart && !panStart.moved && panStart.cell) {
             var swk = nearestSwitch(panStart.wx, panStart.wy);
             if (swk) {
-              var swc = rails[swk], swp = swk.split(',');
-              swc.sw = swc.sw ? 0 : 1;
+              var swc = rails[swk], swp = swk.split(','), ftr = guideIdx >= 0 && trains[guideIdx] && trains[guideIdx].st ? trains[guideIdx] : null;
+              if (ftr) {
+                // おいかけ中： その でんしゃだけの むきを かえる
+                var cur = trainSwitchOf(ftr, swk, swc);
+                ftr.sw = ftr.sw || {}; ftr.sw[swk] = cur ? 0 : 1;
+                showAdvice(+swp[0], +swp[1], '🚃 この でんしゃだけ かわるよ', 'info', 1800);
+              } else swc.sw = swc.sw ? 0 : 1;
               sndToggle();
-              notifySound('switch', {});
-              showSwitchFx(+swp[0], +swp[1]);
+              notifySound('switch', { train: !!ftr });
+              showSwitchFx(+swp[0], +swp[1], ftr ? guideIdx : -1);
               saveSoon();
             }
           }
@@ -8180,11 +8403,13 @@
           else handled = false;
         } else if (code === 'Escape') {
           if (inspectObj) closeInspect();
+          else if (trainMenuIdx >= 0) closeTrainMenu();
           else if (hintState && !hintState.waiting) closeHint();
           else if (movingB || movingW) cancelMove();
           else if (buildMode && linkFrom) linkFrom = null;
           else if (trainPlaceIdx >= 0) { trainPlaceIdx = -1; renderTrainDock(); }
           else if (followIdx >= 0) stopFollow();
+          else if (guideIdx >= 0) guideIdx = -1;
           else handled = false;
         } else if (buildMode) {
           var n = /^Digit[1-9]$/.test(code) ? +code.slice(5) : /^Numpad[1-9]$/.test(code) ? +code.slice(6) : 0;
@@ -8320,6 +8545,8 @@
       function enterBuild(mode) {
         if (buildMode === mode) return;
         closeInspect();
+        closeTrainMenu();
+        guideIdx = -1;
         buildMode = mode;
         lastBuildMode = mode;
         running = false;
@@ -8673,11 +8900,13 @@
         saveSoon();
       }
       function startFollow(i) {
-        followIdx = i; selTrain = i;
+        followIdx = i; selTrain = i; guideIdx = i;
         document.getElementById('followBar').hidden = false;
         showView('mapView');
         renderTrainDock();
-        toast('📷 ' + (trains[i].name || 'れっしゃ') + ' を おいかけるよ');
+        var hasSw = false; for (var rk in rails) if (rails[rk].t === 'p') { hasSw = true; break; }
+        if (hasSw && typeof hintsSeen === 'object' && !hintsSeen.trainsw) { toast('🔀 わかれみちを タップすると この でんしゃの みちが かわるよ'); markHint('trainsw'); }
+        else toast('📷 ' + (trains[i].name || 'れっしゃ') + ' を おいかけるよ');
       }
       function stopFollow() {
         if (followIdx < 0) return;
@@ -8685,7 +8914,8 @@
         document.getElementById('followBar').hidden = true;
         renderTrainDock();
       }
-      document.getElementById('followOff').addEventListener('click', stopFollow);
+      // 「カメラを やめる」ボタンは わかれみちの えらびも やめる（ドラッグで おいかけが とまった ときは えらんだ まま）
+      document.getElementById('followOff').addEventListener('click', function () { stopFollow(); guideIdx = -1; });
       document.getElementById('followStore').addEventListener('click', function () { if (followIdx >= 0) storeTrain(followIdx); });
       function reverseTrain(i) {
         var tr = trains[i];
@@ -8735,8 +8965,8 @@
               renderTrainDock();
               return;
             }
-            if (followIdx === i) { stopFollow(); /* 音は sound-module の 警笛に まかせる */ }
-            else startFollow(i);
+            if (followIdx !== i) startFollow(i);
+            setTimeout(function () { openTrainMenu(i); }, 0);
           });
           item.appendChild(chip);
           if (tr.parked) {
@@ -8788,6 +9018,7 @@
       var views = ['mapView', 'trainsView', 'faceView'];
       function showView(id) {
         closeInspect();
+        if (id !== 'mapView') closeTrainMenu();
         flushSave(); // 画面を かえる前に 編集中の デザインを 確実に ほぞんする
         if (id !== 'mapView' && buildMode) exitBuild();
         views.forEach(function (v) { document.getElementById(v).hidden = v !== id; });
@@ -10200,11 +10431,11 @@
         // 回収物は 置いた場所の 近くの スポットで きまる： きをきるひと＝林→木／ほるきかい＝鉱山→鉄、岩場・山→石
         workers.forEach(function (w) {
           if (w.kind === 'cutter') {
-            if (crewYield(w) === 'wood') wood += 0.7;
+            if (crewYield(w) === 'wood') wood += CREW_RATE.wood;
           } else {
             var ey = crewYield(w);
-            if (ey === 'iron') iron += 0.6;
-            else if (ey === 'stone') stone += 0.6;
+            if (ey === 'iron') iron += CREW_RATE.iron;
+            else if (ey === 'stone') stone += CREW_RATE.stone;
           }
         });
         var gx, gy;
@@ -10353,6 +10584,7 @@
         if (ob.type === 'w') return workers.indexOf(ob.w) >= 0;
         return true;
       }
+      var RESIDENT_KINDS = { house: 1, house_big: 1, mansion: 1 };
       function inspectContent(ob) {
         var emoji, name, info = '', can = { move: false, name: false, erase: false };
         if (ob.type === 'b') {
@@ -10362,8 +10594,9 @@
           if (isUC(b)) info = '🏗️ こうじちゅう ' + Math.round(b.uc * 100) + '%';
           else if (isStationKind(b.kind)) { var si = stationInfoFor(ob.key); info = '💰 +' + si.gain + '　🏠 ' + si.houses + 'けん'; }
           else if (b.kind === 'garage') { var gt = garageTrains(ob.key).length; info = gt ? '🚃 ×' + gt + ' やすんでるよ' : '🚃 まだ からっぽ'; }
-          else if (SERVICE[b.kind]) info = '👥 ' + (POP[b.kind] || 0) + 'にん　👆 ' + (b.kind === 'fire' ? '🚒' : b.kind === 'police' ? '🚓' : '🚑');
-          else if (POP[b.kind]) info = '👥 ' + POP[b.kind] + 'にん すんでるよ';
+          else if (SERVICE[b.kind]) info = '👥 ' + (POP[b.kind] || 0) + 'にん はたらいてるよ　👆 ' + (b.kind === 'fire' ? '🚒' : b.kind === 'police' ? '🚓' : '🚑');
+          // いえ（いえ・おおきいいえ・マンション）は すんでる、それ いがいは はたらいてる
+          else if (POP[b.kind]) info = '👥 ' + POP[b.kind] + (RESIDENT_KINDS[b.kind] ? 'にん すんでるよ' : 'にん はたらいてるよ');
           else if (SHOP_STYLE[b.kind] || b.kind === 'super' || b.kind === 'ferris') info = '💰 ときどき ふえるよ';
           else info = '😊';
         } else if (ob.type === 'w') {
@@ -10863,7 +11096,7 @@
         e.stopImmediatePropagation(); e.preventDefault();
         toast('🎲 れんしゅうの あとでね');
       }, true);
-      (function tutLoop() { var n = performance.now(); try { tutTick(n); placeInspect(); hintTick(n); lowResTick(n); } catch (e) {} requestAnimationFrame(tutLoop); })();
+      (function tutLoop() { var n = performance.now(); try { tutTick(n); placeInspect(); hintTick(n); lowResTick(n); placeSwitchChoices(); } catch (e) {} requestAnimationFrame(tutLoop); })();
 
       /* ---------- きどう ---------- */
       var savedAt = load();
