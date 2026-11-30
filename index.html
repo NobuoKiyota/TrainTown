@@ -933,6 +933,16 @@
       #inspectCard .ic-btns.four { grid-template-columns: repeat(4, 1fr); }
       #inspectCard .ic-btns.four button { white-space: nowrap; font-size: 11px; letter-spacing: -0.5px; }
       #inspectCard .ic-btns button.ic-turn.on { background: #d8f5e4; border-color: #2fbf71; color: #1f7a48; }
+      #inspectCard .ic-btns button.ic-turn.open { box-shadow: 0 0 0 3px #ffd23f; }
+      #inspectCard .ic-trains { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; padding: 8px 6px 2px 2px; max-height: 180px; overflow-y: auto; }
+      #inspectCard .ic-trains[hidden] { display: none; }
+      #inspectCard .ic-tr { position: relative; border: 3px solid #c9d2da; background: #f6f9fb; border-radius: 12px; padding: 0; cursor: pointer; touch-action: manipulation; }
+      #inspectCard .ic-tr canvas { display: block; width: 100%; height: auto; }
+      #inspectCard .ic-tr.stored canvas { opacity: 0.45; }
+      #inspectCard .ic-tr .ck { position: absolute; right: -6px; top: -8px; width: 26px; height: 26px; border-radius: 50%; background: #2fbf71; border: 2px solid #fff;
+        font-size: 14px; line-height: 22px; text-align: center; display: none; }
+      #inspectCard .ic-tr.on { border-color: #2fbf71; background: #d8f5e4; }
+      #inspectCard .ic-tr.on .ck { display: block; }
       #inspectCard .ic-btns button.sure { background: #ffe3e7; border-color: #e63946; color: #c1121f; }
       #inspectCard::after { content: ''; position: absolute; left: 50%; bottom: -11px; margin-left: -9px; border: 9px solid transparent; border-top-color: #4361ee; border-bottom: 0; }
       .autorec { border: 2px solid #cfe0ef; border-radius: 14px; padding: 8px 10px; margin-bottom: 10px; background: #f5faff; color: #23405a; }
@@ -3200,10 +3210,12 @@
         // しまって ある でんしゃは マップに ださない（ドックから よびだす）
         if (t.stored) { n.stored = true; n.parked = true; }
         if (t.sw && typeof t.sw === 'object') n.sw = t.sw;
-        if (t.noTurn) n.noTurn = true;
+        if (typeof t.tid === 'string' && t.tid) n.tid = t.tid;
         if (!t.stored && t.pos && typeof t.pos.x === 'number') n.savedSt = t.pos;
         return n;
       }
+      // でんしゃの かわらない ばんごう（しまう・けすで ならびが かわっても おなじ でんしゃと わかる）
+      function newTrainId() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
       function newTrain(color, name, face, shape, parts, stripe, faceStamps, facePen) {
         var stamps = Array.isArray(faceStamps) ? faceStamps : null;
         var f = face;
@@ -3212,7 +3224,7 @@
           stamps = presetFaceStamps();
           f = bakeFaceURL(stamps) || defaultFaceURL();
         }
-        return { color: color, name: name || '', face: f, faceCv: makeFaceCanvas(f), shape: shape || 'normal', parts: normalizeParts(parts), stripe: normalizeStripe(stripe), faceStamps: stamps, facePen: facePen || null, winShape: 'rect', cars: 2, st: null, cool: 0 };
+        return { tid: newTrainId(), color: color, name: name || '', face: f, faceCv: makeFaceCanvas(f), shape: shape || 'normal', parts: normalizeParts(parts), stripe: normalizeStripe(stripe), faceStamps: stamps, facePen: facePen || null, winShape: 'rect', cars: 2, st: null, cool: 0 };
       }
       function spawnTrain(tr, avoidIdx) {
         tr.st = null;
@@ -3450,7 +3462,7 @@
             var di = soundPos(ls.x, ls.y); di.kind = ls.kind; notifySound('train-depart', di);
             // 🔁 おりかえし えき： とまった あと、はんたいむきに はっしゃ（この でんしゃが「とおりぬけ」に して いなければ）
             var tsb = tr.lastStationKey && buildings[tr.lastStationKey];
-            if (tsb && tsb.turn && !tr.noTurn) turnAroundAtStation(tr);
+            if (tsb && Array.isArray(tsb.turnFor) && tsb.turnFor.indexOf(tr.tid) >= 0) turnAroundAtStation(tr);
           }
           return;
         }
@@ -3498,6 +3510,11 @@
       }
       // えきで おりかえす： さいごの しゃりょうが せんとうに なって はんたいへ（りょうはしに かおが あるので しぜん）。
       // おなじ えきで すぐ また とまらない ように、はなれるまで（6マス）は とまらない
+      // この えきで おりかえす でんしゃ（いま いる でんしゃだけ）
+      function turnTrainsOf(b) {
+        if (!b || !Array.isArray(b.turnFor) || !b.turnFor.length) return [];
+        return trains.filter(function (tr) { return b.turnFor.indexOf(tr.tid) >= 0; });
+      }
       function turnAroundAtStation(tr) {
         if (!swapTrainEnds(tr)) {
           var st = tr.st, nf = st.to, nt = st.from;
@@ -3554,7 +3571,7 @@
             terrain: terrain.map(function (r) { return r.join(''); }),
             growth: growth.map(function (r) { return r.map(function (v) { return Math.round(v * 20); }).join(','); }),
             rails: rails, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
-            trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored, sw: t.sw && Object.keys(t.sw).length ? t.sw : undefined, pos: trainPosData(t), noTurn: t.noTurn ? true : undefined }; }),
+            trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored, sw: t.sw && Object.keys(t.sw).length ? t.sw : undefined, pos: trainPosData(t), tid: t.tid }; }),
             autoGrow: autoGrow, guide: guideOn, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
             cam: { x: cam.x, y: cam.y, zoom: cam.zoom }, gt: Math.floor(gameSec), at: Date.now()
           };
@@ -3632,7 +3649,7 @@
           terrain: terrain.map(function (r) { return r.join(''); }),
           growth: growth.map(function (r) { return r.map(function (v) { return Math.round(v * 20); }).join(','); }),
           rails: rails, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
-          trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored, sw: t.sw && Object.keys(t.sw).length ? t.sw : undefined, pos: trainPosData(t), noTurn: t.noTurn ? true : undefined }; }),
+          trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored, sw: t.sw && Object.keys(t.sw).length ? t.sw : undefined, pos: trainPosData(t), tid: t.tid }; }),
           autoGrow: autoGrow, guide: guideOn, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
           cam: { x: cam.x, y: cam.y, zoom: cam.zoom }, gt: Math.floor(gameSec), at: Date.now()
         };
@@ -7020,12 +7037,21 @@
             var topY = isUC(bb) ? drawConstruction(g, isx, isy, ts, bb, bsz.w, bsz.h, bseed) : drawBuilding(g, isx, isy, ts, bb.kind, bsz.w, bsz.h, bseed);
             curBldKey = null;
             if (bb.name && isNameable(bb.kind) && !isUC(bb)) labels.push({ cx: isx + bsz.w * ts / 2, top: topY, name: bb.name });
-            if (bb.turn && isStationKind(bb.kind) && !isUC(bb)) {
-              // 🔁 おりかえし えきの しるし（みどりの まる）
+            var tcols = isStationKind(bb.kind) && !isUC(bb) ? turnTrainsOf(bb) : null;
+            if (tcols && tcols.length) {
+              // 🔁 おりかえし えきの しるし（みどりの まる）＋ おりかえす でんしゃの いろの まる
               var tbx = isx + bsz.w * ts - ts * 0.18, tby = isy + ts * 0.12, tbr = Math.max(7, ts * 0.2);
               g.fillStyle = '#2fbf71'; g.beginPath(); g.arc(tbx, tby, tbr, 0, 7); g.fill();
               g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1.5, tbr * 0.22); g.stroke();
-              if (!LOD) { g.font = Math.round(tbr * 1.25) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🔁', tbx, tby + 1); }
+              if (!LOD) {
+                g.font = Math.round(tbr * 1.25) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🔁', tbx, tby + 1);
+                var dr = Math.max(3, tbr * 0.42);
+                for (var tci = 0; tci < tcols.length; tci++) {
+                  var dx = tbx - tbr - dr * 1.3 - tci * dr * 2.3;
+                  g.fillStyle = tcols[tci].color; g.beginPath(); g.arc(dx, tby, dr, 0, 7); g.fill();
+                  g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1, dr * 0.35); g.stroke();
+                }
+              }
             }
           } else if (it[2] === 2) drawLandmark(g, isx, isy, ts, landmarks[it[3]]);
           else if (it[2] === 3) drawMine(g, isx, isy, ts);
@@ -7792,7 +7818,7 @@
           var o = moveOrigin, nb = { kind: movingB, w: o.w, h: o.h };
           if (movingName) nb.name = movingName;
           if (typeof movingV === 'number') nb.v = movingV;
-          if (movingExtra) { if (typeof movingExtra.uc === 'number') nb.uc = movingExtra.uc; if (movingExtra.auto) nb.auto = 1; if (movingExtra.turn) nb.turn = true; }
+          if (movingExtra) { if (typeof movingExtra.uc === 'number') nb.uc = movingExtra.uc; if (movingExtra.auto) nb.auto = 1; if (movingExtra.turnFor) nb.turnFor = movingExtra.turnFor; }
           if (fitsAt(o.x, o.y, o.w, o.h, null)) buildings[key(o.x, o.y)] = nb;
           else {
             // もとの ばしょが うまっていたら ちかくの あいている ところへ
@@ -7891,7 +7917,7 @@
               var mb = buildings[mk], ms = bSize(mb), mp = mk.split(',');
               movingB = mb.kind; moveOrigin = { x: +mp[0], y: +mp[1], w: ms.w, h: ms.h }; movingName = mb.name || null;
               movingV = typeof mb.v === 'number' ? mb.v : hash2(+mp[0] + 17, +mp[1] + 31);
-              movingExtra = { uc: mb.uc, auto: mb.auto, turn: mb.turn };
+              movingExtra = { uc: mb.uc, auto: mb.auto, turnFor: mb.turnFor };
               delete buildings[mk];
               rebuildBldMap();
               sndToggle();
@@ -7906,7 +7932,7 @@
           var placed = { kind: movingB, w: mfp.w, h: mfp.h };
           if (movingName) placed.name = movingName;
           if (typeof movingV === 'number') placed.v = movingV;
-          if (movingExtra) { if (typeof movingExtra.uc === 'number') placed.uc = movingExtra.uc; if (movingExtra.auto) placed.auto = 1; if (movingExtra.turn) placed.turn = true; }
+          if (movingExtra) { if (typeof movingExtra.uc === 'number') placed.uc = movingExtra.uc; if (movingExtra.auto) placed.auto = 1; if (movingExtra.turnFor) placed.turnFor = movingExtra.turnFor; }
           buildings[key(mfp.x, mfp.y)] = placed;
           rebuildBldMap();
           var movedStation = isStationKind(movingB);
@@ -8145,7 +8171,7 @@
         var el = document.createElement('div'); el.id = 'trainRing';
         // でんしゃを かこむ わっかに、ボタンを じゅずつなぎで ぜんぶ だす（ならびは いつも おなじ。うえから とけいまわり）
         var RING = [['sw', '🔀', 'ぶんき'], ['cam', '📷', 'カメラ'], ['rev', '🔄', 'むき'], ['paint', '🎨', 'おえかき'],
-          ['face', '😊', 'かお'], ['name', '🏷️', 'なまえ'], ['turn', '🔁', 'おりかえし'], ['store', '🏠', 'しまう'], ['close', '✕', 'とじる']];
+          ['face', '😊', 'かお'], ['name', '🏷️', 'なまえ'], ['store', '🏠', 'しまう'], ['close', '✕', 'とじる']];
         // スマホ（ゆびで さわる たんまつ）は ボタンも わっかも おおきく
         TRAIN_RING_R = matchMedia('(pointer: coarse)').matches ? 104 : 92;
         el.classList.toggle('big', TRAIN_RING_R > 92);
@@ -8158,22 +8184,11 @@
         el.addEventListener('pointerdown', function (e) { e.stopPropagation(); trainRingT0 = performance.now(); });
         function syncCam() { el.querySelector('[data-a="cam"]').classList.toggle('on', followIdx === i); }
         syncCam();
-        // 🔁 おりかえし（ON＝🔁の えきで おりかえす／OFF＝この でんしゃは とおりぬける）
-        function syncTurn() { el.querySelector('[data-a="turn"]').classList.toggle('on', !tr.noTurn); }
-        syncTurn();
         el.querySelectorAll('.tr-b').forEach(function (b) {
           b.addEventListener('click', function () {
             var a = b.getAttribute('data-a');
             if (a === 'cam') { if (followIdx === i) stopFollow(); else startFollow(i); syncCam(); tone(660, 0.05, 'sine', 0.08); return; }
             if (a === 'rev') { reverseTrain(i); return; }
-            if (a === 'turn') {
-              if (tr.noTurn) delete tr.noTurn; else tr.noTurn = true;
-              syncTurn();
-              toast(tr.noTurn ? '➡️ 🔁の えきも とおりぬけるよ' : '🔁 🔁の えきで おりかえすよ');
-              tone(tr.noTurn ? 520 : 784, 0.06, 'sine', 0.08);
-              saveSoon();
-              return;
-            }
             closeTrainRing();
             if (a === 'close') { tone(500, 0.05, 'sine', 0.06); return; }
             if (a === 'sw') { startSwPlan(i); return; }
@@ -11166,7 +11181,8 @@
           '<button type="button" data-act="move"><span class="ib">✋</span>うごかす</button>' +
           '<button type="button" data-act="name"><span class="ib">🏷️</span>なまえ</button>' +
           '<button type="button" data-act="erase"><span class="ib"><svg viewBox="0 0 40 24" aria-hidden="true"><rect x="7" y="6" width="22" height="13" rx="3" fill="#ff9fb2" stroke="#d63d5c" stroke-width="2" transform="rotate(-8 18 12)"/><rect x="22" y="5" width="9" height="13" rx="2" fill="#cfe3f2" transform="rotate(-8 18 12)"/></svg></span><span class="il">けす</span></button>' +
-          '<button type="button" data-act="turn" class="ic-turn"><span class="ib">🔁</span>おりかえし</button></div>';
+          '<button type="button" data-act="turn" class="ic-turn"><span class="ib">🔁</span>おりかえし</button></div>' +
+          '<div class="ic-trains" hidden></div>';
         el.querySelector('.ic-emoji').textContent = c.emoji;
         el.querySelector('.ic-name').textContent = c.name;
         el.querySelector('.ic-info').textContent = c.info;
@@ -11178,21 +11194,49 @@
         // えきだけ：🔁 おりかえし（とまったら はんたいむきに はっしゃ）。もう いちど おすと とりけし
         var turnBtn = el.querySelector('[data-act="turn"]'), tb0 = ob.type === 'b' && buildings[ob.key];
         if (tb0 && isStationKind(tb0.kind) && !isUC(tb0)) {
-          turnBtn.classList.toggle('on', !!tb0.turn);
+          var listEl = el.querySelector('.ic-trains');
+          var syncTurnBtn = function () { turnBtn.classList.toggle('on', !!inspectObj && turnTrainsOf(buildings[inspectObj.key]).length > 0); };
+          syncTurnBtn();
           el.querySelector('.ic-btns').classList.add('four');
           turnBtn.addEventListener('click', function () {
-            var sb = inspectObj && buildings[inspectObj.key]; if (!sb) return;
-            if (sb.turn) delete sb.turn; else sb.turn = true;
-            turnBtn.classList.toggle('on', !!sb.turn);
-            toast(sb.turn ? '🔁 この えきで おりかえすよ' : '➡️ この えきは とおりぬけるよ');
-            tone(sb.turn ? 784 : 520, 0.08, 'sine', 0.1);
-            saveSoon();
+            if (!listEl.hidden) { listEl.hidden = true; turnBtn.classList.remove('open'); placeInspect(); tone(520, 0.05, 'sine', 0.06); return; }
+            renderTurnList(listEl, syncTurnBtn);
+            listEl.hidden = false; turnBtn.classList.add('open');
+            placeInspect();
+            tone(784, 0.06, 'sine', 0.08);
           });
         } else turnBtn.style.display = 'none';
         el.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
         document.body.appendChild(el);
         placeInspect();
         tone(880, 0.06, 'sine', 0.08);
+      }
+      // でんしゃの えを ならべる。タップで 🔁（この えきで おりかえす）／もう いちど タップで はずす
+      function renderTurnList(listEl, onChange) {
+        listEl.innerHTML = '';
+        trains.forEach(function (tr) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'ic-tr' + (tr.stored ? ' stored' : '');
+          b.setAttribute('aria-label', (tr.name || 'でんしゃ') + ' を おりかえす');
+          var cv = document.createElement('canvas'); cv.width = 96; cv.height = 50;
+          try { drawTrainSide(cv.getContext('2d'), 6, 12, 84, 30, tr, null); } catch (e) {}
+          b.appendChild(cv);
+          var ck = document.createElement('span'); ck.className = 'ck'; ck.textContent = '🔁'; b.appendChild(ck);
+          var sync = function () { var sb = inspectObj && buildings[inspectObj.key]; b.classList.toggle('on', !!(sb && Array.isArray(sb.turnFor) && sb.turnFor.indexOf(tr.tid) >= 0)); };
+          sync();
+          b.addEventListener('click', function () {
+            var sb = inspectObj && buildings[inspectObj.key]; if (!sb) return;
+            // もう いない でんしゃの ばんごうは ここで そうじ
+            var list = (Array.isArray(sb.turnFor) ? sb.turnFor : []).filter(function (id) { return trains.some(function (t2) { return t2.tid === id; }); });
+            var at = list.indexOf(tr.tid);
+            if (at >= 0) list.splice(at, 1); else list.push(tr.tid);
+            if (list.length) sb.turnFor = list; else delete sb.turnFor;
+            sync(); onChange();
+            tone(at >= 0 ? 520 : 784, 0.07, 'sine', 0.1);
+            saveSoon();
+          });
+          listEl.appendChild(b);
+        });
       }
       function closeInspect() {
         inspectObj = null;
