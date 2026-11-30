@@ -778,6 +778,15 @@
       .autorec .ar-int button.on { background: #4361ee; border-color: #2f49bd; color: #fff; }
       .autorec .ar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px dashed #d7e3ee; font-size: 13px; font-weight: 700; }
       /* ---------- れんしゅう（チュートリアル） ---------- */
+      /* おす ところを かこむ 赤い わ（ゆっくり ふくらんで ちぢむ だけ） */
+      #tutRing { position: fixed; z-index: 59; pointer-events: none; border-radius: 50%; transform: translate(-50%, -50%);
+        border: 6px solid #ff3b3b; animation: tutRing 1.4s ease-in-out infinite; }
+      #tutRing2 { position: fixed; z-index: 59; pointer-events: none; border-radius: 50%; transform: translate(-50%, -50%);
+        border: 6px solid #ff3b3b; animation: tutRing 1.4s ease-in-out infinite; }
+      #tutSub { position: fixed; z-index: 56; pointer-events: none; transform: translate(-50%, -50%); white-space: nowrap;
+        background: rgba(255,255,255,0.96); border: 3px solid #ff3b3b; border-radius: 999px; padding: 8px 18px;
+        font: 800 19px "M PLUS Rounded 1c", sans-serif; color: #23405a; box-shadow: 0 4px 14px rgba(0,0,0,0.18); }
+      @keyframes tutRing { 0%, 100% { transform: translate(-50%, -50%) scale(0.9); } 50% { transform: translate(-50%, -50%) scale(1.12); } }
       #tutHand { position: fixed; z-index: 60; pointer-events: none; font-size: 46px; line-height: 1; transform: translate(-50%, -100%); filter: drop-shadow(0 3px 3px rgba(0,0,0,0.35)); animation: tutBob 0.8s ease-in-out infinite; }
       @keyframes tutBob { 0%, 100% { margin-top: -6px; } 50% { margin-top: 4px; } }
       #tutBar { position: fixed; z-index: 55; top: 96px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
@@ -834,7 +843,6 @@
             <button class="tbtn speed" data-speed="0"><span class="big-emoji">🐢</span><span class="lb">ゆっくり</span></button>
             <button class="tbtn speed on" data-speed="1"><span class="big-emoji">🐰</span><span class="lb">ふつう</span></button>
             <button class="tbtn speed" data-speed="2"><span class="big-emoji">🚀</span><span class="lb">はやい</span></button>
-            <button class="tbtn" id="whistleBtn"><span class="big-emoji">📣</span><span class="lb">きてき</span></button>
             <button class="tbtn" id="soundBtn"><span class="big-emoji" id="soundIcon">🔊</span><span class="lb">おと</span></button>
             <button class="tbtn" id="newMapBtn"><span class="big-emoji">🎲</span><span class="lb">マップ</span></button>
             <button class="tbtn" id="growBtn" aria-label="まちが かってに そだつ"><span class="big-emoji">🏗️</span><span class="lb">まち</span></button>
@@ -2374,6 +2382,7 @@
         hospital: { m: 300 }, police: { m: 300 },
         pan: { m: 120 }, konbini: { m: 200 }, hanaya: { m: 120 }, honya: { m: 130 },
         cake: { m: 150 }, ramen: { m: 160 }, super: { m: 350 },
+        railForest: { m: 25, w: 1, i: 1 }, // はやしの なかの せんろ（ふつう＋💰20）
         cutter: { m: 120 }, excavator: { m: 250 }, bulldozer: { m: 300 },
         train: { m: 300 }
       };
@@ -6060,14 +6069,14 @@
         if (!buildMode || pendingTrace || followIdx >= 0) return null;
         // なぞっている せんろ： あたらしく おける マスの かず ぶん
         if (traceActive && tracePath && tracePath.length) {
-          var seen = {}, n = 0;
+          var seen = {}, n = 0, tsum = {};
           tracePath.forEach(function (c) {
             var k = key(c.x, c.y);
             if (seen[k]) return; seen[k] = true;
-            if (!rails[k] && !traceCellBlocked(c.x, c.y)) n++;
+            if (!rails[k] && !traceCellBlocked(c.x, c.y)) { n++; tsum = addCost(tsum, railCostAt(c.x, c.y)); }
           });
           var last = tracePath[tracePath.length - 1];
-          return { cost: scaleCost(COSTS.rail, n), n: n, sx: (last.x - cam.x + 0.5) * ts, sy: (last.y - cam.y) * ts };
+          return { cost: tsum, n: n, sx: (last.x - cam.x + 0.5) * ts, sy: (last.y - cam.y) * ts };
         }
         if (!hoverCell || Object.keys(pointers).length) return null;
         var hx = hoverCell.x, hy = hoverCell.y, hk = key(hx, hy);
@@ -6086,7 +6095,8 @@
         if (buildMode === 'rail' && (tool === 's' || tool === 'c' || tool === 'p')) {
           if (rails[hk]) return null;
           if (traceCellBlocked(hx, hy)) { var radv = cellBlockAdvice(hx, hy, true); return radv ? { cost: null, sx: ax, sy: ay, advice: { text: radv, level: 'ng' } } : null; }
-          return { cost: COSTS.rail, sx: ax, sy: ay };
+          var rsoft = bldMap[hk] ? { text: '🚚 たてものは ちかくへ ひっこすよ', level: 'info' } : hasWorker(hx, hy) ? { text: '🚚 なかまは ちかくへ ひっこすよ', level: 'info' } : terrAt(hx, hy) === 'F' ? { text: '🌲 はやしの なかの せんろだよ', level: 'info' } : null;
+          return { cost: railCostAt(hx, hy), sx: ax, sy: ay, advice: rsoft };
         }
         if (buildMode === 'crew' && (tool === 'w:cutter' || tool === 'w:excavator' || tool === 'w:bulldozer')) {
           return { cost: COSTS[tool.slice(2)], sx: ax, sy: ay };
@@ -6176,6 +6186,15 @@
           if (t === 'W') {
             g.fillStyle = snowMix(GRASS[Math.floor(hv * 4)]);
             g.fillRect(sx, sy, ts + 1, ts + 1);
+          } else if (t === 'F' && rails[key(x, y)]) {
+            // はやしの なかの せんろ： みちは あけて、せんろの ない すみに 小さな 木
+            g.fillStyle = snowMix('#5a9f4f');
+            g.fillRect(sx, sy, ts + 1, ts + 1);
+            var fcs = connections(rails[key(x, y)]), fgr = growth[y][x], fsc = ts * (0.34 + fgr * 0.16);
+            [[0.16, 0.2, 3, 2], [0.84, 0.2, 3, 0], [0.16, 0.86, 1, 2], [0.84, 0.86, 1, 0]].forEach(function (cn, ci) {
+              if (fcs.indexOf(cn[2]) >= 0 && fcs.indexOf(cn[3]) >= 0) return; // カーブの うちがわは あける
+              drawTree(g, sx + ts * cn[0], sy + ts * cn[1], fsc * (0.85 + hash2(x + ci, y) * 0.3), hash2(x, y + ci) > 0.5 ? 'pine' : 'tree');
+            });
           } else if (t === 'F') {
             g.fillStyle = snowMix('#62b357');
             g.fillRect(sx, sy, ts + 1, ts + 1);
@@ -6636,9 +6655,71 @@
       }
       /* ---------- なぞる方式： 軌跡を マス単位の レールに 整形する ---------- */
       // レールが おけない マスか（ピース配置と おなじ ルール： かわの うえだけは はしとして OK）
+      // 2026-11-30〜 せんろが いちばん： たてもの・なかま・木や岩・林が あっても おける（たてものと なかまは ちかくへ ひっこし、木や岩は かたづく）
       function traceCellBlocked(x, y) {
+        if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return true;
         var t = terrAt(x, y), k = key(x, y);
-        return (t !== '.' && t !== 'W' && t !== 'M') || !!bldMap[k] || !!decor[k] || !!landmarkMap[k] || !!mineMap[k] || hasWorker(x, y);
+        return (t !== '.' && t !== 'W' && t !== 'M' && t !== 'F') || !!landmarkMap[k] || !!mineMap[k];
+      }
+      // せんろを おくと どかす ものが ある マス（つなぐ の みちさがしでは なるべく よける）
+      function railSoftCell(x, y) {
+        var k = key(x, y);
+        return !!bldMap[k] || !!decor[k] || hasWorker(x, y) || terrAt(x, y) === 'F';
+      }
+      function railCostAt(x, y) { return terrAt(x, y) === 'F' ? COSTS.railForest : COSTS.rail; }
+      function addCost(a, b) { var o = {}; RES_KEYS.forEach(function (rk) { var n = (a[rk[0]] || 0) + (b[rk[0]] || 0); if (n) o[rk[0]] = n; }); return o; }
+      // せんろを おく まえに その マスを あける。reserved: これから せんろに なる マス（ひっこし先に しない）
+      function clearForRail(x, y, reserved) {
+        var k = key(x, y), moved = null;
+        if (decor[k]) delete decor[k];
+        var bk = bldMap[k];
+        if (bk && buildings[bk]) moved = relocateBuilding(bk, reserved) || moved;
+        var wi = workers.findIndex(function (w) { return w.x === x && w.y === y; });
+        if (wi >= 0) moved = relocateWorker(workers[wi], reserved) || moved;
+        return moved;
+      }
+      function nearCells(cx, cy, maxR, fn) {
+        for (var r = 1; r <= maxR; r++) {
+          for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+            var x = cx + dx, y = cy + dy;
+            if (x < 0 || y < 0 || x >= COLS || y >= ROWS) continue;
+            var res = fn(x, y);
+            if (res) return res;
+          }
+        }
+        return null;
+      }
+      function relocateBuilding(bk, reserved) {
+        var b = buildings[bk], p = bk.split(','), sz = bSize(b), cx = +p[0], cy = +p[1];
+        delete buildings[bk];
+        rebuildBldMap();
+        var fp = b.auto ? null : nearCells(cx, cy, 14, function (x, y) {
+          var f = chooseFootprint(b.kind, x, y, null);
+          if (!f) return null;
+          for (var yy = f.y; yy < f.y + f.h; yy++) for (var xx = f.x; xx < f.x + f.w; xx++) if (reserved && reserved[key(xx, yy)]) return null;
+          return f;
+        });
+        if (!fp) {
+          // まちが かってに たてた たてもの（むりょう）は きえる。ひっこし先が ない ときは だいきんを かえす
+          if (!b.auto && COSTS[b.kind]) { refund(COSTS[b.kind]); refundFloat(cx, cy, COSTS[b.kind]); }
+          return null;
+        }
+        var nb = {}; for (var kk in b) nb[kk] = b[kk];
+        nb.w = fp.w; nb.h = fp.h;
+        buildings[key(fp.x, fp.y)] = nb;
+        rebuildBldMap();
+        addFloat(fp.x + (fp.w - 1) / 2, fp.y, '🚚', '#4361ee');
+        return { x: fp.x + (fp.w - 1) / 2, y: fp.y };
+      }
+      function relocateWorker(w, reserved) {
+        var free = function (x, y) { return isFreeGrass(x, y) && !(reserved && reserved[key(x, y)]); };
+        var spot = nearCells(w.x, w.y, 10, function (x, y) { return free(x, y) && (w.kind === 'bulldozer' || workerYieldAt(w.kind, x, y)) ? { x: x, y: y } : null; })
+          || nearCells(w.x, w.y, 10, function (x, y) { return free(x, y) ? { x: x, y: y } : null; });
+        if (!spot) { var i = workers.indexOf(w); workers.splice(i, 1); if (COSTS[w.kind]) refund(COSTS[w.kind]); return null; }
+        w.x = spot.x; w.y = spot.y;
+        addFloat(spot.x, spot.y, '🚚', '#4361ee');
+        return spot;
       }
       function dirBetween(a, b) {
         var dx = b.x - a.x, dy = b.y - a.y;
@@ -6880,11 +6961,14 @@
               var nx = cx + DX[d], ny = cy + DY[d];
               if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
               var nk = key(nx, ny);
+              var soft = 0;
               if (!goals[nk]) {
                 if (traceBlockedCell(nx, ny)) continue;
                 if (rails[nk]) continue; // せんろの マスには はいらない（十字に ならない）
+                if (bldMap[nk] && isStationKind(buildings[bldMap[nk]].kind)) continue; // えきは どかさない
+                if (railSoftCell(nx, ny)) soft = bldMap[nk] || hasWorker(nx, ny) ? 8 : 2;
               }
-              var nc = cost + 1 + (dir !== 4 && dir !== d ? TURN : 0), nid = (ny * W + nx) * 5 + d;
+              var nc = cost + 1 + soft + (dir !== 4 && dir !== d ? TURN : 0), nid = (ny * W + nx) * 5 + d;
               if (nc < dist[nid]) { dist[nid] = nc; prev[nid] = id; push(nc, nid); }
             }
           }
@@ -6932,17 +7016,20 @@
           }
         });
         // マスごとに 代金を はらって おく。おけない・お金が たりない マスは スキップして ✕を しばらく 残す
-        var placed = 0, skipped = 0, newCells = [], noMoney = null;
+        var placed = 0, skipped = 0, newCells = [], noMoney = null, movedTo = null, reserved = {};
+        order.forEach(function (k) { if (!rails[k]) reserved[k] = 1; });
         order.forEach(function (k) {
           if (rails[k]) return; // 既存レールは そのまま（代金なし・新しい レールが こちらに 合わせて つながる）
           var p = k.split(','), x = +p[0], y = +p[1];
-          if (x < 0 || x >= COLS || y < 0 || y >= ROWS || traceCellBlocked(x, y) || !canPay(COSTS.rail)) {
-            if (!noMoney && !(x < 0 || x >= COLS || y < 0 || y >= ROWS || traceCellBlocked(x, y))) noMoney = { x: x, y: y };
+          var rc = traceCellBlocked(x, y) ? null : railCostAt(x, y);
+          if (!rc || !canPay(rc)) {
+            if (!noMoney && rc) noMoney = { x: x, y: y, cost: rc };
             skipped++;
             if (x >= 0 && x < COLS && y >= 0 && y < ROWS) traceSkips.push({ x: x, y: y, until: performance.now() + 2600 });
             return;
           }
-          pay(COSTS.rail);
+          movedTo = clearForRail(x, y, reserved) || movedTo;
+          pay(rc);
           rails[k] = { t: 's', r: 0, sw: 0 };
           newCells.push(k);
           placed++;
@@ -6975,8 +7062,9 @@
         // まわりの 既存レールを 自動で つなぎなおす（まっすぐ→わかれみち など）
         if (placed > 0) autoJoinRails(newCells.concat(order.filter(function (k) { return rails[k] && newCells.indexOf(k) < 0; })));
         if (placed > 0) { sndPlace(); ensureTrains(); }
-        if (noMoney) cantMsg(COSTS.rail, noMoney);
+        if (noMoney) cantMsg(noMoney.cost, noMoney);
         else if (skipped > 0) toast('✕の マスは おけなかったよ');
+        if (movedTo) showAdvice(movedTo.x, movedTo.y, '🚚 せんろの ために ひっこしたよ', 'info');
         else if (placed > 0) toast('🛤️ せんろが できた！');
         syncHUD();
         saveSoon();
@@ -7017,7 +7105,8 @@
             delete rails[k];
             // なぞる方式では、けした あとの まわりも 自動で ととのえる（わかれみち→まっすぐ など）
             if (railMode === 'trace') autoJoinRails([k]);
-            refund(COSTS.rail); refundFloat(x, y, COSTS.rail); sndCoin();
+            var erc = railCostAt(x, y);
+            refund(erc); refundFloat(x, y, erc); sndCoin();
             changed = true;
           }
           else if (bldMap[k]) {
@@ -7065,11 +7154,14 @@
           }
           if (!cell) {
             // ものが ある ところには おけない（かわの うえだけは はし＝レール OK）
-            var blockedByWorker = workers.some(function (w) { return w.x === x && w.y === y; });
-            if ((t !== '.' && t !== 'W' && t !== 'M') || bldMap[k] || decor[k] || landmarkMap[k] || mineMap[k] || blockedByWorker) { if (!isDrag) showAdvice(x, y, cellBlockAdvice(x, y, true) || '🛤️ ここは おけないよ', 'ng'); return; }
-            if (!canPay(COSTS.rail)) { if (!isDrag) cantMsg(COSTS.rail, { x: x, y: y }); return; }
-            pay(COSTS.rail);
+            if (traceCellBlocked(x, y)) { if (!isDrag) showAdvice(x, y, cellBlockAdvice(x, y, true) || '🛤️ ここは おけないよ', 'ng'); return; }
+            var prc = railCostAt(x, y);
+            if (!canPay(prc)) { if (!isDrag) cantMsg(prc, { x: x, y: y }); return; }
+            var rsv = {}; rsv[k] = 1;
+            var pmv = clearForRail(x, y, rsv);
+            pay(prc);
             rails[k] = { t: tool, r: autoRot(tool, x, y), sw: 0 };
+            if (pmv) showAdvice(pmv.x, pmv.y, '🚚 せんろの ために ひっこしたよ', 'info');
             sndPlace(); ensureTrains(); saveSoon();
             return;
           }
@@ -7640,10 +7732,11 @@
         if (b.textContent !== txt) b.textContent = txt;
       }
       function syncKeyHints() {
-        var byId = { runBtn: 'Space', whistleBtn: 'H', soundBtn: 'M', zoomIn: 'E', zoomOut: 'Q', recordBtn: '4',
+        var byId = { runBtn: 'Space', soundBtn: 'M', zoomIn: 'E', zoomOut: 'Q', recordBtn: 'V',
           undoBtn: 'Ctrl+Z', redoBtn: 'Ctrl+Y', pagerPrev: '[', pagerNext: ']', tcKeep: '1', tcTidy: '2', tcCancel: '3', followOff: 'Esc' };
         for (var id in byId) setKeyHint(document.getElementById(id), byId[id]);
-        var pk = { rail: '1', build: '2', crew: '3' };
+        var pk = { rail: 'Z', build: 'X', crew: 'C' };
+        document.querySelectorAll('.tbtn.speed').forEach(function (b) { setKeyHint(b, String(+b.getAttribute('data-speed') + 1)); });
         document.querySelectorAll('.parent-btn[data-mode]').forEach(function (b) { setKeyHint(b, pk[b.getAttribute('data-mode')]); });
         document.querySelectorAll('.doneBuild').forEach(function (b) { setKeyHint(b, 'Enter'); });
         document.querySelectorAll('.dpad-btn').forEach(function (b) {
@@ -7679,6 +7772,7 @@
         var panel = document.getElementById(MODE_DEFS[buildMode].panel);
         return Array.prototype.filter.call(panel.querySelectorAll('.tbtn.tool, .tool-ph'), function (b) { return b.classList.contains('tool-ph') || b.offsetParent !== null; });
       }
+      var KEY_MODES = { KeyZ: 'rail', KeyX: 'build', KeyC: 'crew' };
       function followNextTrain() {
         // いま おいかけている つぎの でんしゃへ。さいごまで いったら おいかけるのを やめる
         for (var i = followIdx + 1; i < trains.length; i++) {
@@ -7732,18 +7826,20 @@
           if (n) {
             var tl = visibleTools()[n - 1];
             if (tl && !tl.classList.contains('tool-ph')) tl.click(); else handled = false;
-          } else if (code === 'BracketLeft' && buildMode === 'build') setBuildPage(buildPage - 1);
+          } else if (KEY_MODES[code]) { if (KEY_MODES[code] !== buildMode) { exitBuild(); enterBuild(KEY_MODES[code]); } }
+          else if (code === 'KeyV') { exitBuild(); clickIfShown('recordBtn'); }
+          else if (code === 'BracketLeft' && buildMode === 'build') setBuildPage(buildPage - 1);
           else if (code === 'BracketRight' && buildMode === 'build') setBuildPage(buildPage + 1);
           else if (code === 'Enter' || code === 'KeyB') exitBuild();
           else handled = false;
         } else {
-          var parents = { Digit1: 'rail', Digit2: 'build', Digit3: 'crew', Numpad1: 'rail', Numpad2: 'build', Numpad3: 'crew' };
-          if (parents[code]) enterBuild(parents[code]);
-          else if (code === 'Digit4' || code === 'Numpad4') clickIfShown('recordBtn');
+          var spd = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 };
+          if (KEY_MODES[code]) enterBuild(KEY_MODES[code]);
+          else if (spd[code] !== undefined) { var sb2 = document.querySelector('.tbtn.speed[data-speed="' + spd[code] + '"]'); if (sb2 && sb2.offsetParent !== null) sb2.click(); }
+          else if (code === 'KeyV') clickIfShown('recordBtn');
           else if (code === 'KeyB') enterBuild(lastBuildMode);
           else if (code === 'Space') clickIfShown('runBtn');
           else if (code === 'KeyF') followNextTrain();
-          else if (code === 'KeyH') clickIfShown('whistleBtn');
           else if (code === 'KeyM') clickIfShown('soundBtn');
           else handled = false;
         }
@@ -7949,7 +8045,6 @@
           tone(500 + speedIdx * 200, 0.07, 'sine', 0.1);
         });
       });
-      document.getElementById('whistleBtn').addEventListener('click', sndWhistle);
       document.getElementById('soundBtn').addEventListener('click', function () {
         muted = !muted;
         document.getElementById('soundIcon').textContent = muted ? '🔇' : '🔊';
@@ -10060,57 +10155,76 @@
       function tutVisible(el) { if (!el) return null; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && el.offsetParent !== null ? el : null; }
       function tutDoneBtn() { return tutVisible(document.querySelector('#buildPanel:not([hidden]) .doneBuild')); }
       // いまの もくひょう： { el } か { cell } か { path } か { train }
+      // もくひょう： { el | cell | path | train, sub: したに だす くわしい ひとこと, also: いっしょに わで かこむ ボタン }
+      var TUT_MODE_SUB = { rail: '🛤️ 「せんろ」を おしてね', build: '🏠 「たてもの」を おしてね', crew: '🪓 「なかま」を おしてね' };
+      function tutMapBack() { return document.getElementById('mapView').hidden ? { el: document.querySelector('.vnav-btn[data-view="mapView"]'), sub: '🗺️ 「マップ」に もどろう' } : null; }
+      function tutOk(sub) { return { el: tutDoneBtn(), sub: sub || '✅ 「OK」を おしてね' }; }
       function tutGoToMode(mode) {
-        if (document.getElementById('mapView').hidden) return { el: document.querySelector('.vnav-btn[data-view="mapView"]') };
-        if (buildMode && buildMode !== mode) return { el: tutDoneBtn() };
-        if (!buildMode) return { el: document.querySelector('.parent-btn[data-mode="' + mode + '"]') };
+        var m = tutMapBack(); if (m) return m;
+        if (buildMode && buildMode !== mode) return tutOk();
+        if (!buildMode) return { el: document.querySelector('.parent-btn[data-mode="' + mode + '"]'), sub: TUT_MODE_SUB[mode] };
         return null;
       }
       function tutRunTarget() {
-        if (document.getElementById('mapView').hidden) return { el: document.querySelector('.vnav-btn[data-view="mapView"]') };
-        if (buildMode) return { el: tutDoneBtn() };
-        if (!running) return { el: document.getElementById('runBtn') };
+        var m = tutMapBack(); if (m) return m;
+        if (buildMode) return tutOk('✅ 「OK」を おすと はしるよ');
+        if (!running) return { el: document.getElementById('runBtn'), sub: '▶ 「はしる」を おしてね' };
         return null;
       }
       var TUT_STEPS = [
         { icon: '🛤️', text: 'えきから えきへ なぞろう',
           target: function () {
             var t = tutGoToMode('rail'); if (t) return t;
-            if (tool !== 'trace') { var tb = tutVisible(document.querySelector('#toolsRail [data-tool="trace"]')); if (tb) return { el: tb }; }
-            return { path: tutPath() };
+            if (tool !== 'trace') { var tb = tutVisible(document.querySelector('#toolsRail [data-tool="trace"]')); if (tb) return { el: tb, sub: '〰️ 「なぞる」を えらぼう' }; }
+            return { path: tutPath(), sub: '👉 あかい わ から てんせんを なぞろう' };
           },
           done: stationsLinked },
         { icon: '▶', text: 'はしらせて 💰を ふやそう', glow: ['resMoney'],
           enter: function () { tut.base = money; },
-          target: function () { return tutRunTarget() || { train: 0 }; },
+          target: function () { return tutRunTarget() || { train: 0, sub: '🚉 えきに とまると 💰が ふえるよ' }; },
           done: function () { if (buildMode || !running) tut.base = Math.min(tut.base, money); return money > tut.base; } },
         { icon: '🏠', text: 'えきの ちかくに いえを たてよう', glow: ['resPop'],
           target: function () {
             var t = tutGoToMode('build'); if (t) return t;
-            if (tool !== 'b:house') { var hb = tutVisible(document.querySelector('#toolsBuild [data-tool="b:house"]')); return { el: hb || document.getElementById('pagerNext') }; }
-            return { cell: isFreeGrass(TUT_HOUSE.x, TUT_HOUSE.y) ? TUT_HOUSE : null };
+            var hb = tutVisible(document.querySelector('#toolsBuild [data-tool="b:house"]'));
+            if (tool !== 'b:house') return hb ? { el: hb, sub: '🏠 「いえ」を えらぼう' } : { el: document.getElementById('pagerNext'), sub: '▶ で いえの ページへ' };
+            return { cell: isFreeGrass(TUT_HOUSE.x, TUT_HOUSE.y) ? TUT_HOUSE : null, also: hb, sub: '🏠 あかい わの ところを タップ' };
           },
           done: function () { return Object.keys(buildings).some(function (k) { return buildings[k].kind === 'house'; }); } },
         { icon: '🪓', text: 'はやしの そばに おこう', glow: ['resWood'],
           target: function () {
             var t = tutGoToMode('crew'); if (t) return t;
-            if (tool !== 'w:cutter') return { el: tutVisible(document.querySelector('#toolsCrew [data-tool="w:cutter"]')) };
+            var cb = tutVisible(document.querySelector('#toolsCrew [data-tool="w:cutter"]'));
+            if (tool !== 'w:cutter') return { el: cb, sub: '🪓 「きをきるひと」を えらぼう' };
             if (!tut.cutCell || !isFreeGrass(tut.cutCell.x, tut.cutCell.y)) tut.cutCell = tutCutCell();
-            return { cell: tut.cutCell };
+            return { cell: tut.cutCell, also: cb, sub: '🌲 はやしの そばの あかい わを タップ' };
           },
           done: function () { return workers.some(function (w) { return w.kind === 'cutter'; }); } },
         { icon: '🚃', text: 'でんしゃを タップしよう',
-          target: function () { return tutRunTarget() || { train: 0 }; },
+          target: function () { return tutRunTarget() || { train: 0, sub: '🚃 うごいている でんしゃを タップ' }; },
           done: function () { return followIdx >= 0; } },
         { icon: '🎨', text: 'でんしゃの いろを かえよう',
           enter: function () { tut.colors = trains.map(function (t) { return t.color; }); },
           target: function () {
-            if (document.getElementById('trainsView').hidden) return { el: document.querySelector('.vnav-btn[data-view="trainsView"]') };
+            if (document.getElementById('trainsView').hidden) return { el: document.querySelector('.vnav-btn[data-view="trainsView"]'), sub: '🚃 「でんしゃ」の がめんへ' };
             var sw = document.querySelectorAll('#colorRow > *');
-            for (var i = 0; i < sw.length; i++) if (i >= 3 && !sw[i].classList.contains('on') && tutVisible(sw[i])) return { el: sw[i] };
+            for (var i = 0; i < sw.length; i++) if (i >= 3 && !sw[i].classList.contains('on') && tutVisible(sw[i])) return { el: sw[i], sub: '🎨 すきな いろを タップ' };
             return null;
           },
-          done: function () { return trains.some(function (t, i) { return t.color !== tut.colors[i]; }); } }
+          done: function () { return trains.some(function (t, i) { return t.color !== tut.colors[i]; }); } },
+        { icon: '🏗️', text: 'まちを そだてよう', glow: ['resPop'],
+          target: function () {
+            var m = tutMapBack(); if (m) return m;
+            if (buildMode) return tutOk();
+            if (!autoGrow) return { el: document.getElementById('growBtn'), sub: '🏗️ 「まち」を おすと えきの まわりが そだつよ' };
+            if (!running) return { el: document.getElementById('runBtn'), sub: '▶ 「はしる」を おしてね' };
+            return { sub: '🚃 でんしゃが はしると こうじが すすむよ' };
+          },
+          done: function () {
+            if (!autoGrow) { tut.growAt = 0; return false; }
+            if (!tut.growAt) tut.growAt = performance.now();
+            return Object.keys(buildings).some(function (k) { return isUC(buildings[k]); }) || performance.now() - tut.growAt > 15000;
+          } }
       ];
       function tutEnterStep(i) {
         tut.step = i; tut.cutCell = null;
@@ -10119,8 +10233,9 @@
         tutSyncBar();
       }
       function tutUI(on) {
-        ['tutHand', 'tutBar'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
+        ['tutHand', 'tutRing', 'tutRing2', 'tutSub', 'tutBar'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
         if (!on) return;
+        ['tutRing', 'tutRing2', 'tutSub'].forEach(function (id) { var d = document.createElement('div'); d.id = id; d.style.display = 'none'; document.body.appendChild(d); });
         var hand = document.createElement('div'); hand.id = 'tutHand'; hand.textContent = '👇'; hand.style.display = 'none';
         document.body.appendChild(hand);
         var bar = document.createElement('div'); bar.id = 'tutBar';
@@ -10169,20 +10284,46 @@
         // 👇 の いち
         var hand = document.getElementById('tutHand');
         if (!hand) return;
-        var tg = now > tut.wait && TUT_STEPS[tut.step] ? TUT_STEPS[tut.step].target() : null, pt = null;
+        var tg = now > tut.wait && TUT_STEPS[tut.step] ? TUT_STEPS[tut.step].target() : null, pt = null, rc = null;
         var mapOn = !document.getElementById('mapView').hidden;
-        if (tg && tg.el && tutVisible(tg.el)) { var r = tg.el.getBoundingClientRect(); pt = { x: r.left + r.width / 2, y: r.top + 6 }; }
-        else if (tg && tg.cell && mapOn) pt = cellToClient(tg.cell.x + 0.5, tg.cell.y + 0.1);
+        var cpx = TILE * cam.zoom * (board.getBoundingClientRect().width / (viewW || 1)); // 1マスの がめん上の おおきさ
+        if (tg && tg.el && tutVisible(tg.el)) {
+          var r = tg.el.getBoundingClientRect(); pt = { x: r.left + r.width / 2, y: r.top + 6 };
+          rc = { x: r.left + r.width / 2, y: r.top + r.height / 2, d: Math.max(72, Math.max(r.width, r.height) + 26) };
+        }
+        else if (tg && tg.cell && mapOn) {
+          pt = cellToClient(tg.cell.x + 0.5, tg.cell.y + 0.1);
+          var cc = cellToClient(tg.cell.x + 0.5, tg.cell.y + 0.5); rc = { x: cc.x, y: cc.y, d: Math.max(72, cpx * 1.7) };
+        }
         else if (tg && tg.path && mapOn) {
+          var p0 = cellToClient(tg.path[0].x + 0.5, tg.path[0].y + 0.5); rc = { x: p0.x, y: p0.y, d: Math.max(64, cpx * 1.4) };
           var f = (now % 2600) / 2600, pth = tg.path, pf = Math.min(1, f * 1.25) * (pth.length - 1), i0 = Math.floor(pf), i1 = Math.min(pth.length - 1, i0 + 1), fr = pf - i0;
           pt = cellToClient(pth[i0].x + 0.5 + (pth[i1].x - pth[i0].x) * fr, pth[i0].y + 0.5 + (pth[i1].y - pth[i0].y) * fr);
           pt.y += 4;
         } else if (tg && tg.train !== undefined && mapOn) {
           var tr = trains[tg.train];
-          if (tr && tr.st) { var tp = trainPosOf(tr); pt = cellToClient(tp.x / TILE, tp.y / TILE - 0.3); }
+          if (tr && tr.st) { var tp = trainPosOf(tr); pt = cellToClient(tp.x / TILE, tp.y / TILE - 0.3); var tc = cellToClient(tp.x / TILE, tp.y / TILE); rc = { x: tc.x, y: tc.y, d: Math.max(90, cpx * 2.6) }; }
         }
-        if (pt && !document.querySelector('.modal-bg:not([hidden])')) { hand.style.display = ''; hand.style.left = pt.x + 'px'; hand.style.top = pt.y + 'px'; }
+        var modalOn = !!document.querySelector('.modal-bg:not([hidden])');
+        if (pt && !modalOn) { hand.style.display = ''; hand.style.left = pt.x + 'px'; hand.style.top = pt.y + 'px'; }
         else hand.style.display = 'none';
+        var rc2 = null;
+        if (tg && tg.also && tutVisible(tg.also)) { var ra = tg.also.getBoundingClientRect(); rc2 = { x: ra.left + ra.width / 2, y: ra.top + ra.height / 2, d: Math.max(72, Math.max(ra.width, ra.height) + 26) }; }
+        [['tutRing', rc], ['tutRing2', rc2]].forEach(function (rr) {
+          var ring = document.getElementById(rr[0]), c = rr[1];
+          if (!ring) return;
+          if (c && !modalOn) { ring.style.display = ''; ring.style.left = c.x + 'px'; ring.style.top = c.y + 'px'; ring.style.width = ring.style.height = Math.round(c.d) + 'px'; }
+          else ring.style.display = 'none';
+        });
+        // くわしい ひとこと（マップの まんなかより すこし した）
+        var sub = document.getElementById('tutSub');
+        if (sub) {
+          if (tg && tg.sub && !modalOn) {
+            var vr = (mapOn ? board : document.querySelector('main') || document.body).getBoundingClientRect();
+            if (sub.textContent !== tg.sub) sub.textContent = tg.sub;
+            sub.style.display = ''; sub.style.left = (vr.left + vr.width / 2) + 'px'; sub.style.top = (vr.top + vr.height * (mapOn ? 0.58 : 0.5)) + 'px';
+          } else sub.style.display = 'none';
+        }
       }
       // マップの うえの しるし（なぞる みちの てんせん・おく マスの わく）
       function drawTutorial(g, ts, now) {
@@ -10222,6 +10363,7 @@
         bg.querySelector('button').addEventListener('click', function () { bg.remove(); endTutorial(true); });
         document.body.appendChild(bg);
         var hand = document.getElementById('tutHand'); if (hand) hand.style.display = 'none';
+        ['tutRing', 'tutRing2', 'tutSub'].forEach(function (id) { var e0 = document.getElementById(id); if (e0) e0.style.display = 'none'; });
         sndBuy(); sndWhistle();
       }
       function endTutorial(completed) {
