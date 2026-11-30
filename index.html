@@ -9533,7 +9533,11 @@
         var b = buildings[bkey];
         if (!b || !SERVICE[b.kind] || isUC(b) || dispatchActive(bkey)) return false;
         var p = bkey.split(','), sz = bSize(b);
-        dispatches.push({ bkey: bkey, kind: b.kind, x: +p[0], y: +p[1], w: sz.w, h: sz.h, t0: performance.now() });
+        var d0 = { bkey: bkey, kind: b.kind, x: +p[0], y: +p[1], w: sz.w, h: sz.h, t0: performance.now() };
+        // みちに めんして いれば、みちを はしって とおくまで いって もどる（なければ いままでどおり たてものの まわりを 1しゅう）
+        var rp = roadRouteFrom(d0);
+        if (rp) { d0.road = true; d0.path = rp; d0.pos = 0; d0.last = d0.t0; }
+        dispatches.push(d0);
         var dc = soundPos(+p[0] + sz.w / 2, +p[1] + sz.h / 2);
         if (!auto || dc.visible) sirenSound(b.kind);
         dc.kind = b.kind; dc.auto = !!auto;
@@ -9545,6 +9549,78 @@
         if (!bk || !buildings[bk] || !SERVICE[buildings[bk].kind] || isUC(buildings[bk])) return false;
         startDispatch(bk, false);
         return true;
+      }
+      /* ---------- みちを はしる はたらく くるま ----------
+         たてものに となりあう みちから、つながった みちの とおくの マスまで いって、おなじ みちを もどる。
+         ひだりがわを はしる。ふみきりが なっている（しゃだんきが おりている）ときは てまえで まつ */
+      var CAR_SPEED = 2.6, CAR_ROUTE_MAX = 28;
+      function roadRouteFrom(d) {
+        var starts = [];
+        for (var yy = d.y - 1; yy <= d.y + d.h; yy++) for (var xx = d.x - 1; xx <= d.x + d.w; xx++) {
+          var inX = xx >= d.x && xx < d.x + d.w, inY = yy >= d.y && yy < d.y + d.h;
+          if (inX !== inY && roads[key(xx, yy)]) starts.push([xx, yy]);
+        }
+        if (!starts.length) return null;
+        var s0 = starts[Math.floor(Math.random() * starts.length)];
+        // みちの うえを ひろがって しらべる（BFS）
+        var prev = {}, dist = {}, q2 = [s0], sk = key(s0[0], s0[1]), far = [];
+        dist[sk] = 0;
+        for (var qi = 0; qi < q2.length; qi++) {
+          var c = q2[qi], ck = key(c[0], c[1]);
+          if (dist[ck] >= CAR_ROUTE_MAX) continue;
+          for (var dd = 0; dd < 4; dd++) {
+            var nx = c[0] + DX[dd], ny = c[1] + DY[dd], nk = key(nx, ny);
+            if (!roads[nk] || dist[nk] !== undefined) continue;
+            dist[nk] = dist[ck] + 1; prev[nk] = ck; q2.push([nx, ny]);
+          }
+        }
+        q2.forEach(function (c) { var dk = key(c[0], c[1]); if (dist[dk] >= 4) far.push(dk); });
+        if (!far.length) return null;
+        // とおい ほうの なかから えらぶ（いつも おなじ ばしょに ならない ように）
+        far.sort(function (a, b) { return dist[b] - dist[a]; });
+        var tk = far[Math.floor(Math.random() * Math.max(1, Math.ceil(far.length * 0.4)))];
+        var go = [];
+        for (var k = tk; k; k = prev[k]) { var pp = k.split(','); go.unshift([+pp[0] + 0.5, +pp[1] + 0.5]); }
+        // たてものの ふちから でて、ふちへ かえる
+        var first = go[0], bx = clamp(first[0], d.x + 0.3, d.x + d.w - 0.3), by = clamp(first[1], d.y + 0.3, d.y + d.h - 0.3);
+        var door = [bx, by];
+        var back = go.slice(0, -1).reverse();
+        return [door].concat(go, back, [door]);
+      }
+      // path の いち（0〜path.length-1 の すうじ）→ ばしょ・むき（ひだりがわに よせる）
+      function roadCarPos(d) {
+        var P = d.path, i = clamp(Math.floor(d.pos), 0, P.length - 2), f = clamp(d.pos - i, 0, 1);
+        var a = P[i], b = P[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+        var off = (i === 0 || i === P.length - 2) ? 0 : 0.17;
+        return { x: a[0] + dx * f + dy / len * off, y: a[1] + dy * f - dx / len * off, ang: Math.atan2(dy, dx), out: i === 0 || i === P.length - 2 };
+      }
+      function crossingOnAt(k) { for (var i = 0; i < crossings.length; i++) if (crossings[i].k === k) return crossings[i].on || crossings[i].arm > 0.1; return false; }
+      function updateRoadCar(d, now) {
+        var dt = Math.min(0.1, (now - d.last) / 1000); d.last = now;
+        if (buildMode) return true;
+        var P = d.path, end = P.length - 1;
+        if (!P || P.length < 2) return false;
+        d.pos = clamp(d.pos, 0, end);
+        // でる ときと もどる ときは ゆっくり
+        var sp = CAR_SPEED * (d.pos < 1 || d.pos > end - 1 ? 0.5 : 1), np = d.pos + sp * dt;
+        // この さきの ふみきり： しゃだんきが おりて いたら てまえ（まんなかの 0.75マス まえ）で まつ
+        var stopAt = null;
+        for (var j = Math.ceil(d.pos); j <= Math.min(end, Math.ceil(np) + 1); j++) {
+          var c = P[j], ck = key(Math.floor(c[0]), Math.floor(c[1]));
+          if (!rails[ck] || !roads[ck]) continue;
+          if (d.pos > j - 0.72) continue; // もう わたりはじめた
+          if (crossingOnAt(ck)) { stopAt = j - 0.75; break; }
+        }
+        if (stopAt !== null && np >= stopAt) {
+          np = Math.max(d.pos, stopAt);
+          d.waitT = (d.waitT || 0) + dt;
+          // でんしゃが つづけて きて なかなか あかない ときは、いきの とちゅうなら ひきかえす。かえりで ずっと まつ ときは おわり
+          if (d.waitT > 10 && d.pos < end / 2) { d.pos = end - d.pos; d.waiting = false; d.waitT = 0; return true; }
+          if (d.waitT > 20) return false;
+          if (!d.waiting) { d.waiting = true; var wi = soundPos(P[Math.round(stopAt)][0] - 0.5, P[Math.round(stopAt)][1] - 0.5); wi.kind = d.kind; notifySound('car-wait', wi); }
+        } else if (d.waiting) { d.waiting = false; d.waitT = 0; var gi = soundPos(roadCarPos(d).x - 0.5, roadCarPos(d).y - 0.5); gi.kind = d.kind; notifySound('car-go', gi); }
+        d.pos = Math.min(end, np);
+        return d.pos < end && now - d.t0 < 90000;
       }
       // たてものの まわり（0.35マス そと）を まわる みち。かえり値： マス座標と すすむ むき
       function dispatchPos(d, f) {
@@ -9564,8 +9640,9 @@
       function easeDispatch(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
       function updateDispatches(now) {
         dispatches = dispatches.filter(function (d) {
-          if (now - d.t0 < DISPATCH_MS) return true;
+          if (d.road ? updateRoadCar(d, now) : now - d.t0 < DISPATCH_MS) return true;
           if (buildings[d.bkey]) showAdvice(d.x + (d.w - 1) / 2, d.y, SERVICE[d.kind].done, 'info');
+          var ei = soundPos(d.x + d.w / 2 - 0.5, d.y + d.h / 2 - 0.5); ei.kind = d.kind; notifySound('dispatch-end', ei);
           return false;
         });
         // はしっている あいだは ときどき じぶんで しゅつどう
@@ -9600,7 +9677,7 @@
       }
       function drawDispatches(g, ts, now, lightsOnly) {
         dispatches.forEach(function (d) {
-          var f = Math.min(1, (now - d.t0) / DISPATCH_MS), pos = dispatchPos(d, easeDispatch(f));
+          var pos = d.road ? roadCarPos(d) : dispatchPos(d, easeDispatch(Math.min(1, (now - d.t0) / DISPATCH_MS)));
           var px = (pos.x - cam.x) * ts, py = (pos.y - cam.y) * ts;
           if (px < -ts * 2 || py < -ts * 2 || px > viewW + ts * 2 || py > viewH + ts * 2) return;
           if (lightsOnly) {
