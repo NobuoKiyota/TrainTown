@@ -2919,6 +2919,60 @@
       }
       // タップした マスを ふくむ 置き方の なかから いちばん よい ものを えらぶ（入らなければ null）。
       // えきは せんろに そう むきを 自動で えらぶ。ほかの たてものも 入らない むきなら 90° まわして ためす
+      // じどうで たった たてもの（auto）を ないものと して かんがえる（しせつを おく ときの ひっこし よう）
+      function withoutAutoBuildings(fn) {
+        var keep = bldMap; bldMap = {};
+        for (var k in buildings) {
+          var b = buildings[k]; if (b.auto) continue;
+          var p = k.split(','), s = bSize(b);
+          for (var yy = +p[1]; yy < +p[1] + s.h; yy++) for (var xx = +p[0]; xx < +p[0] + s.w; xx++) bldMap[key(xx, yy)] = k;
+        }
+        try { return fn(); } finally { bldMap = keep; }
+      }
+      // fp に かさなる じどうの たてもの（キー）
+      function autoUnder(fp, ignoreKey) {
+        var hit = {};
+        for (var yy = fp.y; yy < fp.y + fp.h; yy++) for (var xx = fp.x; xx < fp.x + fp.w; xx++) {
+          var k = bldMap[key(xx, yy)];
+          if (k && k !== ignoreKey && buildings[k] && buildings[k].auto) hit[k] = 1;
+        }
+        return Object.keys(hit);
+      }
+      // ふつうに おけない ときは、じどうの いえを どかせば おけるか しらべる。{fp, evict}
+      function chooseFootprintEvict(kind, x, y, ignoreKey) {
+        var fp = chooseFootprint(kind, x, y, ignoreKey);
+        if (fp) return { fp: fp, evict: [] };
+        fp = withoutAutoBuildings(function () { return chooseFootprint(kind, x, y, ignoreKey); });
+        return fp ? { fp: fp, evict: autoUnder(fp, ignoreKey) } : null;
+      }
+      function takeEvicted(keys) { return keys.map(function (k) { var b = buildings[k]; delete buildings[k]; return { k: k, b: b }; }); }
+      // どかした いえを みちぞいの べつの ばしょへ ひっこし（🚚）。ばしょが なければ となりの まちへ（きえる）
+      function relocateEvicted(list) {
+        if (!list.length) return;
+        rebuildBldMap();
+        list.forEach(function (it) {
+          var op = it.k.split(','), os = bSize(it.b);
+          addFloat(+op[0] + (os.w - 1) / 2, +op[1] + (os.h - 1) / 2, '🚚', '#ff8a3d');
+          var spot = findAutoSpot(it.b.kind);
+          if (!spot) return;
+          var nb = {}; for (var f in it.b) nb[f] = it.b[f];
+          nb.w = spot.w; nb.h = spot.h;
+          buildings[key(spot.x, spot.y)] = nb;
+          rebuildBldMap();
+          addFloat(spot.x + (spot.w - 1) / 2, spot.y + (spot.h - 1) / 2, '🏠', '#4361ee');
+        });
+        tone(392, 0.08, 'triangle', 0.08); tone(523, 0.1, 'triangle', 0.08, 0.1);
+      }
+      function findAutoSpot(kind) {
+        var cand = [];
+        roadStations().forEach(function (s) { roadSideCells(s).forEach(function (c) { cand.push(c); }); });
+        for (var i = cand.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), tmp = cand[i]; cand[i] = cand[j]; cand[j] = tmp; }
+        for (var n = 0; n < Math.min(cand.length, 80); n++) {
+          var fp = chooseFootprint(kind, cand[n][0], cand[n][1], null);
+          if (fp && !fpOnRoad(fp) && fpTouchesRoad(fp) && !nearRail(fp.x, fp.y, fp.w, fp.h)) return fp;
+        }
+        return null;
+      }
       function chooseFootprint(kind, tx, ty, ignoreKey) {
         var s = baseSize(kind), orients = s.w === s.h ? [[s.w, s.h]] : [[s.w, s.h], [s.h, s.w]];
         var best = null;
@@ -8141,8 +8195,9 @@
             return;
           }
           // おく： タップした マスを ふくむ いちばん よい むき・ばしょ（えきは せんろに そう）
-          var mfp = chooseFootprint(movingB, x, y, null);
+          var mce = chooseFootprintEvict(movingB, x, y, null), mfp = mce && mce.fp;
           if (!mfp) { showAdvice(x, y, placeAdvice(movingB, x, y, null).text, 'ng'); return; }
+          var mEvicted = takeEvicted(mce.evict);
           var madv2 = placeAdvice(movingB, x, y, null);
           var placed = { kind: movingB, w: mfp.w, h: mfp.h };
           if (movingName) placed.name = movingName;
@@ -8150,6 +8205,7 @@
           if (movingExtra) { if (typeof movingExtra.uc === 'number') placed.uc = movingExtra.uc; if (movingExtra.auto) placed.auto = 1; if (movingExtra.turnFor) placed.turnFor = movingExtra.turnFor; }
           buildings[key(mfp.x, mfp.y)] = placed;
           rebuildBldMap();
+          relocateEvicted(mEvicted);
           var movedStation = isStationKind(movingB);
           movingB = null; moveOrigin = null; movingName = null; movingV = null;
           sndPlace(); saveSoon();
@@ -8160,15 +8216,17 @@
         if (tool.indexOf('b:') === 0) {
           if (isDrag) return;
           var kind = tool.slice(2);
-          var bfp = chooseFootprint(kind, x, y, null);
+          var bce = chooseFootprintEvict(kind, x, y, null), bfp = bce && bce.fp;
           if (!bfp) { showAdvice(x, y, placeAdvice(kind, x, y, null).text, 'ng'); return; }
           if (kind === 'garage' && garageCount() >= GARAGE_MAX) { showAdvice(x, y, '🚃 しゃこは ' + GARAGE_MAX + 'つまでだよ', 'ng'); tone(300, 0.1, 'sine', 0.1); return; }
           var badv = placeAdvice(kind, x, y, null);
           if (!canPay(COSTS[kind])) { cantMsg(COSTS[kind], { x: x, y: y }); return; }
           pay(COSTS[kind]);
+          var evicted = takeEvicted(bce.evict);
           buildings[key(bfp.x, bfp.y)] = { kind: kind, w: bfp.w, h: bfp.h, v: nextBuildV };
           nextBuildV = rollV();
           rebuildBldMap();
+          relocateEvicted(evicted);
           sndBuy();
           var popGain = POP[kind] || 0, fcx = bfp.x + (bfp.w - 1) / 2, fcy = bfp.y + (bfp.h - 1) / 2;
           if (popGain > 0) addFloat(fcx, fcy, '👥+' + popGain + 'にん', '#4361ee');
@@ -9539,6 +9597,7 @@
         // みちに めんして いれば、みちを はしって とおくまで いって もどる（なければ いままでどおり たてものの まわりを 1しゅう）
         var rp = roadRouteFrom(d0);
         if (rp) { d0.road = true; d0.path = rp; d0.pos = 0; d0.last = d0.t0; }
+        else if (ringHasRail(d0)) d0.peek = peekSide(d0);
         dispatches.push(d0);
         var dc = soundPos(+p[0] + sz.w / 2, +p[1] + sz.h / 2);
         if (!auto || dc.visible) sirenSound(b.kind);
@@ -9562,7 +9621,13 @@
           var inX = xx >= d.x && xx < d.x + d.w, inY = yy >= d.y && yy < d.y + d.h;
           if (inX !== inY && roads[key(xx, yy)]) starts.push([xx, yy]);
         }
-        if (!starts.length) return null;
+        // みちに めんして いなくても、5マス いないの くさはらを とおって みちへ でられれば でる
+        var lead = [];
+        if (!starts.length) {
+          var link = linkToRoad(d);
+          if (!link) return null;
+          lead = link.cells; starts = [link.road];
+        }
         var s0 = starts[Math.floor(Math.random() * starts.length)];
         // みちの うえを ひろがって しらべる（BFS）
         var prev = {}, dist = {}, q2 = [s0], sk = key(s0[0], s0[1]), far = [];
@@ -9584,10 +9649,34 @@
         var go = [];
         for (var k = tk; k; k = prev[k]) { var pp = k.split(','); go.unshift([+pp[0] + 0.5, +pp[1] + 0.5]); }
         // たてものの ふちから でて、ふちへ かえる
+        go = lead.map(function (c) { return [c[0] + 0.5, c[1] + 0.5]; }).concat(go);
         var first = go[0], bx = clamp(first[0], d.x + 0.3, d.x + d.w - 0.3), by = clamp(first[1], d.y + 0.3, d.y + d.h - 0.3);
         var door = [bx, by];
         var back = go.slice(0, -1).reverse();
         return [door].concat(go, back, [door]);
+      }
+      // たてものの まわりの あいた マスから、くさはらを とおって いちばん ちかい みちへ（せんろ・たてもの・みずは とおらない）
+      function linkToRoad(d) {
+        var q3 = [], prev = {}, depth = {};
+        for (var yy = d.y - 1; yy <= d.y + d.h; yy++) for (var xx = d.x - 1; xx <= d.x + d.w; xx++) {
+          var inX = xx >= d.x && xx < d.x + d.w, inY = yy >= d.y && yy < d.y + d.h;
+          if (inX === inY || !cellFreeFor(xx, yy, null)) continue;
+          var k0 = key(xx, yy); depth[k0] = 1; prev[k0] = null; q3.push([xx, yy]);
+        }
+        for (var i = 0; i < q3.length; i++) {
+          var c = q3[i], ck = key(c[0], c[1]);
+          for (var dd = 0; dd < 4; dd++) {
+            var nx = c[0] + DX[dd], ny = c[1] + DY[dd], nk = key(nx, ny);
+            if (roads[nk] && !rails[nk]) {
+              var cells = [];
+              for (var k = ck; k; k = prev[k]) { var pp = k.split(','); cells.unshift([+pp[0], +pp[1]]); }
+              return { cells: cells, road: [nx, ny] };
+            }
+            if (depth[nk] !== undefined || depth[ck] >= 5 || !cellFreeFor(nx, ny, null)) continue;
+            depth[nk] = depth[ck] + 1; prev[nk] = ck; q3.push([nx, ny]);
+          }
+        }
+        return null;
       }
       // path の いち（0〜path.length-1 の すうじ）→ ばしょ・むき（ひだりがわに よせる）
       function roadCarPos(d) {
@@ -9625,7 +9714,36 @@
         return d.pos < end && now - d.t0 < 90000;
       }
       // たてものの まわり（0.35マス そと）を まわる みち。かえり値： マス座標と すすむ むき
+      // たてものの まわり 1マスに せんろが あるか（あると 1しゅう すると せんろの うえを はしって しまう）
+      function ringHasRail(d) {
+        for (var yy = d.y - 1; yy <= d.y + d.h; yy++) for (var xx = d.x - 1; xx <= d.x + d.w; xx++) {
+          var inside = xx >= d.x && xx < d.x + d.w && yy >= d.y && yy < d.y + d.h;
+          if (!inside && rails[key(xx, yy)]) return true;
+        }
+        return false;
+      }
+      // せんろの ない がわ（したを いちばんに）。どこも だめなら -1（その ばで ランプだけ）
+      function peekSide(d) {
+        var order = [1, 0, 2, 3];
+        for (var i = 0; i < order.length; i++) {
+          var s = order[i], ok = true;
+          var cells = s === 1 || s === 3 ? d.w : d.h;
+          for (var c = 0; c < cells && ok; c++) {
+            var xx = s === 0 ? d.x + d.w : s === 2 ? d.x - 1 : d.x + c, yy = s === 1 ? d.y + d.h : s === 3 ? d.y - 1 : d.y + c;
+            if (rails[key(xx, yy)] || terrAt(xx, yy) === 'W') ok = false;
+          }
+          if (ok) return s;
+        }
+        return -1;
+      }
       function dispatchPos(d, f) {
+        if (d.peek !== undefined) {
+          // ちょっと でて、とまって、もどる（せんろの ない がわへ）
+          var s = d.peek < 0 ? 1 : d.peek, ex = s === 0 ? d.x + d.w : s === 2 ? d.x : d.x + d.w / 2, ey = s === 1 ? d.y + d.h : s === 3 ? d.y : d.y + d.h / 2;
+          var reach = d.peek < 0 ? 0 : 0.55, k = f < 0.3 ? f / 0.3 : f < 0.7 ? 1 : (1 - f) / 0.3;
+          var inset = 0.25;
+          return { x: ex - DX[s] * inset + DX[s] * (reach + inset) * k, y: ey - DY[s] * inset + DY[s] * (reach + inset) * k, ang: Math.atan2(DY[s], DX[s]), out: k < 0.5 };
+        }
         var o = 0.35, L = d.x - o, R = d.x + d.w + o, T = d.y - o, B = d.y + d.h + o, cx = d.x + d.w / 2;
         var pts = [[cx, d.y + d.h - 0.15], [cx, B], [R, B], [R, T], [L, T], [L, B], [cx, B], [cx, d.y + d.h - 0.15]];
         var segs = [], tot = 0;
@@ -9658,24 +9776,77 @@
         }
       }
       // くるまの え（よこから みた かたち。すすむ むきに まわす。ひだりむきは うえしたを かえして やねを うえに）
-      function drawServiceCar(g, kind, ts, now) {
-        var st = SERVICE[kind], L = ts * 0.78, H = ts * 0.3;
-        g.fillStyle = 'rgba(0,0,0,0.22)'; roundRectPath(g, -L / 2 + ts * 0.03, -H / 2 + ts * 0.05, L, H, H * 0.3); g.fill();
-        g.fillStyle = st.body; roundRectPath(g, -L / 2, -H / 2, L, H, H * 0.3); g.fill();
-        g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = Math.max(1, ts * 0.02); g.stroke();
-        if (kind === 'police') { g.fillStyle = '#23272b'; g.fillRect(-L * 0.5 + H * 0.15, 0, L - H * 0.3, H * 0.5 - ts * 0.01); }
-        if (kind === 'hospital') { g.fillStyle = '#e63946'; g.fillRect(-L / 2, -H * 0.05, L, H * 0.16); }
-        if (kind === 'fire') {
-          g.strokeStyle = '#d7dde2'; g.lineWidth = Math.max(1, ts * 0.025);
-          g.beginPath(); g.moveTo(-L * 0.42, -H * 0.18); g.lineTo(L * 0.12, -H * 0.18); g.moveTo(-L * 0.42, H * 0.12); g.lineTo(L * 0.12, H * 0.12);
-          for (var r = 0; r < 5; r++) { var rx = -L * 0.42 + r * L * 0.135; g.moveTo(rx, -H * 0.18); g.lineTo(rx, H * 0.12); }
-          g.stroke();
-        }
-        // まえの まど
-        g.fillStyle = '#cfe9f7'; roundRectPath(g, L * 0.2, -H * 0.34, L * 0.22, H * 0.68, H * 0.16); g.fill();
-        // ランプ（こうごに ひかる）
+      // くるまを うえから みた え（+x が まえ）。かげ → タイヤ → くるまの からだ → やね・まど → ライト の じゅん
+      function topCarBase(g, ts, L, Wd, body, outline) {
+        g.fillStyle = 'rgba(0,0,0,0.25)'; roundRectPath(g, -L / 2 + ts * 0.035, -Wd / 2 + ts * 0.06, L, Wd, Wd * 0.32); g.fill();
+        g.fillStyle = '#26292d';
+        [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sy) {
+          roundRectPath(g, sx * L * 0.3 - ts * 0.065, sy * Wd / 2 - ts * 0.035, ts * 0.13, ts * 0.07, ts * 0.02); g.fill();
+        }); });
+        g.fillStyle = body; roundRectPath(g, -L / 2, -Wd / 2, L, Wd, Wd * 0.32); g.fill();
+        g.strokeStyle = outline; g.lineWidth = Math.max(1, ts * 0.022); g.stroke();
+      }
+      function topCarLights(g, ts, L, Wd) {
+        g.fillStyle = '#fff6c8';
+        [-1, 1].forEach(function (sy) { roundRectPath(g, L / 2 - ts * 0.05, sy * Wd * 0.3 - ts * 0.03, ts * 0.04, ts * 0.06, ts * 0.015); g.fill(); });
+        g.fillStyle = '#e63946';
+        [-1, 1].forEach(function (sy) { roundRectPath(g, -L / 2 + ts * 0.01, sy * Wd * 0.3 - ts * 0.03, ts * 0.035, ts * 0.06, ts * 0.015); g.fill(); });
+      }
+      // まえの まど（やねの まえ）と うしろの まど
+      function topCarGlass(g, ts, fx, bx, Wd) {
+        g.fillStyle = '#35546e';
+        g.beginPath(); g.moveTo(fx, -Wd * 0.36); g.lineTo(fx + ts * 0.09, -Wd * 0.3); g.lineTo(fx + ts * 0.09, Wd * 0.3); g.lineTo(fx, Wd * 0.36); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(fx + ts * 0.02, -Wd * 0.24, ts * 0.02, Wd * 0.2);
+        g.fillStyle = '#35546e';
+        g.beginPath(); g.moveTo(bx, -Wd * 0.34); g.lineTo(bx - ts * 0.06, -Wd * 0.28); g.lineTo(bx - ts * 0.06, Wd * 0.28); g.lineTo(bx, Wd * 0.34); g.closePath(); g.fill();
+      }
+      // やねの ランプ（こうごに ひかる。ひかって いる ほうは まわりも ぼんやり）
+      function topLightBar(g, ts, x, Wd, cols, now) {
         var on = Math.floor(now / 180) % 2;
-        g.fillStyle = st.light[on]; roundRectPath(g, L * 0.02, -H * 0.2, L * 0.13, H * 0.4, H * 0.1); g.fill();
+        g.fillStyle = '#2b2f33'; roundRectPath(g, x - ts * 0.045, -Wd * 0.34, ts * 0.09, Wd * 0.68, ts * 0.03); g.fill();
+        [[-1, cols[0], on === 0], [1, cols[1], on === 1]].forEach(function (lp) {
+          var yy = lp[0] * Wd * 0.17;
+          if (lp[2]) { g.fillStyle = lp[1] + '55'; g.beginPath(); g.arc(x, yy, ts * 0.13, 0, 7); g.fill(); }
+          g.fillStyle = lp[2] ? lp[1] : 'rgba(255,255,255,0.35)';
+          roundRectPath(g, x - ts * 0.035, yy - Wd * 0.13, ts * 0.07, Wd * 0.26, ts * 0.02); g.fill();
+        });
+      }
+      function drawServiceCar(g, kind, ts, now) {
+        var st = SERVICE[kind];
+        if (kind === 'fire') {
+          // しょうぼうしゃ： ながい あかい くるま。まえに うんてんせき、うしろに はしご
+          var L = ts * 1.0, Wd = ts * 0.4;
+          topCarBase(g, ts, L, Wd, '#e63946', '#a8202c');
+          g.fillStyle = '#ffffff'; g.fillRect(-L * 0.46, -Wd * 0.5, L * 0.9, ts * 0.025); g.fillRect(-L * 0.46, Wd * 0.5 - ts * 0.025, L * 0.9, ts * 0.025);
+          g.fillStyle = '#f0525e'; roundRectPath(g, L * 0.14, -Wd * 0.4, L * 0.2, Wd * 0.8, ts * 0.05); g.fill();
+          topCarGlass(g, ts, L * 0.34, L * 0.15, Wd);
+          // はしご
+          g.strokeStyle = '#d7dde2'; g.lineWidth = Math.max(1.2, ts * 0.03);
+          g.beginPath(); g.moveTo(-L * 0.44, -Wd * 0.2); g.lineTo(L * 0.08, -Wd * 0.2); g.moveTo(-L * 0.44, Wd * 0.2); g.lineTo(L * 0.08, Wd * 0.2);
+          for (var r = 0; r < 7; r++) { var rx = -L * 0.44 + r * L * 0.087; g.moveTo(rx, -Wd * 0.2); g.lineTo(rx, Wd * 0.2); }
+          g.stroke();
+          topLightBar(g, ts, L * 0.22, Wd, st.light, now);
+          topCarLights(g, ts, L, Wd);
+        } else if (kind === 'hospital') {
+          // きゅうきゅうしゃ： しろい はこがた。よこに あかい せん、やねに あかい じゅうじ
+          var L2 = ts * 0.92, W2 = ts * 0.4;
+          topCarBase(g, ts, L2, W2, '#ffffff', '#9aa5ae');
+          g.fillStyle = '#e63946'; g.fillRect(-L2 * 0.46, -W2 * 0.5, L2 * 0.9, ts * 0.04); g.fillRect(-L2 * 0.46, W2 * 0.5 - ts * 0.04, L2 * 0.9, ts * 0.04);
+          topCarGlass(g, ts, L2 * 0.33, L2 * 0.24, W2);
+          g.fillStyle = '#f1f4f6'; roundRectPath(g, -L2 * 0.44, -W2 * 0.38, L2 * 0.62, W2 * 0.76, ts * 0.05); g.fill();
+          g.fillStyle = '#e63946'; g.fillRect(-L2 * 0.17 - ts * 0.03, -ts * 0.1, ts * 0.06, ts * 0.2); g.fillRect(-L2 * 0.17 - ts * 0.1, -ts * 0.03, ts * 0.2, ts * 0.06);
+          topLightBar(g, ts, L2 * 0.24, W2, st.light, now);
+          topCarLights(g, ts, L2, W2);
+        } else {
+          // パトカー： まえと うしろが くろ、まんなかと やねが しろ
+          var L3 = ts * 0.82, W3 = ts * 0.36;
+          topCarBase(g, ts, L3, W3, '#1f2328', '#0d0f11');
+          g.fillStyle = '#ffffff'; g.fillRect(-L3 * 0.26, -W3 * 0.5 + ts * 0.01, L3 * 0.5, W3 - ts * 0.02);
+          topCarGlass(g, ts, L3 * 0.16, -L3 * 0.2, W3);
+          g.fillStyle = '#ffffff'; roundRectPath(g, -L3 * 0.2, -W3 * 0.36, L3 * 0.36, W3 * 0.72, ts * 0.05); g.fill();
+          topLightBar(g, ts, -L3 * 0.02, W3, st.light, now);
+          topCarLights(g, ts, L3, W3);
+        }
       }
       /* ---------- 🚌 バス： みちが ある えきに 1だいずつ。えきまえの バスてい から、つながった みちの とおくまで いって もどる ----------
          バスていで 3びょう とまって、また でる。ふみきりでは はたらく くるまと おなじに まつ。
@@ -9712,16 +9883,21 @@
           if (!updateRoadCar(bs, now)) { bs.stop = bs.path[bs.path.length - 1]; bs.path = null; bs.dwell = BUS_DWELL; }
         });
       }
+      // バス（うえから）： いろの からだ、よこに まどの ならび、しろい やねに エアコン、まえに おおきな まど
       function drawBus(g, col, ts) {
-        var L = ts * 0.98, H = ts * 0.36;
-        g.fillStyle = 'rgba(0,0,0,0.22)'; roundRectPath(g, -L / 2 + ts * 0.03, -H / 2 + ts * 0.05, L, H, H * 0.28); g.fill();
-        g.fillStyle = col; roundRectPath(g, -L / 2, -H / 2, L, H, H * 0.28); g.fill();
-        g.strokeStyle = 'rgba(0,0,0,0.28)'; g.lineWidth = Math.max(1, ts * 0.02); g.stroke();
-        // よこの まど（うえから みて やねの まわり）と まえの まど
-        g.fillStyle = '#ffffff'; roundRectPath(g, -L * 0.42, -H * 0.24, L * 0.7, H * 0.48, H * 0.14); g.fill();
-        g.fillStyle = '#cfe9f7'; roundRectPath(g, L * 0.32, -H * 0.36, L * 0.12, H * 0.72, H * 0.12); g.fill();
-        g.fillStyle = 'rgba(0,0,0,0.12)';
-        for (var i = 0; i < 4; i++) g.fillRect(-L * 0.42 + L * 0.175 * (i + 1) - ts * 0.01, -H * 0.24, ts * 0.02, H * 0.48);
+        var L = ts * 1.18, Wd = ts * 0.42;
+        topCarBase(g, ts, L, Wd, col, 'rgba(0,0,0,0.35)');
+        g.fillStyle = '#35546e';
+        [-1, 1].forEach(function (sy) {
+          for (var i = 0; i < 6; i++) { var wx = -L * 0.4 + i * L * 0.13; g.fillRect(wx, sy > 0 ? Wd * 0.5 - ts * 0.075 : -Wd * 0.5 + ts * 0.025, L * 0.11, ts * 0.05); }
+        });
+        g.fillStyle = '#f4f6f8'; roundRectPath(g, -L * 0.43, -Wd * 0.3, L * 0.8, Wd * 0.6, ts * 0.05); g.fill();
+        g.fillStyle = '#cdd5dc'; roundRectPath(g, -L * 0.3, -Wd * 0.2, L * 0.18, Wd * 0.4, ts * 0.03); g.fill();
+        roundRectPath(g, L * 0.0, -Wd * 0.2, L * 0.14, Wd * 0.4, ts * 0.03); g.fill();
+        g.fillStyle = '#35546e'; roundRectPath(g, L * 0.39, -Wd * 0.42, ts * 0.08, Wd * 0.84, ts * 0.03); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(L * 0.4, -Wd * 0.3, ts * 0.02, Wd * 0.22);
+        g.fillStyle = '#ffb703'; g.fillRect(L * 0.32, -Wd * 0.2, ts * 0.04, Wd * 0.4);
+        topCarLights(g, ts, L, Wd);
       }
       function drawBuses(g, ts, now) {
         buses.forEach(function (bs) {
