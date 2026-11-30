@@ -5232,6 +5232,8 @@
           g.save();
           g.globalAlpha *= c.a;
           g.translate(c.x, c.y + bounce); g.rotate(c.ang);
+          // 左むきに はしるときは そのまま まわすと さかさまに なるので、上下を はんてんして やねを 上に たもつ
+          if (Math.cos(c.ang) < -1e-6) g.scale(1, -1);
           // ほろ（つなぎめ）は となりの しゃりょうとの あいだに、それぞれの しゃりょうに 半分ずつ くっつける。
           // しゃりょうと いっしょに まがるので、カーブでも へんな うごきに ならない
           var gapHalf = (CAR_DIST / TILE * ts - Lc) / 2 + ts * 0.02;
