@@ -3677,8 +3677,9 @@
 
       /* ---------- ほぞん ---------- */
       var SAVE_KEY = 'densha-course-v3';
+      var demoMode = false; // デモ（たてもの いちらん）の あいだは なにも ほぞんしない
       function save() {
-        if (tut) return; // れんしゅう中は ほんとうの セーブに かきこまない
+        if (tut || demoMode) return; // れんしゅう中は ほんとうの セーブに かきこまない
         try {
           var data = {
             terrain: terrain.map(function (r) { return r.join(''); }),
@@ -3695,7 +3696,7 @@
       }
       var saveTimer = null;
       var saveDirty = false; // 編集が あって まだ フィードバックして いないか（定期ほぞんで 表示が チカチカしないように）
-      function saveSoon() { if (typeof autoRecMark === 'function') autoRecMark(); saveDirty = true; if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
+      function saveSoon() { if (demoMode) return; if (typeof autoRecMark === 'function') autoRecMark(); saveDirty = true; if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
       // まっている ほぞんを いますぐ 実行する（画面きりかえ・アプリを とじる ときに デザインを のこすため）
       function flushSave() {
         if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
@@ -4501,7 +4502,7 @@
          つみあげ（しゅつどう・かせいだ おかね など）は localStorage `densha-stats-v1`。スタンプは `densha-stamps-v1` に `m_<id>`。れんしゅう中は かぞえない */
       var STATS_KEY = 'densha-stats-v1', pstats = {}, statsDirty = false, statsTick = 0;
       try { pstats = JSON.parse(localStorage.getItem(STATS_KEY)) || {}; } catch (e) { pstats = {}; }
-      function statBump(k, n) { if (tut) return; pstats[k] = (pstats[k] || 0) + (n === undefined ? 1 : n); statsDirty = true; }
+      function statBump(k, n) { if (tut || demoMode) return; pstats[k] = (pstats[k] || 0) + (n === undefined ? 1 : n); statsDirty = true; }
       function townStats() {
         var t = { house: 0, tower: 0, shop: 0, station: 0, garage: 0, ferris: 0, park: 0, school: 0, service: 0, busstop: 0, bridge: 0 }, k;
         var SHOPS = ['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen', 'super'];
@@ -7391,7 +7392,37 @@
         return r;
       }
       // ほかの スクリプト（おとの がわ）から よめる じょうほう
+      /* ---------- 🎬 デモ： ぜんぶの たてものを マップに ならべて みせる（おとな・かくにん よう） ----------
+         コンソールで densha.demo()、または index.html?demo=1。ほぞんは しない（ページを ひらきなおすと もとの まちに もどる） */
+      function demoTown() {
+        demoMode = true;
+        if (buildMode) exitBuild();
+        document.querySelectorAll('.modal-bg').forEach(function (m) { m.hidden = true; });
+        genMap(64, 'plain');
+        rails = {}; roads = {}; buildings = {}; decor = {}; flora = {}; workers = []; mines = []; mineMap = {}; dozerJobs = []; buses = [];
+        var kinds = albumKinds().filter(function (k) { return k[0] !== 'station' && k[0] !== 'station_big'; }), items = [], DD = (window.DENSHA_DESIGNS && window.DENSHA_DESIGNS.buildings) || {};
+        kinds.forEach(function (k) {
+          var bs = baseSize(k[0]), n = (DD[k[0]] || []).filter(function (d) { return d.on !== false && d.w === bs.w && d.h === bs.h && d.shapes && d.shapes.length; }).length || 1;
+          for (var i = 0; i < Math.min(n, 4); i++) items.push({ kind: k[0], w: bs.w, h: bs.h, v: (i + 0.5) / n });
+        });
+        var x = 6, y = 8, rowH = 0, placed = 0;
+        items.forEach(function (it) {
+          if (x + it.w > 56) { for (var rx = 5; rx < 57; rx++) roads[key(rx, y + rowH)] = 1; x = 6; y += rowH + 3; rowH = 0; }
+          for (var yy = 0; yy < it.h; yy++) for (var xx = 0; xx < it.w; xx++) { var ck = key(x + xx, y + yy); if (terrAt(x + xx, y + yy) !== '.') terrain[y + yy][x + xx] = '.'; }
+          buildings[key(x, y)] = { kind: it.kind, w: it.w, h: it.h, v: it.v };
+          rowH = Math.max(rowH, it.h); x += it.w + 1; placed++;
+        });
+        for (var rx2 = 5; rx2 < 57; rx2++) roads[key(rx2, y + rowH)] = 1;
+        for (var cy = 5; cy <= y + rowH; cy++) for (var cx = 5; cx < 57; cx++) { var tk = key(cx, cy); if (terrain[cy][cx] !== '.') terrain[cy][cx] = '.'; }
+        rebuildBldMap();
+        money = 99999; wood = stone = iron = 999; gameSec = 240; snowCover = 0; autoGrow = false; running = true;
+        try { syncRunBtn(); } catch (e) {}
+        cam.x = 4; cam.y = 5; setZoom(0.75);
+        toast('🎬 デモ： ' + placed + 'こ ならべたよ（ほぞんしないよ）');
+        return placed;
+      }
       window.densha = {
+        demo: demoTown,
         cameraCenter: function () { var ts = TILE * cam.zoom; return { x: cam.x + viewW / ts / 2, y: cam.y + viewH / ts / 2, zoom: cam.zoom, mapVisible: !document.getElementById('mapView').hidden }; },
         activeCrossings: function () { return crossings.filter(function (c) { return c.on; }).map(function (c) { var i = soundPos(c.x, c.y); i.id = c.k; return i; }); },
         // おとな・かいはつ よう： わかれみちと でんしゃの はしりかたの まとめ（コンソールに ひょうも だす）
@@ -13473,6 +13504,7 @@
         requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
+      if (/[?&]demo=1/.test(location.search)) setTimeout(function () { try { demoTown(); } catch (e) { console.error(e); } }, 400);
     </script>
   </body>
 </html>
