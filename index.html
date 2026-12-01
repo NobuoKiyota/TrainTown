@@ -2810,6 +2810,7 @@
       var roads = {};        // "x,y" -> 1（みち。🏗️まちで じどうで のびる）
       var ROAD_EVERY = 3, ROAD_GAP = 4, ROAD_MAX = 900, roadTick = 0, roadTidyAt = 0;
       var buildings = {};    // "x,y" -> {kind}
+      var flora = {};        // しぜんに はえた 花（"x,y" -> {c:いろ, t:はえた ゲームびょう}）。たてものや せんろが のると きえる。ほぞんする
       var decor = {};        // "x,y" -> {kind:'tree'|'pine'|'sakura'|'rock'|'rock_big'}
       var landmarks = [];    // {kind:'torii'|'castle'|'tower',x,y,w,h} かんこう めいしょ（固定）
       var landmarkMap = {};  // "x,y" -> landmark
@@ -3145,7 +3146,7 @@
           terrain.push(new Array(COLS).fill('.'));
           growth.push(new Array(COLS).fill(0));
         }
-        rails = {}; buildings = {}; bldMap = {}; decor = {}; workers = []; mines = []; mineMap = {}; dozerJobs = [];
+        rails = {}; buildings = {}; bldMap = {}; decor = {}; flora = {}; workers = []; mines = []; mineMap = {}; dozerJobs = [];
         function blob(cx, cy, r, ch) {
           for (var yy = -r; yy <= r; yy++) for (var xx = -r; xx <= r; xx++) {
             if (xx * xx + yy * yy <= r * r + Math.random() * 2) {
@@ -3682,7 +3683,7 @@
           var data = {
             terrain: terrain.map(function (r) { return r.join(''); }),
             growth: growth.map(function (r) { return r.map(function (v) { return Math.round(v * 20); }).join(','); }),
-            rails: rails, roads: roads, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
+            rails: rails, roads: roads, buildings: buildings, decor: decor, flora: flora, landmarks: landmarks, mines: mines, workers: workers,
             trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored, sw: t.sw && Object.keys(t.sw).length ? t.sw : undefined, pos: trainPosData(t), tid: t.tid }; }),
             autoGrow: autoGrow, guide: guideOn, swAuto: 1, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
             cam: { x: cam.x, y: cam.y, zoom: cam.zoom }, gt: Math.floor(gameSec), at: Date.now()
@@ -3731,7 +3732,7 @@
           terrain = d.terrain.map(function (r) { return r.split(''); });
           growth = (d.growth || []).map(function (r) { return r.split(',').map(function (v) { return (+v) / 20; }); });
           while (growth.length < ROWS) growth.push(new Array(COLS).fill(0));
-          rails = d.rails || {}; roads = d.roads || {}; buildings = d.buildings || {}; decor = d.decor || {};
+          rails = d.rails || {}; roads = d.roads || {}; buildings = d.buildings || {}; decor = d.decor || {}; flora = d.flora || {};
           if (!d.swAuto) migrateSwitchFix();
           if (d.landmarks && d.landmarks.length) { landmarks = d.landmarks; rebuildLandmarkMap(); } else setupLandmarks();
           // ブルドーザーは 使い切りに なったので、昔の 常駐ブルドーザーは のぞく
@@ -3761,7 +3762,7 @@
         return {
           terrain: terrain.map(function (r) { return r.join(''); }),
           growth: growth.map(function (r) { return r.map(function (v) { return Math.round(v * 20); }).join(','); }),
-          rails: rails, roads: roads, buildings: buildings, decor: decor, landmarks: landmarks, mines: mines, workers: workers,
+          rails: rails, roads: roads, buildings: buildings, decor: decor, flora: flora, landmarks: landmarks, mines: mines, workers: workers,
           trains: trains.map(function (t) { return { color: t.color, name: t.name, face: t.face, shape: t.shape, parts: t.parts, stripe: t.stripe, faceStamps: t.faceStamps, facePen: t.facePen, winShape: t.winShape || 'rect', cars: t.cars || 2, stored: !!t.stored, sw: t.sw && Object.keys(t.sw).length ? t.sw : undefined, pos: trainPosData(t), tid: t.tid }; }),
           autoGrow: autoGrow, guide: guideOn, swAuto: 1, selTrain: selTrain, money: Math.floor(money), wood: Math.floor(wood), stone: Math.floor(stone), iron: Math.floor(iron),
           cam: { x: cam.x, y: cam.y, zoom: cam.zoom }, gt: Math.floor(gameSec), at: Date.now()
@@ -3777,7 +3778,7 @@
           terrain = d.terrain.map(function (r) { return String(r).split(''); });
           growth = (d.growth || []).map(function (r) { return String(r).split(',').map(function (v) { return (+v) / 20; }); });
           while (growth.length < ROWS) growth.push(new Array(COLS).fill(0));
-          rails = d.rails || {}; roads = d.roads || {}; buildings = d.buildings || {}; decor = d.decor || {};
+          rails = d.rails || {}; roads = d.roads || {}; buildings = d.buildings || {}; decor = d.decor || {}; flora = d.flora || {};
           if (!d.swAuto) migrateSwitchFix();
           if (d.landmarks && d.landmarks.length) { landmarks = d.landmarks; rebuildLandmarkMap(); } else setupLandmarks();
           workers = (d.workers || []).filter(function (w) { return w.kind !== 'bulldozer'; });
@@ -7672,6 +7673,7 @@
         ensureCrossings();
         drawRoads(g, ts, x0, y0, x1, y1);
         drawCrossingRoads(g, ts, x0, y0, x1, y1);
+        drawFlora(g, ts, x0, y0, x1, y1);
         // レール（たてものより 先： 高い たてものが うしろの せんろに すこし かさなって 立体的に みえる）
         for (var k3 in rails) {
           var p3 = k3.split(','), rx = +p3[0], ry = +p3[1];
@@ -7719,7 +7721,7 @@
             if (dk === 'rock') drawRock(g, isx + ts / 2, isy + ts * 0.55, ts, false);
             else if (dk === 'rock_big') drawRock(g, isx + ts / 2, isy + ts * 0.55, ts, true);
             else if (dk === 'scrap') drawScrap(g, isx + ts / 2, isy + ts * 0.55, ts);
-            else drawTree(g, isx + ts / 2, isy + ts * 0.45, ts * 0.95, dk);
+            else { var dg = decor[it[3]].g, dsc = typeof dg === 'number' ? 0.45 + 0.55 * clamp((gameSec - dg) / 150, 0, 1) : 1; drawTree(g, isx + ts / 2, isy + ts * (0.45 + (1 - dsc) * 0.3), ts * 0.95 * dsc, dk); }
           } else if (it[2] === 1) {
             var bb = buildings[it[3]], bsz = bSize(bb);
             var bseed = typeof bb.v === 'number' ? bb.v : hash2(it[4] + 17, it[5] + 31);
@@ -12455,9 +12457,61 @@
         return false;
       }
       // 1びょうごと（つくるモード中は よばれない）
+      /* ---------- しぜんに そだつ： 平地に 花ばたけと 木が ゆっくり ふえる ----------
+         花（flora）は じゃまに ならない（たてものや せんろが のると きえる）。木（decor に g＝はえた じかん）は ブルドーザーで かたづける ふつうの 木。
+         まちの そだつ はんいの そとだけに はえる（みち・たてものの じゃまを しない）。ようすを ふやす ときは NATURE_* を かえる */
+      var NATURE_EVERY = 10, NATURE_FLORA_MAX = 500, NATURE_TREE_MAX = 160, natureTick = 0, FLORA_COLS = ['#ff6fa5', '#ffd23f', '#ffffff', '#c77dff', '#ff8a3d'];
+      function natureCellOk(x, y, tree, anchors) {
+        if (x < 2 || y < 2 || x >= COLS - 2 || y >= ROWS - 2) return false;
+        var k = key(x, y);
+        if (terrain[y][x] !== '.' || rails[k] || roads[k] || bldMap[k] || decor[k] || flora[k] || landmarkMap[k] || mineMap[k] || hasWorker(x, y)) return false;
+        if (tree) {
+          for (var i = 0; i < anchors.length; i++) { var a = anchors[i]; if (rectDist(a.x, a.y, a.w, a.h, x, y, 1, 1) <= (a.r === WIDE_STATION ? 12 : 6)) return false; }
+          for (var d = 0; d < 4; d++) if (rails[key(x + DX[d], y + DY[d])] || roads[key(x + DX[d], y + DY[d])]) return false;
+        }
+        return true;
+      }
+      function natureStep() {
+        if (++natureTick < NATURE_EVERY) return;
+        natureTick = 0;
+        var fk = Object.keys(flora), tk = [], k, i;
+        for (k in decor) if (decor[k].kind === 'tree' || decor[k].kind === 'pine' || decor[k].kind === 'sakura') tk.push(k);
+        var grownTrees = 0; for (k in decor) if (typeof decor[k].g === 'number') grownTrees++;
+        var tree = Math.random() < 0.3 && grownTrees < NATURE_TREE_MAX, anchors = tree ? growAnchors() : null;
+        if (!tree && fk.length >= NATURE_FLORA_MAX) return;
+        var seeds = tree ? tk : fk;
+        for (var tries = 0; tries < 30; tries++) {
+          var x, y;
+          if (seeds.length && Math.random() < 0.85) { var sp = seeds[Math.floor(Math.random() * seeds.length)].split(','); x = +sp[0] + Math.floor(Math.random() * 5) - 2; y = +sp[1] + Math.floor(Math.random() * 5) - 2; }
+          else { x = Math.floor(Math.random() * COLS); y = Math.floor(Math.random() * ROWS); }
+          if (!natureCellOk(x, y, tree, anchors)) continue;
+          if (tree) { var r = Math.random(); decor[key(x, y)] = { kind: r < 0.5 ? 'tree' : r < 0.8 ? 'pine' : 'sakura', g: gameSec }; return; }
+          var n = 2 + Math.floor(Math.random() * 3), c = Math.floor(Math.random() * FLORA_COLS.length);
+          for (i = 0; i < n; i++) { var fx = x + Math.floor(Math.random() * 3) - 1, fy = y + Math.floor(Math.random() * 3) - 1; if (natureCellOk(fx, fy, false, null)) flora[key(fx, fy)] = { c: Math.random() < 0.7 ? c : Math.floor(Math.random() * FLORA_COLS.length), t: gameSec }; }
+          return;
+        }
+      }
+      function drawFlora(g, ts, x0, y0, x1, y1) {
+        if (LOD) return;
+        for (var k in flora) {
+          var p = k.split(','), x = +p[0], y = +p[1];
+          if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+          if (rails[k] || roads[k] || bldMap[k] || decor[k]) { delete flora[k]; continue; }
+          var f = flora[k], sc = 0.35 + 0.65 * clamp((gameSec - f.t) / 60, 0, 1), cx = (x - cam.x) * ts, cy = (y - cam.y) * ts, al = 1 - clamp(snowCover, 0, 1) * 0.85;
+          g.globalAlpha = al;
+          for (var i = 0; i < 5; i++) {
+            var fx = cx + ts * (0.15 + 0.7 * hash2(x * 7 + i, y * 3 + 11)), fy = cy + ts * (0.2 + 0.65 * hash2(x * 5 + 3, y * 11 + i)), r = ts * 0.075 * sc;
+            g.strokeStyle = '#3f9a4a'; g.lineWidth = Math.max(1, ts * 0.025); g.beginPath(); g.moveTo(fx, fy + r * 1.6); g.lineTo(fx, fy + r * 0.2); g.stroke();
+            g.fillStyle = FLORA_COLS[(f.c + (i % 2 ? 1 : 0)) % FLORA_COLS.length]; g.beginPath(); g.arc(fx, fy, r, 0, 7); g.fill();
+            g.fillStyle = '#fff3a0'; g.beginPath(); g.arc(fx, fy, r * 0.38, 0, 7); g.fill();
+          }
+          g.globalAlpha = 1;
+        }
+      }
       function growStep() {
         if (!running) return;
         statsStep();
+        natureStep();
         var sites = 0, changed = false;
         for (var k in buildings) {
           var b = buildings[k];
