@@ -7207,7 +7207,7 @@
         // おとな・かいはつ よう： わかれみちと でんしゃの はしりかたの まとめ（コンソールに ひょうも だす）
         switchReport: printSwitchReport,
         // おとな・かいはつ よう： はたらく くるまを いま すぐ だす。densha.spawnWork('plow')（plow／roller／crane／tow／truck／truck_big。みちが ある ときだけ）
-        spawnWork: function (kind) { workCar = null; var ok = startWorkCar(performance.now(), kind); if (!ok) console.log('だせません（みちが ない、まとが ない、など）。🏗️まちを ONにして しばらく はしらせて みちを のばして ください'); return ok; }
+        spawnWork: function (kind) { workCars = []; var ok = startWorkCar(performance.now(), kind); if (!ok) console.log('だせません（みちが ない、まとが ない、など）。🏗️まちを ONにして しばらく はしらせて みちを のばして ください'); return ok; }
       };
       var GRASS = ['#8ed081', '#8bce7e', '#90d283', '#8dcf80'];
       /* ---------- これから つかう ねだん（予定）を みせる ----------
@@ -10254,7 +10254,7 @@
         truck: { spd: 0.9, stay: 3, done: '🚚 にもつを とどけたよ' },
         truck_big: { spd: 0.75, stay: 4, done: '🚛 おおきな にもつだよ' }
       };
-      var workCar = null, nextWork = 0, lastRoadAt = 0, lastRoadCell = null, WORK_MIN_MS = 90000, WORK_RAND_MS = 90000;
+      var workCars = [], nextWork = 0, lastRoadAt = 0, lastRoadCell = null, WORK_MIN_MS = 60000, WORK_RAND_MS = 60000, WORK_PER_KIND = 3, WORK_SPREAD = 10;
       var carDesignCache = {};
       // くるまの むき： デザイン（よこから みた え）は まわさず、ひだりへ すすむ ときは ひだりみぎを はんてん（たてに すすむ ときは まえの むき）。
       // デザインが ない ときは いままでの うえから みた え（すすむ むきに まわす）
@@ -10305,7 +10305,7 @@
           out.push({ x: pos.x, y: pos.y, dx: dx, dy: dy, top: top });
         }
         buses.forEach(function (bs) { add(bs, bs.path ? roadCarPos(bs) : bs.stop ? { x: bs.stop[0], y: bs.stop[1], ang: bs.ang || 0 } : null, 'bus'); });
-        if (workCar) add(workCar, roadCarPos(workCar), workCar.kind);
+        workCars.forEach(function (wc) { add(wc, roadCarPos(wc), wc.kind); });
         dispatches.forEach(function (d) { add(d, d.road ? roadCarPos(d) : dispatchPos(d, easeDispatch(Math.min(1, (performance.now() - d.t0) / DISPATCH_MS))), d.kind === 'hospital' ? 'ambulance' : d.kind); });
         return out;
       }
@@ -10370,23 +10370,34 @@
         var back = go.slice(0, -1).reverse();
         return { path: [door].concat(go, back, [door]), mid: go.length };
       }
+      // おなじ しゅるいの くるまが ほかに 10マス いないに いない ばしょを ゆうせん（かたよらない）
+      function workFar(kind, x, y) { return !workCars.some(function (w) { return w.kind === kind && Math.abs(w.tx - x) + Math.abs(w.ty - y) <= WORK_SPREAD; }); }
+      function workPickSpread(list, kind, fx, fy) { var far = list.filter(function (k) { var p = fx(k); return workFar(kind, p[0], p[1]); }); return far.length ? far : list; }
       function pickWorkTarget(now, only) {
         var c = [];
-        if (snowCover > 0.35 || only === 'plow') { c.push({ kind: 'plow' }); c.push({ kind: 'plow' }); }
-        if (lastRoadCell && (only === 'roller' || now - lastRoadAt < 150000) && roads[key(lastRoadCell[0], lastRoadCell[1])]) c.push({ kind: 'roller', t: { x: lastRoadCell[0], y: lastRoadCell[1], w: 1, h: 1 } });
+        function full(k) { return workCars.filter(function (w) { return w.kind === k; }).length >= WORK_PER_KIND; }
+        if ((snowCover > 0.35 || only === 'plow') && !full('plow')) { c.push({ kind: 'plow' }); c.push({ kind: 'plow' }); }
+        if (lastRoadCell && (only === 'roller' || now - lastRoadAt < 150000) && roads[key(lastRoadCell[0], lastRoadCell[1])] && !full('roller') && workFar('roller', lastRoadCell[0], lastRoadCell[1])) c.push({ kind: 'roller', t: { x: lastRoadCell[0], y: lastRoadCell[1], w: 1, h: 1 } });
         var ucs = Object.keys(buildings).filter(function (k) { return isUC(buildings[k]); });
-        if (ucs.length) { var uk = ucs[Math.floor(Math.random() * ucs.length)], up = uk.split(','), us = bSize(buildings[uk]); c.push({ kind: 'crane', t: { x: +up[0], y: +up[1], w: us.w, h: us.h } }); }
-        if (crossings.length && (only === 'tow' || Math.random() < 0.5)) { var cr = crossings[Math.floor(Math.random() * crossings.length)], cq = cr.k.split(','); c.push({ kind: 'tow', t: { x: +cq[0], y: +cq[1], w: 1, h: 1 } }); }
+        if (ucs.length && !full('crane')) { ucs = workPickSpread(ucs, 'crane', function (k) { var p = k.split(','); return [+p[0], +p[1]]; }); var uk = ucs[Math.floor(Math.random() * ucs.length)], up = uk.split(','), us = bSize(buildings[uk]); c.push({ kind: 'crane', t: { x: +up[0], y: +up[1], w: us.w, h: us.h } }); }
+        if (crossings.length && !full('tow') && (only === 'tow' || Math.random() < 0.5)) { var crs = crossings.filter(function (x) { var q = x.k.split(','); return workFar('tow', +q[0], +q[1]); }); if (!crs.length) crs = crossings; var cr = crs[Math.floor(Math.random() * crs.length)], cq = cr.k.split(','); c.push({ kind: 'tow', t: { x: +cq[0], y: +cq[1], w: 1, h: 1 } }); }
         // おみせ・スーパーへ にもつを とどける トラック
         var shops = Object.keys(buildings).filter(function (k) { return ['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen', 'super', 'post'].indexOf(buildings[k].kind) >= 0 && !isUC(buildings[k]); });
         if (shops.length) {
-          var sk = shops[Math.floor(Math.random() * shops.length)], sp = sk.split(','), ss = bSize(buildings[sk]), big = buildings[sk].kind === 'super' || Math.random() < 0.3;
-          c.push({ kind: big ? 'truck_big' : 'truck', t: { x: +sp[0], y: +sp[1], w: ss.w, h: ss.h } });
+          var big = Math.random() < 0.3, tk = big ? 'truck_big' : 'truck';
+          if (full(tk)) { big = !big; tk = big ? 'truck_big' : 'truck'; }
+          shops = workPickSpread(shops, tk, function (k) { var p = k.split(','); return [+p[0], +p[1]]; });
+          var sk = shops[Math.floor(Math.random() * shops.length)], sp = sk.split(','), ss = bSize(buildings[sk]); if (buildings[sk].kind === 'super' && !full('truck_big')) { big = true; tk = 'truck_big'; }
+          if (!full(tk)) c.push({ kind: tk, t: { x: +sp[0], y: +sp[1], w: ss.w, h: ss.h } });
         }
         if (only) c = c.filter(function (x) { return x.kind === only; });
         return c.length ? c[Math.floor(Math.random() * c.length)] : null;
       }
       function startWorkCar(now, only) {
+        for (var tr = 0; tr < 6; tr++) if (startWorkCar1(now, only)) return true;
+        return false;
+      }
+      function startWorkCar1(now, only) {
         var pick = pickWorkTarget(now, only);
         if (!pick) return false;
         var sts = roadStations(), best = null;
@@ -10394,36 +10405,36 @@
           var r;
           if (pick.t) r = roadPathFromTo(s, pick.t);
           else { var rr0 = roadRouteFrom(s); r = rr0 && { path: rr0, mid: Math.floor((rr0.length - 1) / 2) }; }
-          if (r && (!best || r.path.length < best.r.path.length)) best = { r: r, s: s };
+          if (!r) return;
+          var cost = r.path.length + (pick.t ? 0 : (workFar(pick.kind, s.x, s.y) ? 0 : 200));
+          if (!best || cost < best.cost) best = { r: r, s: s, cost: cost };
         });
         if (!best) return false;
-        workCar = { kind: pick.kind, path: best.r.path, mid: best.r.mid, midDone: false, midWait: 0, pos: 0, t0: now, last: now, spd: WORK[pick.kind].spd, seed: 0.1 + Math.random() * 0.8, sx: best.s.x, sy: best.s.y, waiting: false, waitT: 0 };
+        var tgx = pick.t ? pick.t.x : best.s.x, tgy = pick.t ? pick.t.y : best.s.y;
+        workCars.push({ tx: tgx, ty: tgy, kind: pick.kind, path: best.r.path, mid: best.r.mid, midDone: false, midWait: 0, pos: 0, t0: now, last: now, spd: WORK[pick.kind].spd, seed: 0.1 + Math.random() * 0.8, sx: best.s.x, sy: best.s.y, waiting: false, waitT: 0 });
         var wi = soundPos(best.s.x, best.s.y); wi.kind = pick.kind; notifySound('work-car', wi);
         return true;
       }
       function updateWorkCar(now) {
-        if (!running || buildMode) { if (workCar) workCar.last = now; if (nextWork) nextWork += 0; return; }
-        if (!workCar) {
-          if (!nextWork) nextWork = now + 30000 + Math.random() * 40000;
-          if (now < nextWork) return;
-          nextWork = now + WORK_MIN_MS + Math.random() * WORK_RAND_MS;
-          startWorkCar(now);
-          return;
-        }
-        var w = workCar;
-        if (w.midWait > 0) {
-          w.midWait -= Math.min(0.1, (now - w.last) / 1000); w.last = now;
-          if (w.midWait <= 0) w.midDone = true;
-          return;
-        }
-        var before = w.pos, ok = updateRoadCar(w, now);
-        if (w.pos - before > 1.5) w.midDone = true; // ふみきりで ひきかえした
-        if (ok && !w.midDone && w.pos >= w.mid) { w.pos = w.mid; w.midWait = WORK[w.kind].stay; return; }
-        if (!ok) { showAdvice(w.sx, w.sy, WORK[w.kind].done, 'info'); workCar = null; }
+        if (!running || buildMode) { workCars.forEach(function (w) { w.last = now; }); return; }
+        if (!nextWork) nextWork = now + 30000 + Math.random() * 40000;
+        if (now >= nextWork) { nextWork = now + WORK_MIN_MS + Math.random() * WORK_RAND_MS; startWorkCar(now); }
+        workCars = workCars.filter(function (w) {
+          if (w.midWait > 0) {
+            w.midWait -= Math.min(0.1, (now - w.last) / 1000); w.last = now;
+            if (w.midWait <= 0) w.midDone = true;
+            return true;
+          }
+          var before = w.pos, ok = updateRoadCar(w, now);
+          if (w.pos - before > 1.5) w.midDone = true; // ふみきりで ひきかえした
+          if (ok && !w.midDone && w.pos >= w.mid) { w.pos = w.mid; w.midWait = WORK[w.kind].stay; return true; }
+          if (!ok) { showAdvice(w.sx, w.sy, WORK[w.kind].done, 'info'); return false; }
+          return true;
+        });
       }
-      function drawWorkCar(g, ts, now) {
-        var w = workCar; if (!w) return;
-        var pos = roadCarPos(w);
+      function drawWorkCar(g, ts, now) { workCars.forEach(function (w) { drawOneWorkCar(g, ts, w); }); }
+      function drawOneWorkCar(g, ts, w) {
+              var pos = roadCarPos(w);
         var px = (pos.x - cam.x) * ts, py = (pos.y - cam.y) * ts;
         if (px < -ts * 2 || py < -ts * 2 || px > viewW + ts * 2 || py > viewH + ts * 2) return;
         g.save(); g.translate(px, py); carOrient(g, pos.ang, w, w.kind, ts);
