@@ -7158,7 +7158,9 @@
         cameraCenter: function () { var ts = TILE * cam.zoom; return { x: cam.x + viewW / ts / 2, y: cam.y + viewH / ts / 2, zoom: cam.zoom, mapVisible: !document.getElementById('mapView').hidden }; },
         activeCrossings: function () { return crossings.filter(function (c) { return c.on; }).map(function (c) { var i = soundPos(c.x, c.y); i.id = c.k; return i; }); },
         // おとな・かいはつ よう： わかれみちと でんしゃの はしりかたの まとめ（コンソールに ひょうも だす）
-        switchReport: printSwitchReport
+        switchReport: printSwitchReport,
+        // おとな・かいはつ よう： はたらく くるまを いま すぐ だす。densha.spawnWork('plow')（plow／roller／crane／tow／truck／truck_big。みちが ある ときだけ）
+        spawnWork: function (kind) { workCar = null; var ok = startWorkCar(performance.now(), kind); if (!ok) console.log('だせません（みちが ない、まとが ない、など）。🏗️まちを ONにして しばらく はしらせて みちを のばして ください'); return ok; }
       };
       var GRASS = ['#8ed081', '#8bce7e', '#90d283', '#8dcf80'];
       /* ---------- これから つかう ねだん（予定）を みせる ----------
@@ -10209,6 +10211,27 @@
       var carDesignCache = {};
       // くるまの むき： デザイン（よこから みた え）は まわさず、ひだりへ すすむ ときは ひだりみぎを はんてん（たてに すすむ ときは まえの むき）。
       // デザインが ない ときは いままでの うえから みた え（すすむ むきに まわす）
+      // くるまの けむり・ゆきしぶき（ひとつぶずつ じかんから きめる。とまって いても しごと ちゅうは でる）
+      var CAR_EXHAUST = { fire: [0.03, 0.58], bus: [0.04, 0.6], roller: [0.33, 0.37], plow: [0.05, 0.58], crane: [0.05, 0.58], tow: [0.04, 0.6], truck: [0.05, 0.62], truck_big: [0.78, 0.14] };
+      function carFx(g, ts, kind, o) {
+        var t = performance.now() / 1000, off = ((o && o.seed) || 0) * 7, i, ph, p, x, y;
+        var ex = CAR_EXHAUST[kind];
+        if (ex) {
+          for (i = 0; i < 4; i++) {
+            ph = (t * 0.9 + i / 4 + off) % 1; x = ex[0] - ph * 0.2; y = ex[1] - ph * 0.22 - (kind === 'truck_big' ? ph * 0.1 : 0);
+            g.fillStyle = 'rgba(110,115,120,' + (0.4 * (1 - ph)).toFixed(3) + ')';
+            g.beginPath(); g.arc((x - 0.5) * ts, (y - 0.5) * ts, ts * (0.018 + ph * 0.05), 0, 7); g.fill();
+          }
+        }
+        if (kind === 'plow' && (snowCover > 0.15 || (o && o.kind === 'plow'))) {
+          for (i = 0; i < 7; i++) {
+            ph = (t * 1.6 + i / 7 + off) % 1; p = 4 * ph * (1 - ph);
+            x = 0.92 + ph * 0.16 + (i % 3) * 0.015; y = 0.7 - p * 0.3 + (i % 2) * 0.02;
+            g.fillStyle = 'rgba(255,255,255,' + (0.95 * (1 - ph * 0.7)).toFixed(3) + ')';
+            g.beginPath(); g.arc((x - 0.5) * ts, (y - 0.5) * ts, ts * (0.014 + (i % 3) * 0.006), 0, 7); g.fill();
+          }
+        }
+      }
       function carOrient(g, ang, o, kind, ts) {
         if (designFor('car_' + kind, 1, 1, 0.1)) {
           // はしって いる あいだは ほんの すこし うえしたに ゆれる（とまって いる ときは ゆれない）
@@ -10229,6 +10252,7 @@
         DESIGN_ANIM = { t: performance.now() + ((o && o.seed) || 0) * 1000, move: mv, work: wk };
         drawDesign(g, -ts / 2, -ts / 2, ts, dz, seed || 0.1);
         DESIGN_ANIM = null;
+        if (mv || wk) carFx(g, ts, kind, o);
         return true;
       }
       // えき（sRect）の となりの みちから、まとの たてもの（tRect）の となりの みちまで。いって とまって おなじ みちを もどる
@@ -10260,23 +10284,24 @@
         var back = go.slice(0, -1).reverse();
         return { path: [door].concat(go, back, [door]), mid: go.length };
       }
-      function pickWorkTarget(now) {
+      function pickWorkTarget(now, only) {
         var c = [];
-        if (snowCover > 0.35) { c.push({ kind: 'plow' }); c.push({ kind: 'plow' }); }
-        if (lastRoadCell && now - lastRoadAt < 150000 && roads[key(lastRoadCell[0], lastRoadCell[1])]) c.push({ kind: 'roller', t: { x: lastRoadCell[0], y: lastRoadCell[1], w: 1, h: 1 } });
+        if (snowCover > 0.35 || only === 'plow') { c.push({ kind: 'plow' }); c.push({ kind: 'plow' }); }
+        if (lastRoadCell && (only === 'roller' || now - lastRoadAt < 150000) && roads[key(lastRoadCell[0], lastRoadCell[1])]) c.push({ kind: 'roller', t: { x: lastRoadCell[0], y: lastRoadCell[1], w: 1, h: 1 } });
         var ucs = Object.keys(buildings).filter(function (k) { return isUC(buildings[k]); });
         if (ucs.length) { var uk = ucs[Math.floor(Math.random() * ucs.length)], up = uk.split(','), us = bSize(buildings[uk]); c.push({ kind: 'crane', t: { x: +up[0], y: +up[1], w: us.w, h: us.h } }); }
-        if (crossings.length && Math.random() < 0.5) { var cr = crossings[Math.floor(Math.random() * crossings.length)], cq = cr.k.split(','); c.push({ kind: 'tow', t: { x: +cq[0], y: +cq[1], w: 1, h: 1 } }); }
+        if (crossings.length && (only === 'tow' || Math.random() < 0.5)) { var cr = crossings[Math.floor(Math.random() * crossings.length)], cq = cr.k.split(','); c.push({ kind: 'tow', t: { x: +cq[0], y: +cq[1], w: 1, h: 1 } }); }
         // おみせ・スーパーへ にもつを とどける トラック
         var shops = Object.keys(buildings).filter(function (k) { return ['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen', 'super', 'post'].indexOf(buildings[k].kind) >= 0 && !isUC(buildings[k]); });
         if (shops.length) {
           var sk = shops[Math.floor(Math.random() * shops.length)], sp = sk.split(','), ss = bSize(buildings[sk]), big = buildings[sk].kind === 'super' || Math.random() < 0.3;
           c.push({ kind: big ? 'truck_big' : 'truck', t: { x: +sp[0], y: +sp[1], w: ss.w, h: ss.h } });
         }
+        if (only) c = c.filter(function (x) { return x.kind === only; });
         return c.length ? c[Math.floor(Math.random() * c.length)] : null;
       }
-      function startWorkCar(now) {
-        var pick = pickWorkTarget(now);
+      function startWorkCar(now, only) {
+        var pick = pickWorkTarget(now, only);
         if (!pick) return false;
         var sts = roadStations(), best = null;
         sts.forEach(function (s) {
