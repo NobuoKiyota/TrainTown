@@ -10165,7 +10165,7 @@
           if (bs.path) bs.ang = pos.ang;
           var px = (pos.x - cam.x) * ts, py = (pos.y - cam.y) * ts;
           if (px < -ts * 2 || py < -ts * 2 || px > viewW + ts * 2 || py > viewH + ts * 2) return;
-          g.save(); g.translate(px, py); carOrient(g, pos.ang, bs, 'bus');
+          g.save(); g.translate(px, py); carOrient(g, pos.ang, bs, 'bus', ts);
           drawBus(g, bs.col, ts);
           g.restore();
         });
@@ -10189,14 +10189,19 @@
         roller: { spd: 0.6, stay: 4, done: '🛞 みちが ぴかぴかに なったよ' },
         plow: { spd: 0.85, stay: 2, done: '❄️ ゆきを どけたよ' },
         crane: { spd: 0.8, stay: 4.5, done: '🏗️ たてものを てつだったよ' },
-        tow: { spd: 1, stay: 3, done: '🛻 だいじょうぶ！' }
+        tow: { spd: 1, stay: 3, done: '🛻 だいじょうぶ！' },
+        truck: { spd: 0.9, stay: 3, done: '🚚 にもつを とどけたよ' },
+        truck_big: { spd: 0.75, stay: 4, done: '🚛 おおきな にもつだよ' }
       };
       var workCar = null, nextWork = 0, lastRoadAt = 0, lastRoadCell = null, WORK_MIN_MS = 90000, WORK_RAND_MS = 90000;
       var carDesignCache = {};
       // くるまの むき： デザイン（よこから みた え）は まわさず、ひだりへ すすむ ときは ひだりみぎを はんてん（たてに すすむ ときは まえの むき）。
       // デザインが ない ときは いままでの うえから みた え（すすむ むきに まわす）
-      function carOrient(g, ang, o, kind) {
-        if (designFor('car_' + kind, 1, 1, 0.1)) { var c = Math.cos(ang); if (Math.abs(c) > 0.05) o.fl = c < 0; if (o.fl) g.scale(-1, 1); }
+      function carOrient(g, ang, o, kind, ts) {
+        if (designFor('car_' + kind, 1, 1, 0.1)) {
+          // はしって いる あいだは ほんの すこし うえしたに ゆれる（とまって いる ときは ゆれない）
+          if (ts && !o.waiting && !(o.midWait > 0)) g.translate(0, Math.sin(performance.now() / 85 + (o.seed || 0) * 40) * ts * 0.012);
+          var c = Math.cos(ang); if (Math.abs(c) > 0.05) o.fl = c < 0; if (o.fl) g.scale(-1, 1); }
         else { g.rotate(ang); if (Math.cos(ang) < -1e-6) g.scale(1, -1); }
       }
       // くるまの デザイン（designs.js の car_○○）。あれば それで かく。むき・かたむきは よびだし がわで まわして ある（みぎむき が まえ）
@@ -10246,6 +10251,12 @@
         var ucs = Object.keys(buildings).filter(function (k) { return isUC(buildings[k]); });
         if (ucs.length) { var uk = ucs[Math.floor(Math.random() * ucs.length)], up = uk.split(','), us = bSize(buildings[uk]); c.push({ kind: 'crane', t: { x: +up[0], y: +up[1], w: us.w, h: us.h } }); }
         if (crossings.length && Math.random() < 0.5) { var cr = crossings[Math.floor(Math.random() * crossings.length)], cq = cr.k.split(','); c.push({ kind: 'tow', t: { x: +cq[0], y: +cq[1], w: 1, h: 1 } }); }
+        // おみせ・スーパーへ にもつを とどける トラック
+        var shops = Object.keys(buildings).filter(function (k) { return ['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen', 'super', 'post'].indexOf(buildings[k].kind) >= 0 && !isUC(buildings[k]); });
+        if (shops.length) {
+          var sk = shops[Math.floor(Math.random() * shops.length)], sp = sk.split(','), ss = bSize(buildings[sk]), big = buildings[sk].kind === 'super' || Math.random() < 0.3;
+          c.push({ kind: big ? 'truck_big' : 'truck', t: { x: +sp[0], y: +sp[1], w: ss.w, h: ss.h } });
+        }
         return c.length ? c[Math.floor(Math.random() * c.length)] : null;
       }
       function startWorkCar(now) {
@@ -10288,7 +10299,7 @@
         var pos = roadCarPos(w);
         var px = (pos.x - cam.x) * ts, py = (pos.y - cam.y) * ts;
         if (px < -ts * 2 || py < -ts * 2 || px > viewW + ts * 2 || py > viewH + ts * 2) return;
-        g.save(); g.translate(px, py); carOrient(g, pos.ang, w, w.kind);
+        g.save(); g.translate(px, py); carOrient(g, pos.ang, w, w.kind, ts);
         if (!drawCarDesign(g, ts, w.kind, w.seed)) { topCarBase(g, ts, ts * 0.9, ts * 0.42, '#ffc300', 'rgba(0,0,0,0.35)'); topCarLights(g, ts, ts * 0.9, ts * 0.42); }
         g.restore();
       }
@@ -10318,7 +10329,7 @@
           g.save();
           g.translate(px, py);
           if (pos.out) g.globalAlpha = 0.85;
-          carOrient(g, pos.ang, d, d.kind === 'hospital' ? 'ambulance' : d.kind);
+          carOrient(g, pos.ang, d, d.kind === 'hospital' ? 'ambulance' : d.kind, ts);
           drawServiceCar(g, d.kind, ts, now, d.seed);
           g.restore();
         });
