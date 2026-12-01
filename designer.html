@@ -48,6 +48,10 @@
   textarea { width: 100%; height: 160px; font: 11px monospace; }
   @media (max-width: 1100px) { #app { grid-template-columns: 170px 1fr 230px; } header h1 { font-size: 13px; } }
   dialog { border: 1px solid var(--line); border-radius: 10px; width: min(720px, 92vw); }
+  .help { margin: 0; padding-left: 20px; line-height: 1.6; }
+  .help li { margin: 2px 0; }
+  kbd { background: #f1f5f9; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font: 11px monospace; }
+  #helpDlg { max-height: 88vh; overflow: auto; }
 </style>
 </head>
 <body>
@@ -65,6 +69,7 @@
     <button id="loadJsB" title="designs.js から よみなおす">📂 designs.js を よむ</button>
     <button id="exportB" title="designs.js を ダウンロード">💾 designs.js を かきだす</button>
     <button id="textB" title="テキストで コピー／はりつけ">📋 テキスト</button>
+    <button id="helpB" title="つかいかた (?)">❓ つかいかた</button>
   </header>
 
   <aside>
@@ -110,6 +115,25 @@
 
   <footer id="previews"></footer>
 </div>
+
+<dialog id="helpDlg">
+  <h3 style="margin:0 0 6px">❓ つかいかた</h3>
+  <ol class="help">
+    <li><b>しゅるいを えらぶ</b>　ひだりの「たてものの しゅるい」から、えがく たてものを クリック。よこ長・たて長の たてものは「むき」ごとに つくる（ない むきは ゲームで いままでの え）。</li>
+    <li><b>デザインを つくる</b>　「＋ あたらしく」。1つの しゅるいに いくつでも つくれて、ゲームでは たてた ときに ランダムで えらばれる（いろちがい とは べつ）。</li>
+    <li><b>かたちを かく</b>　がめんの ひだりうえの どうぐ。<b>▭ しかく</b>・<b>◯ まる</b>は ドラッグ、<b>⬠ たかっけい</b>・<b>╱ せん</b>は クリックで てんを うって ダブルクリック（か Enter）で おわり、<b>あ もじ</b>は クリック。<b>↖ えらぶ</b>で うごかす・おおきさを かえる。</li>
+    <li><b>ざひょう</b>　1マス＝1。あしもとの マスの ひだりうえが (0,0)。たてものは あしもとの したの へん（y=たてものの ふかさ）から うえへ のばす（ゲームと おなじ ななめ みおろし）。</li>
+    <li><b>いろを きめる</b>　みぎの「えらんだ かたち」で いろを えらぶ。<b>@wall・@roof・@accent</b> にすると、たてた たてものごとに わくの なかから いろが かわる（かべの いろちがい）。「よる ひかる」に した かたちは、よるに まどのように ひかる。</li>
+    <li><b>かさなり</b>　みぎの「かさなり」で ならびかえ（うえほど てまえ）。[ ] キーでも かえられる。</li>
+    <li><b>したがき</b>　「したがき画像」に しゃしんや スクリーンショットを えらぶと、うすく かさなって なぞれる（こさは すぐ よこの つまみ）。</li>
+    <li><b>たしかめる</b>　したの プレビューは ゲームと おなじ おおきさ（1マス 56／34／22px）。<b>🌙 よる</b>で よるの みため。<b>📐 ガイド</b>は たかさの めやす（ひくい いえ・2かい・マンション・ビル）と、やねの おくゆきの せん。</li>
+    <li><b>ゲームに いれる</b>　<b>💾 designs.js を かきだす</b>で ダウンロード → リポジトリの <code>designs.js</code> と おきかえて コミット（このフォルダの designs.js を そのまま うわがきでも よい）。ゲームを ひらきなおすと はんえいされる。「ゲームで つかう」を はずすと その デザインは つかわない。</li>
+    <li><b>ほぞん</b>　さぎょうちゅうの データは この ブラウザに じどうで のこる（<code>densha-designer-v1</code>）。ほかの パソコンへは <b>📋 テキスト</b>で コピー → はりつけ、か designs.js の やりとり。<b>📂 designs.js を よむ</b>で designs.js の なかみに もどせる。</li>
+  </ol>
+  <h4 style="margin:8px 0 4px">キー</h4>
+  <p class="muted" style="margin:0 0 6px"><kbd>V</kbd> えらぶ　<kbd>R</kbd> しかく　<kbd>E</kbd> まる　<kbd>P</kbd> たかっけい　<kbd>L</kbd> せん　<kbd>T</kbd> もじ　<kbd>H</kbd>／<kbd>スペース</kbd>+ドラッグ がめんを うごかす　ホイール かくだい　<kbd>G</kbd> すいつき（1/16マス）　<kbd>矢印</kbd> 1/16マス（<kbd>Shift</kbd> で 1/4）　<kbd>Ctrl+Z</kbd>／<kbd>Y</kbd> もどす／やりなおす　<kbd>Ctrl+D</kbd> ふくせい　<kbd>Delete</kbd> けす　<kbd>[</kbd> <kbd>]</kbd> かさなり　<kbd>Esc</kbd> えらびを やめる　<kbd>?</kbd> この せつめい</p>
+  <div class="row"><span class="sp"></span><button id="helpCloseB">とじる</button></div>
+</dialog>
 
 <dialog id="textDlg">
   <p class="muted">designs.js の なかみ。コピーして ほぞん、または はりつけて「よみこむ」。</p>
@@ -474,6 +498,7 @@ document.addEventListener('keydown', function (e) {
   var map = { v: 'sel', r: 'rect', e: 'ellipse', p: 'poly', l: 'line', t: 'text', h: 'pan' };
   if (map[k] && !e.ctrlKey && !e.metaKey) setTool(map[k]);
   if (k === 'g') toggleBtn('snapB');
+  if (e.key === '?') { var hd = document.getElementById('helpDlg'); if (hd.open) hd.close(); else hd.showModal(); }
 });
 document.addEventListener('keyup', function (e) { if (e.key === ' ') spaceDown = false; });
 function doUndo() { if (!undoStack.length) return; redoStack.push(snapshot()); restore(undoStack.pop()); }
@@ -682,6 +707,11 @@ document.getElementById('loadJsB').addEventListener('click', function () {
   if (!confirm('いま つくっている デザインを designs.js の なかみで おきかえる？（もどす で もどせる）')) return;
   pushUndo(); store = cloneJ(window.DENSHA_DESIGNS); cur.vi = 0; sel = []; persist(); refreshAll();
 });
+var helpDlg = document.getElementById('helpDlg');
+document.getElementById('helpB').addEventListener('click', function () { helpDlg.showModal(); });
+document.getElementById('helpCloseB').addEventListener('click', function () { helpDlg.close(); });
+// はじめて ひらいた とき だけ、じどうで つかいかたを みせる
+try { if (!localStorage.getItem('densha-designer-help-v1')) { localStorage.setItem('densha-designer-help-v1', '1'); setTimeout(function () { helpDlg.showModal(); }, 300); } } catch (e) {}
 var dlg = document.getElementById('textDlg');
 document.getElementById('textB').addEventListener('click', function () { document.getElementById('textArea').value = exportText(); dlg.showModal(); });
 document.getElementById('textCloseB').addEventListener('click', function () { dlg.close(); });
