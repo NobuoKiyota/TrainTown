@@ -1111,6 +1111,8 @@
           <button class="tbtn tool" data-tool="b:swing" data-page="3"><span class="big-emoji">🌀</span><span class="lb">そらブランコ</span><span class="cost">💰700</span></button>
           <button class="tbtn tool" data-tool="b:coaster" data-page="3"><span class="big-emoji">🎢</span><span class="lb">ジェットコースター</span><span class="cost">💰900</span></button>
           <button class="tbtn tool" data-tool="b:fountain" data-page="3"><span class="big-emoji">⛲</span><span class="lb">ふんすい</span><span class="cost">💰300</span></button>
+          <button class="tbtn tool" data-tool="b:tennis" data-page="3"><span class="big-emoji">🎾</span><span class="lb">テニス</span><span class="cost">💰280</span></button>
+          <button class="tbtn tool" data-tool="b:sports" data-page="3"><span class="big-emoji">⚽</span><span class="lb">うんどうじょう</span><span class="cost">💰420</span></button>
           <button class="tbtn tool" data-tool="b:circus" data-page="3"><span class="big-emoji">🎪</span><span class="lb">サーカス</span><span class="cost">💰650</span></button>
           <button class="tbtn tool" data-tool="b:minitrain" data-page="4"><span class="big-emoji">🚂</span><span class="lb">ミニきしゃ</span><span class="cost">💰800</span></button>
           <button class="tbtn tool" data-tool="b:radiotower" data-page="4"><span class="big-emoji">🗼</span><span class="lb">でんぱとう</span><span class="cost">💰700</span></button>
@@ -2684,7 +2686,7 @@
       /* ---------- ねだん ---------- */
       var COSTS = {
         rail: { m: 5, w: 1, i: 1 },
-        mansion: { m: 350 }, school: { m: 400 }, fire: { m: 300 }, post: { m: 140 }, busstop: { m: 60 }, park: { m: 100 }, ferris: { m: 600 }, merry: { m: 500 }, swing: { m: 700 }, coaster: { m: 900 }, fountain: { m: 300 }, circus: { m: 650 }, minitrain: { m: 800 }, radiotower: { m: 700 }, windmill: { m: 500 },
+        mansion: { m: 350 }, school: { m: 400 }, fire: { m: 300 }, post: { m: 140 }, busstop: { m: 60 }, park: { m: 100 }, ferris: { m: 600 }, merry: { m: 500 }, swing: { m: 700 }, coaster: { m: 900 }, fountain: { m: 300 }, tennis: { m: 280 }, sports: { m: 420 }, circus: { m: 650 }, minitrain: { m: 800 }, radiotower: { m: 700 }, windmill: { m: 500 },
         station: { m: 150, w: 10 }, station_big: { m: 400, w: 25 }, garage: { m: 250, w: 20, i: 10 },
         house: { m: 80 }, house_big: { m: 180 },
         building: { m: 250 }, building_big: { m: 500 },
@@ -2702,8 +2704,8 @@
         pan: 2, konbini: 2, hanaya: 2, honya: 2, cake: 2, ramen: 2, restaurant: 2, super: 4
       };
       // おみせの こうえき： 一定時間ごとに 入る 小さな しゅうにゅう（えきの しゅうにゅうとは べつ）
-      var RIDES = ['ferris', 'merry', 'swing', 'coaster'], PLAY = RIDES.concat(['fountain', 'circus', 'minitrain', 'radiotower', 'windmill']);
-      var SHOP_INCOME = { pan: 4, konbini: 6, hanaya: 4, honya: 4, cake: 5, ramen: 6, restaurant: 7, super: 10, ferris: 12, merry: 9, swing: 11, coaster: 16, fountain: 6, circus: 12, minitrain: 13, radiotower: 9, windmill: 7 };
+      var RIDES = ['ferris', 'merry', 'swing', 'coaster'], PLAY = RIDES.concat(['fountain', 'tennis', 'sports', 'circus', 'minitrain', 'radiotower', 'windmill']);
+      var SHOP_INCOME = { pan: 4, konbini: 6, hanaya: 4, honya: 4, cake: 5, ramen: 6, restaurant: 7, super: 10, ferris: 12, merry: 9, swing: 11, coaster: 16, fountain: 6, tennis: 6, sports: 9, circus: 12, minitrain: 13, radiotower: 9, windmill: 7 };
       var SHOP_STYLE = {
         pan: { emoji: '🥐', label: 'パンや', awning: '#f4842b' },
         konbini: { emoji: '🏪', label: 'コンビニ', awning: '#2fbf71' },
@@ -2920,7 +2922,7 @@
         house: [1, 1], house_big: [2, 2],
         building: [1, 2], building_big: [2, 3], restaurant: [1, 2],
         super: [2, 2], hospital: [2, 2], police: [2, 2],
-        mansion: [2, 2], school: [3, 2], fire: [2, 2], post: [1, 1], park: [2, 2], ferris: [3, 3], merry: [3, 3], swing: [3, 3], coaster: [4, 4], fountain: [2, 2], circus: [3, 3], minitrain: [3, 3], radiotower: [2, 2], windmill: [2, 2]
+        mansion: [2, 2], school: [3, 2], fire: [2, 2], post: [1, 1], park: [2, 2], ferris: [3, 3], merry: [3, 3], swing: [3, 3], coaster: [4, 4], fountain: [2, 2], tennis: [2, 2], sports: [3, 2], circus: [3, 3], minitrain: [3, 3], radiotower: [2, 2], windmill: [2, 2]
       };
       function baseSize(kind) { var s = BSIZE[kind] || [1, 1]; return { w: s[0], h: s[1] }; }
       function bSize(b) { return b && b.w > 0 && b.h > 0 ? { w: b.w, h: b.h } : { w: 1, h: 1 }; }
@@ -5730,7 +5732,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         } else if (PLAY.indexOf(kind) > 0 && kind !== 'ferris') {
           g.fillStyle = '#e9dcc0'; roundRectPath(g, sx + m, sy + H * 0.2, W - m * 2, H * 0.76, ts * 0.12); g.fill();
           g.font = Math.round(Math.min(W, H) * 0.6) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
-          g.fillText({ merry: '🎠', swing: '🌀', coaster: '🎢', fountain: '⛲', circus: '🎪', minitrain: '🚂', radiotower: '🗼', windmill: '🌬️' }[kind], sx + W / 2, sy + H * 0.58); top = sy + H * 0.2;
+          g.fillText({ merry: '🎠', swing: '🌀', coaster: '🎢', fountain: '⛲', tennis: '🎾', sports: '⚽', circus: '🎪', minitrain: '🚂', radiotower: '🗼', windmill: '🌬️' }[kind], sx + W / 2, sy + H * 0.58); top = sy + H * 0.2;
         } else if (kind === 'ferris') {
           // かんらんしゃ： まわる おおきな わ と ゴンドラ
           var fcx = sx + W / 2, fcy = sy + H * 0.36, R = Math.min(W, H) * 0.46, rot = performance.now() / 6000;
@@ -7210,7 +7212,8 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
       var LOD_COL = {
         station: ['#d9dde1', '#4361ee'], station_big: ['#d9dde1', '#c8553d'], garage: ['#c9ced3', '#5b6b7a'], building: ['#bcd8ea', '#8fa9bf'],
         building_big: ['#8fb8d8', '#5f80a0'], hospital: ['#ffffff', '#e63946'], police: ['#e3edf7', '#2f4a8a'], super: ['#fffaf0', '#8338ec'],
-        mansion: ['#f3ead8', '#9aa5ad'], school: ['#fff4e0', '#c8553d'], fire: ['#e63946', '#b8323d'], post: ['#ffffff', '#e8452f'], busstop: ['#e8f0f8', '#2f6fd0'], park: ['#8fd884', '#5fae55'], ferris: ['#e9dcc0', '#4361ee'], merry: ['#e9dcc0', '#ef476f'], swing: ['#d8d2c8', '#ffd23f'], coaster: ['#e9dcc0', '#ef476f'], fountain: ['#cfd8df', '#5ec3f0'], circus: ['#ffffff', '#ef476f'], minitrain: ['#cfe8c0', '#2f6fd0'], radiotower: ['#f1f5f9', '#e63946'], windmill: ['#f3ead8', '#c7513d']
+        restaurant: ['#fff4e0', '#b83b5e'],
+        mansion: ['#f3ead8', '#9aa5ad'], school: ['#fff4e0', '#c8553d'], fire: ['#e63946', '#b8323d'], post: ['#ffffff', '#e8452f'], busstop: ['#e8f0f8', '#2f6fd0'], park: ['#8fd884', '#5fae55'], ferris: ['#e9dcc0', '#4361ee'], merry: ['#e9dcc0', '#ef476f'], swing: ['#d8d2c8', '#ffd23f'], coaster: ['#e9dcc0', '#ef476f'], fountain: ['#cfd8df', '#5ec3f0'], tennis: ['#52b788', '#ffffff'], sports: ['#74c69d', '#ffffff'], circus: ['#ffffff', '#ef476f'], minitrain: ['#cfe8c0', '#2f6fd0'], radiotower: ['#f1f5f9', '#e63946'], windmill: ['#f3ead8', '#c7513d']
       };
       function drawBuildingLOD(g, sx, sy, ts, kind, w, h, seed) {
         var W = w * ts, H = h * ts, m = ts * 0.1, col = LOD_COL[kind] || ['#fffaf0', '#e4572e'];
