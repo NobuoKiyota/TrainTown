@@ -4584,7 +4584,7 @@
       function albumThumb(kind, big) {
         try {
           var sz = baseSize(kind), ts = big ? 78 : 34, cv = document.createElement('canvas'), pad = 4;
-          cv.width = sz.w * ts + pad * 2; cv.height = (sz.h + 1) * ts + pad; cv.style.cssText = big ? 'max-height:32vh;max-width:100%' : 'max-height:56px;max-width:100%';
+          cv.width = sz.w * ts + pad * 2; cv.height = (sz.h + 1) * ts + pad; cv.style.cssText = big ? 'max-height:100%;max-width:100%;object-fit:contain' : 'max-height:56px;max-width:100%';
           var g = cv.getContext('2d'), oldLod = LOD; LOD = false;
           try { drawBuilding(g, pad, ts * 0.9 + pad * 0.5, ts, kind, sz.w, sz.h, 0.1); } finally { LOD = oldLod; }
           return cv;
@@ -4593,7 +4593,7 @@
       function albumCarThumb(kind, big) {
         try {
           if (!designFor('car_' + kind, 1, 1, 0.1)) return null;
-          var ts = big ? 150 : 52, cv = document.createElement('canvas'); cv.width = ts; cv.height = ts; cv.style.cssText = big ? 'height:min(150px,30vh)' : 'height:56px';
+          var ts = big ? 150 : 52, cv = document.createElement('canvas'); cv.width = ts; cv.height = ts; cv.style.cssText = big ? 'max-height:100%;max-width:100%;object-fit:contain' : 'height:56px';
           var g = cv.getContext('2d'); g.translate(ts / 2, ts / 2);
           drawCarDesign(g, ts, kind, 0.1, null, { view: 'side' });
           return cv;
@@ -4614,7 +4614,7 @@
         var it = items[albumDetail.i], tab = albumDetail.tab;
         body.innerHTML = '';
         var box = document.createElement('div'); box.style.cssText = 'text-align:center;color:#1d3557;background:#f1f5f9;border-radius:16px;padding:12px 8px';
-        var pic = document.createElement('div'); pic.style.cssText = 'min-height:0;display:flex;align-items:center;justify-content:center;font-size:min(84px,16vh)';
+        var pic = document.createElement('div'); pic.style.cssText = 'height:min(210px,32vh);display:flex;align-items:center;justify-content:center;font-size:min(84px,16vh)';
         var th = it.ok ? (tab === 'bld' ? albumThumb(it.kind, true) : tab === 'car' ? albumCarThumb(it.kind, true) : null) : null;
         if (th) pic.appendChild(th); else { pic.textContent = it.ok ? it.emoji : '❔'; if (!it.ok) pic.style.opacity = '.5'; }
         box.appendChild(pic);
@@ -4630,7 +4630,7 @@
           if (SERVICE[it.kind]) info.push('🚨 しゅつどうするよ');
           info.push('🏠 いま ' + cnt + 'こ');
         } else if (tab === 'car') info.push(ALBUM_CAR_INFO[it.kind] || '');
-        var inf = document.createElement('div'); inf.style.cssText = 'font-size:15px;margin-top:6px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap'; info.forEach(function (s) { var sp = document.createElement('span'); sp.textContent = s; inf.appendChild(sp); }); box.appendChild(inf);
+        var inf = document.createElement('div'); inf.style.cssText = 'font-size:15px;margin-top:6px;min-height:3.2em;align-content:flex-start;display:flex;gap:4px 12px;justify-content:center;flex-wrap:wrap'; info.forEach(function (s) { var sp = document.createElement('span'); sp.textContent = s; inf.appendChild(sp); }); box.appendChild(inf);
         var pos = document.createElement('div'); pos.style.cssText = 'font-size:12px;color:#64748b;margin-top:6px'; pos.textContent = (albumDetail.i + 1) + ' / ' + n; box.appendChild(pos);
         body.appendChild(box);
         var nav = document.createElement('div'); nav.style.cssText = 'display:flex;gap:8px;justify-content:center;margin-top:10px';
