@@ -73,6 +73,7 @@ add('busstop', 'バスてい', 1, 1, [el(0.1, 0.8, 0.8, 0.19, '#000000', { strok
 
 require('./samples_v2.js')(add, { rr: rr, el: el, po: po, ln: ln, tx: tx, K: K, GL: GL, WD: WD, knob: knob, archPts: archPts });
 require('./samples_rides.js')(add, { rr: rr, el: el, po: po, ln: ln, tx: tx, K: K, GL: GL, WD: WD, knob: knob, archPts: archPts });
+require('./samples_places.js')(add, { rr: rr, el: el, po: po, ln: ln, tx: tx, K: K, GL: GL, WD: WD, knob: knob, archPts: archPts });
 ['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen'].forEach(function (k) { delete D[k]; }); // 1×1の おみせは かんばんやね（samples_shops.js）で つくりなおし
 require('./samples_shops.js')(add, { rr: rr, el: el, po: po, ln: ln, tx: tx, K: K, GL: GL, WD: WD, knob: knob, archPts: archPts });
 function designTop(d) { var m = d.h; d.shapes.forEach(function (s) { if (s.t === 'rect' || s.t === 'ellipse') m = Math.min(m, s.y, s.y + s.h); else if (s.pts) s.pts.forEach(function (p) { m = Math.min(m, p[1]); }); else if (s.t === 'text') m = Math.min(m, s.y - (s.size || 0.2) / 2); }); return Math.round(m * 1000) / 1000; }
