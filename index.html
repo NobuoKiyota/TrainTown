@@ -978,6 +978,25 @@
       @keyframes tutGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,183,3,0); transform: scale(1); } 50% { box-shadow: 0 0 0 5px rgba(255,183,3,0.85); transform: scale(1.12); } }
       .tut-stamp { font-size: 84px; line-height: 1.1; animation: tutPop2 0.7s ease-out; }
       @keyframes tutPop2 { 0% { transform: scale(0.2) rotate(-20deg); } 70% { transform: scale(1.15) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
+      /* ---- 📷 しゃしんモード（がめんの ボタンを ぜんぶ かくして まちだけ みせる） ---- */
+      body.photo .topbar, body.photo .view-nav { display: none !important; }
+      body.photo main { max-width: none; padding: 0; }
+      body.photo .board-wrap { border: 0; padding: 0; border-radius: 0; box-shadow: none; }
+      body.photo canvas#board { border-radius: 0; }
+      body.photo .board-wrap > *:not(#board) { display: none !important; }
+      #photoBar { position: fixed; z-index: 70; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
+        padding: 6px 10px; background: rgba(255,255,255,0.78); border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); opacity: 0.55; transition: opacity .2s; }
+      #photoBar:hover, #photoBar:active { opacity: 1; }
+      #photoBar[hidden] { display: none; }
+      #photoBar button { font-family: inherit; font-size: 24px; width: 50px; height: 50px; border-radius: 50%; border: 3px solid #c9d2da; background: #fff; cursor: pointer; touch-action: manipulation; }
+      #photoBar button.on { border-color: #ffb703; background: #fff3c4; }
+      #photoBar #photoShutter { width: 66px; height: 66px; font-size: 32px; border-color: #ef476f; background: #ffe3ea; }
+      #photoBar .kh { top: -6px; left: -2px; }
+      #photoFlash { position: fixed; inset: 0; z-index: 80; background: #fff; opacity: 0; pointer-events: none; }
+      #photoFlash.go { animation: photoFlash .45s ease-out; }
+      @keyframes photoFlash { 0% { opacity: .9; } 100% { opacity: 0; } }
+      #photoThumb { position: fixed; z-index: 75; right: 14px; bottom: 14px; width: 150px; border: 4px solid #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.4); cursor: pointer; animation: tutPop2 .5s ease-out; }
+      #photoThumb[hidden] { display: none; }
     </style>
   </head>
   <body>
@@ -1025,6 +1044,7 @@
             <button class="tbtn" id="growBtn" aria-label="まちが かってに そだつ"><span class="big-emoji">🏗️</span><span class="lb">まち</span></button>
             <button class="tbtn help-btn" aria-label="ガイド"><span class="big-emoji">❓</span><span class="lb">ガイド</span></button>
             <button class="tbtn" id="statsBtn" aria-label="あるばむ"><span class="big-emoji">📖</span><span class="lb">あるばむ</span></button>
+            <button class="tbtn" id="photoBtn" aria-label="しゃしんモード"><span class="big-emoji">📷</span><span class="lb">しゃしん</span></button>
           </div>
           <div class="follow-bar" id="followBar" hidden>
             <button class="follow-rev" id="followRev">🔄 ぎゃくむき</button>
@@ -1274,6 +1294,13 @@
       </section>
 
       <!-- ================= 画面下の 大きい 画面きりかえアイコン ================= -->
+      <div id="photoBar" hidden>
+        <button data-pt="0.08" aria-label="あさ">🌅</button><button data-pt="0.4" aria-label="ひる">☀️</button><button data-pt="0.66" aria-label="ゆうがた">🌇</button><button data-pt="0.88" aria-label="よる">🌙</button>
+        <button id="photoShutter" aria-label="しゃしんを とる">📸</button>
+        <button id="photoOff" aria-label="もどる">✕</button>
+      </div>
+      <div id="photoFlash"></div>
+      <img id="photoThumb" alt="とった しゃしん" hidden>
       <nav class="view-nav" aria-label="がめん きりかえ">
         <button class="vnav-btn on" data-view="mapView"><span class="nv-emoji">🗺️</span><span>マップ</span></button>
         <button class="vnav-btn" data-view="trainsView"><span class="nv-emoji">🚃</span><span>でんしゃ</span></button>
@@ -4532,6 +4559,7 @@
         ['pop100', '👥', 'すむひと 100にん', function (t) { return t.pop >= 100; }], ['pop500', '🌆', 'すむひと 500にん', function (t) { return t.pop >= 500; }],
         ['st3', '🚉', 'えき 3つ', function (t) { return t.station >= 3; }], ['tr3', '🚃', 'でんしゃ 3だい', function (t) { return t.trains >= 3; }],
         ['tr6', '🚄', 'でんしゃ 6だい', function (t) { return t.trains >= 6; }], ['garage', '🏭', 'しゃこを つくった', function (t) { return t.garage >= 1; }],
+        ['photo', '📷', 'しゃしんを とった', function () { return (pstats.photos || 0) >= 1; }],
         ['ferris', '🎡', 'のりものを たてた', function (t) { return t.ferris >= 1; }], ['mon', '🗼', 'めいぶつを たてた', function () { var sn = pstats.seen || {}; return !!(sn.radiotower || sn.windmill); }], ['rides4', '🎢', 'のりもの 4しゅ ぜんぶ', function () { var n = 0; RIDES.forEach(function (r) { if ((pstats.seen || {})[r]) n++; }); return n >= 4; }], ['bridge', '🌉', 'はしを かけた', function (t) { return t.bridge >= 1; }],
         ['road50', '🛣️', 'みち 50マス', function (t) { return t.roads >= 50; }], ['road200', '🗺️', 'みち 200マス', function (t) { return t.roads >= 200; }],
         ['cross', '🚧', 'ふみきり', function (t) { return t.cross >= 1; }], ['bus', '🚌', 'バスが とまった', function () { return (pstats.busStops || 0) >= 1; }],
@@ -4640,6 +4668,47 @@
         body.appendChild(nav);
         return true;
       }
+      /* ---------- 📷 しゃしんモード ----------
+         ボタンを ぜんぶ かくして まちだけを みせ、📸で いまの がめんを PNGで ほぞん。🌅☀️🌇🌙で じかんを かえて とれる（おわると もとの じかんに もどる）。キー: P ひらく・Esc とじる・Enter か Space で とる */
+      var photoMode = false, photoT0 = 0, photoThumbTimer = 0;
+      function enterPhoto() {
+        if (tut || photoMode) return;
+        if (buildMode) exitBuild();
+        try { closeInspect(); closeTrainRing(); closeTrainMenu(); if (swPlan) endSwPlan(false); } catch (e) {}
+        document.querySelectorAll('.modal-bg').forEach(function (m) { m.hidden = true; });
+        photoMode = true; photoT0 = gameSec;
+        document.body.classList.add('photo'); document.getElementById('photoBar').hidden = false;
+        window.dispatchEvent(new Event('resize'));
+      }
+      function exitPhoto() {
+        if (!photoMode) return;
+        photoMode = false; gameSec = photoT0;
+        document.body.classList.remove('photo'); document.getElementById('photoBar').hidden = true; document.getElementById('photoThumb').hidden = true;
+        document.querySelectorAll('#photoBar [data-pt]').forEach(function (b) { b.classList.remove('on'); });
+        window.dispatchEvent(new Event('resize'));
+      }
+      function photoShoot() {
+        if (!photoMode) return;
+        var fl = document.getElementById('photoFlash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+        try { tone(1400, 0.04, 'square', 0.12); tone(700, 0.07, 'square', 0.12, 0.05); } catch (e) {}
+        var url; try { url = board.toDataURL('image/png'); } catch (e) { return; }
+        var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
+        var name = 'densha-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + '.png';
+        var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        var th = document.getElementById('photoThumb'); th.src = url; th.hidden = false; clearTimeout(photoThumbTimer); photoThumbTimer = setTimeout(function () { th.hidden = true; }, 4000);
+        statBump('photos'); stampCheck();
+      }
+      document.getElementById('photoBtn').addEventListener('click', enterPhoto);
+      document.getElementById('photoOff').addEventListener('click', exitPhoto);
+      document.getElementById('photoShutter').addEventListener('click', photoShoot);
+      document.getElementById('photoThumb').addEventListener('click', function () { var w = window.open(); if (w) { w.document.write('<img src="' + this.src + '" style="max-width:100%">'); } });
+      document.querySelectorAll('#photoBar [data-pt]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          gameSec = Math.floor(gameSec / DAY_LEN) * DAY_LEN + (+b.getAttribute('data-pt')) * DAY_LEN;
+          document.querySelectorAll('#photoBar [data-pt]').forEach(function (o) { o.classList.toggle('on', o === b); });
+        });
+      });
+
       function openStats() {
         if (tut) return;
         albumSeen(); stampCheck();
@@ -4658,7 +4727,7 @@
         if (albumTab === 'num') {
           var t = townStats();
           var rows = [['🏠', 'いえ', t.house], ['🏢', 'ビル', t.tower], ['🛒', 'おみせ', t.shop], ['👥', 'すむひと', t.pop], ['🚉', 'えき', t.station], ['🚃', 'でんしゃ', t.trains], ['🛤️', 'せんろ', t.rails], ['🛣️', 'みち', t.roads], ['🌉', 'はし', t.bridge], ['🚧', 'ふみきり', t.cross],
-            ['🚒', 'しゅつどう', t.dispatch], ['🚌', 'バス とまった', pstats.busStops || 0], ['💰', 'かせいだ おかね', t.earned], ['⏱️', 'あそんだ ぷん', t.min]];
+            ['🚒', 'しゅつどう', t.dispatch], ['📷', 'しゃしん', pstats.photos || 0], ['🚌', 'バス とまった', pstats.busStops || 0], ['💰', 'かせいだ おかね', t.earned], ['⏱️', 'あそんだ ぷん', t.min]];
           grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px';
           rows.forEach(function (r) {
             var c = document.createElement('div');
@@ -9702,6 +9771,12 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           setZoom(cam.zoom / 1.12);
         } else if (code === 'KeyE' || k === '+' || k === '=' || code === 'NumpadAdd' || k === ';') {
           setZoom(cam.zoom * 1.12);
+        } else if (photoMode && code === 'Escape') {
+          exitPhoto();
+        } else if (photoMode && !e.repeat && (code === 'Enter' || code === 'Space')) {
+          photoShoot();
+        } else if (!e.repeat && code === 'KeyP') {
+          if (photoMode) exitPhoto(); else enterPhoto();
         } else if (e.repeat) {
           // ここから したは おしっぱなしで くりかえさない
         } else if (pendingTrace) {
