@@ -2227,7 +2227,12 @@ window.DENSHA_PARTS = {
      "r": 0.02,
      "stroke": "#14283c",
      "sw": 0.02,
-     "g": "p_wall"
+     "g": "p_wall",
+     "pat": {
+      "k": "hline",
+      "c": "#b8b1a6",
+      "s": 0.042
+     }
     },
     {
      "t": "rect",
@@ -2239,7 +2244,12 @@ window.DENSHA_PARTS = {
      "r": 0.01,
      "stroke": "#14283c",
      "sw": 0.015,
-     "g": "p_wall"
+     "g": "p_wall",
+     "pat": {
+      "k": "stone",
+      "c": "#5c6670",
+      "s": 0.038
+     }
     },
     {
      "t": "rect",
@@ -2251,7 +2261,12 @@ window.DENSHA_PARTS = {
      "r": 0.008,
      "stroke": "#14283c",
      "sw": 0.014,
-     "g": "p_wall"
+     "g": "p_wall",
+     "pat": {
+      "k": "stripe",
+      "c": "#c9c1b5",
+      "s": 0.026
+     }
     },
     {
      "t": "rect",
@@ -2263,7 +2278,12 @@ window.DENSHA_PARTS = {
      "r": 0.008,
      "stroke": "#14283c",
      "sw": 0.014,
-     "g": "p_wall"
+     "g": "p_wall",
+     "pat": {
+      "k": "stripe",
+      "c": "#c9c1b5",
+      "s": 0.026
+     }
     },
     {
      "t": "rect",
@@ -2323,8 +2343,8 @@ window.DENSHA_PARTS = {
      "g": "p_gable",
      "pat": {
       "k": "hline",
-      "c": "#000000",
-      "s": 0.06
+      "c": "#3d3330",
+      "s": 0.036
      }
     },
     {
@@ -2458,8 +2478,8 @@ window.DENSHA_PARTS = {
      "g": "p_hip",
      "pat": {
       "k": "tile",
-      "c": "#000000",
-      "s": 0.065
+      "c": "#3d3330",
+      "s": 0.038
      }
     },
     {

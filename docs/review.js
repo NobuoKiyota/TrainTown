@@ -20,19 +20,46 @@ const service = {}; { const b = block(/var SERVICE = \{/, '};'); const r = /^\s{
 const lod = {}; { const i = idx.indexOf("mansion: ['#f3ead8'"); const b = idx.slice(i - 1200, i + 600); const r = /(\w+): \['#[0-9a-f]{6}', '#[0-9a-f]{6}'\]/gi; let x; while ((x = r.exec(b))) lod[x[1]] = 1; }
 
 // SVG
+let patSeq = 0;
+function svgPat(p, d, defs) {
+  const id = 'p' + (++patSeq);
+  const s = p.s || 0.1;
+  const c = slot(p.c || '#000000', d);
+  const lw = Math.max(0.002, s * 0.09);
+  let body = '';
+  if (p.k === 'hline' || p.k === 'board') {
+    body = `<line x1="0" y1="${s/2}" x2="${s}" y2="${s/2}" stroke="${c}" stroke-width="${lw}" opacity="0.45"/>`;
+  } else if (p.k === 'stripe') {
+    body = `<line x1="${s/2}" y1="0" x2="${s/2}" y2="${s}" stroke="${c}" stroke-width="${lw}" opacity="0.45"/>`;
+  } else if (p.k === 'tile' || p.k === 'stone') {
+    body = `<rect x="0" y="0" width="${s}" height="${s}" fill="none" stroke="${c}" stroke-width="${lw}" opacity="0.4"/>`;
+  } else if (p.k === 'brick') {
+    body = `<line x1="0" y1="${s/2}" x2="${s}" y2="${s/2}" stroke="${c}" stroke-width="${lw}" opacity="0.4"/><line x1="0" y1="${s}" x2="${s}" y2="${s}" stroke="${c}" stroke-width="${lw}" opacity="0.4"/><line x1="${s/2}" y1="0" x2="${s/2}" y2="${s/2}" stroke="${c}" stroke-width="${lw}" opacity="0.4"/><line x1="${s}" y1="${s/2}" x2="${s}" y2="${s}" stroke="${c}" stroke-width="${lw}" opacity="0.4"/>`;
+  } else if (p.k === 'scale') {
+    body = `<path d="M0,${s} Q${s/2},0 ${s},${s}" fill="none" stroke="${c}" stroke-width="${lw}" opacity="0.45"/>`;
+  } else if (p.k === 'dot') {
+    body = `<circle cx="${s/2}" cy="${s/2}" r="${s*0.18}" fill="${c}" opacity="0.35"/>`;
+  } else {
+    body = `<rect x="0" y="0" width="${s/2}" height="${s/2}" fill="${c}" opacity="0.22"/><rect x="${s/2}" y="${s/2}" width="${s/2}" height="${s/2}" fill="${c}" opacity="0.22"/>`;
+  }
+  defs.push(`<pattern id="${id}" width="${s}" height="${s}" patternUnits="userSpaceOnUse">${body}</pattern>`);
+  return id;
+}
 function slot(c, d) { if (typeof c !== 'string' || c[0] !== '@') return c; const sl = d.slots && d.slots[c.slice(1)]; return (Array.isArray(sl) ? sl[0] : sl) || '#cccccc'; }
 function svgOf(d, px) {
-  const W = d.w, H = d.h, o = [];
+  const W = d.w, H = d.h, o = [], defs = [];
   (d.shapes || []).forEach(s => {
     const f = s.fill ? slot(s.fill, d) : 'none', st = s.stroke ? slot(s.stroke, d) : 'none', sw = s.sw || 0, a = s.a === undefined ? 1 : s.a, at = `fill="${f}" stroke="${st}" stroke-width="${sw}" opacity="${a}" stroke-linejoin="round" stroke-linecap="round"`;
-    if (s.t === 'rect') o.push(`<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.r || 0}" ${at}/>`);
-    else if (s.t === 'ellipse') o.push(`<ellipse cx="${s.x + s.w / 2}" cy="${s.y + s.h / 2}" rx="${Math.abs(s.w) / 2}" ry="${Math.abs(s.h) / 2}" ${at}/>`);
-    else if (s.t === 'poly') o.push(`<polygon points="${s.pts.map(p => p.join(',')).join(' ')}" ${at}/>`);
+    const patAt = s.pat ? `fill="url(#${svgPat(s.pat, d, defs)})" stroke="none" opacity="1"` : '';
+    if (s.t === 'rect') { o.push(`<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.r || 0}" ${at}/>`); if (patAt) o.push(`<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.r || 0}" ${patAt}/>`); }
+    else if (s.t === 'ellipse') { o.push(`<ellipse cx="${s.x + s.w / 2}" cy="${s.y + s.h / 2}" rx="${Math.abs(s.w) / 2}" ry="${Math.abs(s.h) / 2}" ${at}/>`); if (patAt) o.push(`<ellipse cx="${s.x + s.w / 2}" cy="${s.y + s.h / 2}" rx="${Math.abs(s.w) / 2}" ry="${Math.abs(s.h) / 2}" ${patAt}/>`); }
+    else if (s.t === 'poly') { o.push(`<polygon points="${s.pts.map(p => p.join(',')).join(' ')}" ${at}/>`); if (patAt) o.push(`<polygon points="${s.pts.map(p => p.join(',')).join(' ')}" ${patAt}/>`); }
     else if (s.t === 'line') o.push(`<polyline points="${s.pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${st}" stroke-width="${sw}" opacity="${a}" stroke-linecap="round" stroke-linejoin="round"/>`);
     else if (s.t === 'text') o.push(`<text x="${s.x}" y="${s.y}" font-size="${s.size || 0.2}" text-anchor="middle" dominant-baseline="middle" fill="${f}">${esc(s.text || '')}</text>`);
   });
   const pad = 0.1;
-  return `<svg viewBox="${-pad} ${-0.5} ${W + pad * 2} ${H + 0.5 + pad}" width="${Math.round((W + 0.2) * px)}" height="${Math.round((H + 0.6) * px)}" style="background:#9bd88b;border-radius:8px">${o.join('')}</svg>`;
+  const defsTag = defs.length ? `<defs>${defs.join('')}</defs>` : '';
+  return `<svg viewBox="${-pad} ${-0.5} ${W + pad * 2} ${H + 0.5 + pad}" width="${Math.round((W + 0.2) * px)}" height="${Math.round((H + 0.6) * px)}" style="background:#9bd88b;border-radius:8px">${defsTag}${o.join('')}</svg>`;
 }
 
 // 一覧（デザインの しゅるい から くるまは のぞく）

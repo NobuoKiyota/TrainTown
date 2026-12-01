@@ -5773,7 +5773,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -5785,7 +5790,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -5797,7 +5807,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -5809,7 +5824,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -5879,8 +5899,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -6413,7 +6433,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -6425,7 +6450,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -6437,7 +6467,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -6449,7 +6484,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -6503,8 +6543,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -6879,7 +6919,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -6891,7 +6936,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -6903,7 +6953,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -6915,7 +6970,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -7500,7 +7560,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -7512,7 +7577,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -7524,7 +7594,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -7536,7 +7611,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -7574,8 +7654,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "scale",
-       "c": "#000000",
-       "s": 0.075
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -7827,7 +7907,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -7839,7 +7924,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -7851,7 +7941,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -7863,7 +7958,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -7917,8 +8017,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.065
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -8371,7 +8471,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -8383,7 +8488,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -8395,7 +8505,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -8407,7 +8522,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -8457,8 +8577,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.065
+       "c": "#3d3330",
+       "s": 0.038
       }
      },
      {
@@ -8857,8 +8977,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "board",
-       "c": "#000000",
-       "s": 0.085
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -8871,7 +8991,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -8883,7 +9008,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -8895,7 +9025,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -8949,8 +9084,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -9339,8 +9474,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "brick",
-       "c": "#000000",
-       "s": 0.075
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -9353,7 +9488,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -9365,7 +9505,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -9377,7 +9522,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -9427,8 +9577,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.065
+       "c": "#3d3330",
+       "s": 0.038
       }
      },
      {
@@ -9895,7 +10045,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -9907,7 +10062,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -9919,7 +10079,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -9931,7 +10096,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -10349,7 +10519,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -10361,7 +10536,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -10373,7 +10553,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -10385,7 +10570,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -10439,8 +10629,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -10926,7 +11116,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -10938,7 +11133,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -10950,7 +11150,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -10962,7 +11167,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -11016,8 +11226,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -11383,7 +11593,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -11395,7 +11610,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -11407,7 +11627,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -11419,7 +11644,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -11484,8 +11714,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_r1",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -11617,8 +11847,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_r2",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -12007,7 +12237,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -12019,7 +12254,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -12031,7 +12271,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -12043,7 +12288,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -12328,7 +12578,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -12340,7 +12595,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -12352,7 +12612,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -12364,7 +12629,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -12418,8 +12688,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -12973,7 +13243,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -12985,7 +13260,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -12997,7 +13277,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -13009,7 +13294,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -13059,8 +13349,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.065
+       "c": "#3d3330",
+       "s": 0.038
       }
      },
      {
@@ -13483,7 +13773,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -13495,7 +13790,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -13507,7 +13807,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -13519,7 +13824,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -13573,8 +13883,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_r1",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -13674,7 +13984,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_tower"
+      "g": "g_tower",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -13686,7 +14001,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_tower"
+      "g": "g_tower",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -13698,7 +14018,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_tower"
+      "g": "g_tower",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -13710,7 +14035,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_tower"
+      "g": "g_tower",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -21852,7 +22182,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -21864,7 +22199,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -21876,7 +22216,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -21888,7 +22233,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -21938,8 +22288,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.065
+       "c": "#3d3330",
+       "s": 0.038
       }
      },
      {
@@ -23084,8 +23434,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_chim",
       "pat": {
        "k": "brick",
-       "c": "#000000",
-       "s": 0.08
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -23123,8 +23473,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "brick",
-       "c": "#000000",
-       "s": 0.1
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -23137,7 +23487,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -23149,7 +23504,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -23161,7 +23521,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -23215,8 +23580,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -24123,7 +24488,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -24135,7 +24505,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -24147,7 +24522,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -24159,7 +24539,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -24224,8 +24609,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_r1",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -24357,8 +24742,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_r2",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -25187,7 +25572,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -25199,7 +25589,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -25211,7 +25606,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -25223,7 +25623,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -25273,8 +25678,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.065
+       "c": "#3d3330",
+       "s": 0.038
       }
      },
      {
@@ -25890,7 +26295,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -25902,7 +26312,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -25914,7 +26329,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -25926,7 +26346,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -25964,8 +26389,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "scale",
-       "c": "#000000",
-       "s": 0.1
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -26568,7 +26993,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -26580,7 +27010,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -26592,7 +27027,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -26604,7 +27044,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -26658,8 +27103,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -26759,7 +27204,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_tower"
+      "g": "g_tower",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -26771,7 +27221,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_tower"
+      "g": "g_tower",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -26783,7 +27238,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_tower"
+      "g": "g_tower",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -26795,7 +27255,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_tower"
+      "g": "g_tower",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -27502,7 +27967,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -27514,7 +27984,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -27526,7 +28001,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -27538,7 +28018,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -27592,8 +28077,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.08
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -28179,8 +28664,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "board",
-       "c": "#000000",
-       "s": 0.1
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -28193,7 +28678,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -28205,7 +28695,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -28217,7 +28712,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -28271,8 +28771,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -29269,7 +29769,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -29281,7 +29786,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -29293,7 +29803,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -29305,7 +29820,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -29664,7 +30184,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -29676,7 +30201,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -29688,7 +30218,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -29700,7 +30235,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -29754,8 +30294,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -30633,7 +31173,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -30645,7 +31190,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -30657,7 +31207,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -30669,7 +31224,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -30719,8 +31279,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.065
+       "c": "#3d3330",
+       "s": 0.038
       }
      },
      {
@@ -31415,7 +31975,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -31427,7 +31992,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -31439,7 +32009,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -31451,7 +32026,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -31505,8 +32085,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -43469,8 +44049,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.08
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -43483,7 +44063,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -43495,7 +44080,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -43507,7 +44097,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -44050,8 +44645,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "stripe",
-       "c": "#000000",
-       "s": 0.08
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -44064,7 +44659,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -44076,7 +44676,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -44088,7 +44693,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -44694,8 +45304,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.08
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -44708,7 +45318,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -44720,7 +45335,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -44732,7 +45352,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -44778,7 +45403,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_roof"
+      "g": "g_roof",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -44790,7 +45420,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_roof"
+      "g": "g_roof",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -44802,7 +45437,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_roof"
+      "g": "g_roof",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -45293,8 +45933,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "stripe",
-       "c": "#000000",
-       "s": 0.08
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -45307,7 +45947,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -45319,7 +45964,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -45331,7 +45981,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -45971,8 +46626,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.08
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -45985,7 +46640,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -45997,7 +46657,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -46009,7 +46674,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -46552,8 +47222,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "stripe",
-       "c": "#000000",
-       "s": 0.08
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -46566,7 +47236,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -46578,7 +47253,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -46590,7 +47270,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -47252,8 +47937,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.09
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -47266,7 +47951,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -47278,7 +47968,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -47290,7 +47985,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -47697,8 +48397,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.09
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -47711,7 +48411,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -47723,7 +48428,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -47735,7 +48445,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -53102,8 +53817,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.1
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -53116,7 +53831,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -53128,7 +53848,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -53140,7 +53865,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -53186,7 +53916,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.02,
       "stroke": "#14283c",
       "sw": 0.02,
-      "g": "g_roof"
+      "g": "g_roof",
+      "pat": {
+       "k": "hline",
+       "c": "#b8b1a6",
+       "s": 0.042
+      }
      },
      {
       "t": "rect",
@@ -53198,7 +53933,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_roof"
+      "g": "g_roof",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -53210,7 +53950,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_roof"
+      "g": "g_roof",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -54201,8 +54946,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "stripe",
-       "c": "#000000",
-       "s": 0.1
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -54215,7 +54960,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -54227,7 +54977,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -54239,7 +54994,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -55178,8 +55938,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.1
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -55192,7 +55952,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -55204,7 +55969,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -55216,7 +55986,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -56211,8 +56986,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.1
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -56225,7 +57000,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -56237,7 +57017,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -56249,7 +57034,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -56988,8 +57778,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.1
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -57002,7 +57792,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -57014,7 +57809,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -57026,7 +57826,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -64614,8 +65419,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.08
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -64628,7 +65433,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -64640,7 +65450,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -64652,7 +65467,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -64730,8 +65550,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -66291,8 +67111,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "stripe",
-       "c": "#000000",
-       "s": 0.1
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -66305,7 +67125,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -66317,7 +67142,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -66329,7 +67159,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -67802,8 +68637,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "brick",
-       "c": "#000000",
-       "s": 0.09
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -67816,7 +68651,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -67828,7 +68668,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -67840,7 +68685,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -69423,8 +70273,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.08
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -69437,7 +70287,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -69449,7 +70304,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -69461,7 +70321,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -69539,8 +70404,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -71370,8 +72235,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.08
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -71384,7 +72249,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -71396,7 +72266,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -71408,7 +72283,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -72533,8 +73413,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "stripe",
-       "c": "#000000",
-       "s": 0.1
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -72547,7 +73427,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -72559,7 +73444,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -72571,7 +73461,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -74424,8 +75319,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "brick",
-       "c": "#000000",
-       "s": 0.09
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -74438,7 +75333,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -74450,7 +75350,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -74462,7 +75367,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -74540,8 +75450,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -76101,8 +77011,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.08
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -76115,7 +77025,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -76127,7 +77042,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -76139,7 +77059,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -77612,8 +78537,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.08
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -77626,7 +78551,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -77638,7 +78568,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -77650,7 +78585,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -79233,8 +80173,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "stripe",
-       "c": "#000000",
-       "s": 0.1
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -79247,7 +80187,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -79259,7 +80204,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -79271,7 +80221,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -79349,8 +80304,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_roof",
       "pat": {
        "k": "hline",
-       "c": "#000000",
-       "s": 0.06
+       "c": "#3d3330",
+       "s": 0.036
       }
      },
      {
@@ -81180,8 +82135,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "brick",
-       "c": "#000000",
-       "s": 0.09
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -81194,7 +82149,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -81206,7 +82166,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -81218,7 +82183,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -82343,8 +83313,8 @@ window.DENSHA_DESIGNS = {
       "g": "g_body",
       "pat": {
        "k": "tile",
-       "c": "#000000",
-       "s": 0.08
+       "c": "#8c857b",
+       "s": 0.042
       }
      },
      {
@@ -82357,7 +83327,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.01,
       "stroke": "#14283c",
       "sw": 0.015,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stone",
+       "c": "#5c6670",
+       "s": 0.038
+      }
      },
      {
       "t": "rect",
@@ -82369,7 +83344,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
@@ -82381,7 +83361,12 @@ window.DENSHA_DESIGNS = {
       "r": 0.008,
       "stroke": "#14283c",
       "sw": 0.014,
-      "g": "g_body"
+      "g": "g_body",
+      "pat": {
+       "k": "stripe",
+       "c": "#c9c1b5",
+       "s": 0.026
+      }
      },
      {
       "t": "rect",
