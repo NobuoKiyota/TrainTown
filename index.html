@@ -4214,7 +4214,38 @@
         toastTimer = setTimeout(function () { el.textContent = ''; }, 2600);
       }
       function canPay(cost) { return money >= (cost.m || 0) && wood >= (cost.w || 0) && stone >= (cost.s || 0) && iron >= (cost.i || 0); }
-      function pay(cost) { money -= cost.m || 0; wood -= cost.w || 0; stone -= cost.s || 0; iron -= cost.i || 0; }
+      function pay(cost) { money -= cost.m || 0; wood -= cost.w || 0; stone -= cost.s || 0; iron -= cost.i || 0; noteSpend(cost); }
+      // いま いくら つかったか（おかねの よこの ふだ。2.5びょう いない に つづけて つかうと ごうけいに なる）
+      var spendAcc = { m: 0, w: 0, s: 0, i: 0 }, spendUntil = 0, spendChip = null;
+      function spendText(c, sign) {
+        var t = '';
+        if (c.m) t += '💰' + sign + c.m;
+        if (c.w) t += (t ? ' ' : '') + '🪵' + sign + c.w;
+        if (c.s) t += (t ? ' ' : '') + '🪨' + sign + c.s;
+        if (c.i) t += (t ? ' ' : '') + '🔩' + sign + c.i;
+        return t;
+      }
+      function noteSpend(cost) {
+        if (tut) return;
+        var now = performance.now();
+        if (now > spendUntil) spendAcc = { m: 0, w: 0, s: 0, i: 0 };
+        spendAcc.m += cost.m || 0; spendAcc.w += cost.w || 0; spendAcc.s += cost.s || 0; spendAcc.i += cost.i || 0;
+        spendUntil = now + 2500;
+        if (!spendChip) {
+          var host = document.getElementById('resMoney'); if (!host) return;
+          host.style.position = 'relative';
+          spendChip = document.createElement('span');
+          spendChip.style.cssText = 'position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;background:#e63946;color:#fff;font-weight:800;font-size:13px;padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;z-index:60;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:opacity .3s';
+          host.appendChild(spendChip);
+        }
+        spendChip.textContent = 'ごうけい ' + spendText(spendAcc, '−');
+        spendChip.style.opacity = '1';
+        clearTimeout(spendChip._t);
+        spendChip._t = setTimeout(function () { spendChip.style.opacity = '0'; }, 2500);
+      }
+      function spendFloat(x, y, cost) {
+        var t = spendText(cost, '−'); if (t) addFloat(x, y, t, '#e63946');
+      }
       function refund(cost) { money += cost.m || 0; wood += cost.w || 0; stone += cost.s || 0; iron += cost.i || 0; }
       function refundFloat(x, y, cost) {
         var s = '💰+' + (cost.m || 0);
@@ -8411,7 +8442,7 @@
           if (kind === 'garage' && garageCount() >= GARAGE_MAX) { showAdvice(x, y, '🚃 しゃこは ' + GARAGE_MAX + 'つまでだよ', 'ng'); tone(300, 0.1, 'sine', 0.1); return; }
           var badv = placeAdvice(kind, x, y, null);
           if (!canPay(COSTS[kind])) { cantMsg(COSTS[kind], { x: x, y: y }); return; }
-          pay(COSTS[kind]);
+          pay(COSTS[kind]); spendFloat(x, y, COSTS[kind]);
           var evicted = takeEvicted(bce.evict);
           buildings[key(bfp.x, bfp.y)] = { kind: kind, w: bfp.w, h: bfp.h, v: nextBuildV };
           nextBuildV = rollV();
@@ -8459,7 +8490,7 @@
             if (!decor[k]) { toast('こわす ものを タップしてね'); return; }
             if (dozerJobs.some(function (j) { return j.x === x && j.y === y; })) return;
             if (!canPay(COSTS.bulldozer)) { cantMsg(COSTS.bulldozer, { x: x, y: y }); return; }
-            pay(COSTS.bulldozer);
+            pay(COSTS.bulldozer); spendFloat(x, y, COSTS.bulldozer);
             dozerJobs.push({ x: x, y: y, left: 2.5, ph: Math.random() * 6 });
             sndBuy();
             syncHUD();
@@ -8473,7 +8504,7 @@
             return;
           }
           if (!canPay(COSTS[wk])) { cantMsg(COSTS[wk], { x: x, y: y }); return; }
-          pay(COSTS[wk]);
+          pay(COSTS[wk]); spendFloat(x, y, COSTS[wk]);
           workers.push({ kind: wk, x: x, y: y, ph: Math.random() * 6 });
           sndBuy();
           toast(wk === 'cutter' ? '🪵 もくざいが ふえるよ' : wk === 'drill' ? '🔩 てつが ふえるよ' : '🪨 いしが ふえるよ');
@@ -10212,7 +10243,7 @@
       // くるまの むき： デザイン（よこから みた え）は まわさず、ひだりへ すすむ ときは ひだりみぎを はんてん（たてに すすむ ときは まえの むき）。
       // デザインが ない ときは いままでの うえから みた え（すすむ むきに まわす）
       // くるまの けむり・ゆきしぶき（ひとつぶずつ じかんから きめる。とまって いても しごと ちゅうは でる）
-      var CAR_EXHAUST = { fire: [0.03, 0.58], bus: [0.04, 0.6], roller: [0.33, 0.37], plow: [0.05, 0.58], crane: [0.05, 0.58], tow: [0.04, 0.6], truck: [0.05, 0.62], truck_big: [0.78, 0.14] };
+      var CAR_EXHAUST = { police: [0.07, 0.62], ambulance: [0.06, 0.62], fire: [0.03, 0.58], bus: [0.04, 0.6], roller: [0.33, 0.37], plow: [0.05, 0.58], crane: [0.05, 0.58], tow: [0.04, 0.6], truck: [0.05, 0.62], truck_big: [0.78, 0.14] };
       function carFx(g, ts, kind, o) {
         var t = performance.now() / 1000, off = ((o && o.seed) || 0) * 7, i, ph, p, x, y;
         var ex = CAR_EXHAUST[kind];
@@ -10221,6 +10252,21 @@
             ph = (t * 0.9 + i / 4 + off) % 1; x = ex[0] - ph * 0.2; y = ex[1] - ph * 0.22 - (kind === 'truck_big' ? ph * 0.1 : 0);
             g.fillStyle = 'rgba(110,115,120,' + (0.4 * (1 - ph)).toFixed(3) + ')';
             g.beginPath(); g.arc((x - 0.5) * ts, (y - 0.5) * ts, ts * (0.018 + ph * 0.05), 0, 7); g.fill();
+          }
+        }
+        // サイレンの ひかり（ランプが ひかる ほうの まわりが ぼんやり）
+        var SIR = { fire: [0.85, 0.26, '#ff3b3b', '#ffb703'], police: [0.5, 0.26, '#ff3b3b', '#3a86ff'], ambulance: [0.77, 0.26, '#ff3b3b', '#ff3b3b'] }[kind];
+        if (SIR) {
+          var on = Math.floor(performance.now() / 180) % 2, gx = (SIR[0] - 0.5 + (on ? 0.035 : -0.035)) * ts, gy = (SIR[1] - 0.5) * ts, gr = g.createRadialGradient(gx, gy, 0, gx, gy, ts * 0.3);
+          gr.addColorStop(0, SIR[2 + on] + '99'); gr.addColorStop(1, SIR[2 + on] + '00');
+          g.fillStyle = gr; g.beginPath(); g.arc(gx, gy, ts * 0.3, 0, 7); g.fill();
+        }
+        // タイヤの つちぼこり（おもい くるま）
+        if (o && !o.waiting && !(o.midWait > 0) && { roller: 1, crane: 1, truck: 1, truck_big: 1, plow: 1, bus: 1 }[kind]) {
+          for (i = 0; i < 3; i++) {
+            ph = (t * 1.4 + i / 3 + off) % 1;
+            g.fillStyle = 'rgba(160,140,110,' + (0.35 * (1 - ph)).toFixed(3) + ')';
+            g.beginPath(); g.arc((0.16 - ph * 0.14 - 0.5) * ts, (0.74 - ph * 0.08 - 0.5) * ts, ts * (0.012 + ph * 0.03), 0, 7); g.fill();
           }
         }
         if (kind === 'plow' && (snowCover > 0.15 || (o && o.kind === 'plow'))) {
