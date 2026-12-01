@@ -12034,6 +12034,38 @@
         if (c.cross) placeRoad(c.x + DX[c.d], c.y + DY[c.d]);
         return true;
       }
+      // いきどまりの みちを、ちかくの ほかの みち（12マス いない）へ つなぐ（もどかしい ぶつぎれを なくす）
+      var DEAD_LINK_MAX = 12, roadDeadTick = 0;
+      function connectDeadEnd() {
+        var tips = [], k, i;
+        for (k in roads) {
+          if (roads[k] !== 1 || rails[k]) continue;
+          var p = k.split(','), x = +p[0], y = +p[1], nb = roadNbDirs(x, y);
+          if (nb.length !== 1) continue;
+          var stn = false;
+          for (var d = 0; d < 4; d++) { var bk = bldMap[key(x + DX[d], y + DY[d])]; if (bk && buildings[bk] && isStationKind(buildings[bk].kind)) stn = true; }
+          if (!stn) tips.push([x, y, nb[0]]);
+        }
+        for (i = tips.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = tips[i]; tips[i] = tips[j]; tips[j] = t; }
+        for (i = 0; i < Math.min(8, tips.length); i++) {
+          var tp = tips[i], tk = key(tp[0], tp[1]), prev = {}, q = [], found = null;
+          prev[tk] = null;
+          for (var d0 = 0; d0 < 4; d0++) { var fx = tp[0] + DX[d0], fy = tp[1] + DY[d0]; if (d0 !== tp[2] && roadOkCell(fx, fy) && !prev[key(fx, fy)]) { prev[key(fx, fy)] = tk; q.push([fx, fy, 1]); } }
+          for (var qi = 0; qi < q.length && !found; qi++) {
+            var c = q[qi];
+            for (var d1 = 0; d1 < 4; d1++) {
+              var nx = c[0] + DX[d1], ny = c[1] + DY[d1], nk = key(nx, ny);
+              if (nk === tk || prev[nk] !== undefined) continue;
+              if (roads[nk]) { found = c; break; }
+              if (c[2] < DEAD_LINK_MAX && roadOkCell(nx, ny)) { prev[nk] = key(c[0], c[1]); q.push([nx, ny, c[2] + 1]); }
+            }
+          }
+          if (!found) continue;
+          for (var ck = key(found[0], found[1]); ck && ck !== tk; ck = prev[ck]) { var cp = ck.split(','); placeRoad(+cp[0], +cp[1]); }
+          return true;
+        }
+        return false;
+      }
       var BRIDGE_MAX = 4;
       // (x,y) から d の むきに みずが つづく マスすう（BRIDGE_MAX まで）。むこうぎしが あいた くさはらなら その マスすう、ダメなら 0
       function bridgeSpan(x, y, d) {
@@ -12230,7 +12262,7 @@
         if (++roadLinkTick >= 5) { roadLinkTick = 0; if (roadLinkStep()) changed = true; }
         if (autoGrow) {
           roadTick++;
-          if (roadTick >= ROAD_EVERY) { roadTick = 0; if (growRoadStep()) changed = true; }
+          if (roadTick >= ROAD_EVERY) { roadTick = 0; if (growRoadStep()) changed = true; if (++roadDeadTick >= 4) { roadDeadTick = 0; if (connectDeadEnd()) changed = true; } }
           growTick++;
           if (growTick >= GROW_EVERY && sites < GROW_MAX_SITES) { growTick = 0; if (trySpawnSite()) changed = true; }
         }
