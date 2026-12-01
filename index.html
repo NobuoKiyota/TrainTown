@@ -1097,6 +1097,7 @@
           <button class="tbtn tool" data-tool="b:honya" data-page="1"><span class="big-emoji">📚</span><span class="lb">ほんや</span><span class="cost">💰130</span></button>
           <button class="tbtn tool" data-tool="b:cake" data-page="1"><span class="big-emoji">🍰</span><span class="lb">ケーキや</span><span class="cost">💰150</span></button>
           <button class="tbtn tool" data-tool="b:ramen" data-page="1"><span class="big-emoji">🍜</span><span class="lb">ラーメンや</span><span class="cost">💰160</span></button>
+          <button class="tbtn tool" data-tool="b:restaurant" data-page="1"><span class="big-emoji">🍽️</span><span class="lb">レストラン</span><span class="cost">💰180</span></button>
           <button class="tbtn tool" data-tool="b:super" data-page="2"><span class="big-emoji">🛒</span><span class="lb">スーパー</span><span class="cost">💰350</span></button>
           <button class="tbtn tool" data-tool="b:hospital" data-page="2"><span class="big-emoji">🏥</span><span class="lb">びょういん</span><span class="cost">💰300</span></button>
           <button class="tbtn tool" data-tool="b:police" data-page="2"><span class="big-emoji">🚓</span><span class="lb">けいさつしょ</span><span class="cost">💰300</span></button>
@@ -2689,7 +2690,7 @@
         building: { m: 250 }, building_big: { m: 500 },
         hospital: { m: 300 }, police: { m: 300 },
         pan: { m: 120 }, konbini: { m: 200 }, hanaya: { m: 120 }, honya: { m: 130 },
-        cake: { m: 150 }, ramen: { m: 160 }, super: { m: 350 },
+        cake: { m: 150 }, ramen: { m: 160 }, restaurant: { m: 180 }, super: { m: 350 },
         railForest: { m: 25, w: 1, i: 1 }, // はやしの なかの せんろ（ふつう＋💰20）
         cutter: { m: 120 }, shovel: { m: 200 }, drill: { m: 250 }, excavator: { m: 250 }, bulldozer: { m: 120 },
         train: { m: 1500 }
@@ -2698,11 +2699,11 @@
       var POP = {
         house: 3, house_big: 6, building: 10, building_big: 20,
         hospital: 8, police: 8, mansion: 15, school: 10, fire: 8, post: 2,
-        pan: 2, konbini: 2, hanaya: 2, honya: 2, cake: 2, ramen: 2, super: 4
+        pan: 2, konbini: 2, hanaya: 2, honya: 2, cake: 2, ramen: 2, restaurant: 2, super: 4
       };
       // おみせの こうえき： 一定時間ごとに 入る 小さな しゅうにゅう（えきの しゅうにゅうとは べつ）
       var RIDES = ['ferris', 'merry', 'swing', 'coaster'], PLAY = RIDES.concat(['fountain', 'circus', 'minitrain', 'radiotower', 'windmill']);
-      var SHOP_INCOME = { pan: 4, konbini: 6, hanaya: 4, honya: 4, cake: 5, ramen: 6, super: 10, ferris: 12, merry: 9, swing: 11, coaster: 16, fountain: 6, circus: 12, minitrain: 13, radiotower: 9, windmill: 7 };
+      var SHOP_INCOME = { pan: 4, konbini: 6, hanaya: 4, honya: 4, cake: 5, ramen: 6, restaurant: 7, super: 10, ferris: 12, merry: 9, swing: 11, coaster: 16, fountain: 6, circus: 12, minitrain: 13, radiotower: 9, windmill: 7 };
       var SHOP_STYLE = {
         pan: { emoji: '🥐', label: 'パンや', awning: '#f4842b' },
         konbini: { emoji: '🏪', label: 'コンビニ', awning: '#2fbf71' },
@@ -2710,6 +2711,7 @@
         honya: { emoji: '📚', label: 'ほんや', awning: '#4361ee' },
         cake: { emoji: '🍰', label: 'ケーキや', awning: '#ef5d7a' },
         ramen: { emoji: '🍜', label: 'ラーメンや', awning: '#e63946' },
+        restaurant: { emoji: '🍽️', label: 'レストラン', awning: '#b83b5e' },
         super: { emoji: '🛒', label: 'スーパー', awning: '#8338ec' }
       };
       function totalPopulation() {
@@ -4532,7 +4534,7 @@
       function statBump(k, n) { if (tut || demoMode) return; pstats[k] = (pstats[k] || 0) + (n === undefined ? 1 : n); statsDirty = true; }
       function townStats() {
         var t = { house: 0, tower: 0, shop: 0, station: 0, garage: 0, ferris: 0, park: 0, school: 0, service: 0, busstop: 0, bridge: 0 }, k;
-        var SHOPS = ['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen', 'super'];
+        var SHOPS = ['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen', 'restaurant', 'super'];
         for (k in buildings) {
           var b = buildings[k]; if (!b || isUC(b)) continue;
           var kd = b.kind;
@@ -10736,7 +10738,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         if (ucs.length && !full('crane')) { ucs = workPickSpread(ucs, 'crane', function (k) { var p = k.split(','); return [+p[0], +p[1]]; }); var uk = ucs[Math.floor(Math.random() * ucs.length)], up = uk.split(','), us = bSize(buildings[uk]); c.push({ kind: 'crane', t: { x: +up[0], y: +up[1], w: us.w, h: us.h } }); }
         if (crossings.length && !full('tow') && (only === 'tow' || Math.random() < 0.5)) { var crs = crossings.filter(function (x) { var q = x.k.split(','); return workFar('tow', +q[0], +q[1]); }); if (!crs.length) crs = crossings; var cr = crs[Math.floor(Math.random() * crs.length)], cq = cr.k.split(','); c.push({ kind: 'tow', t: { x: +cq[0], y: +cq[1], w: 1, h: 1 } }); }
         // おみせ・スーパーへ にもつを とどける トラック
-        var shops = Object.keys(buildings).filter(function (k) { return ['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen', 'super', 'post'].indexOf(buildings[k].kind) >= 0 && !isUC(buildings[k]); });
+        var shops = Object.keys(buildings).filter(function (k) { return ['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen', 'restaurant', 'super', 'post'].indexOf(buildings[k].kind) >= 0 && !isUC(buildings[k]); });
         if (shops.length) {
           var big = Math.random() < 0.3, tk = big ? 'truck_big' : 'truck';
           if (full(tk)) { big = !big; tk = big ? 'truck_big' : 'truck'; }
@@ -12586,7 +12588,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         if (houses >= 8 && r < 0.06) return 'building_big';
         if (houses >= 6 && r < 0.12) return 'mansion';
         if (houses >= 4 && r < 0.2) return 'building';
-        if (r < 0.32) { var shops = ['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen']; return houses >= 10 && Math.random() < 0.2 ? 'super' : shops[Math.floor(Math.random() * shops.length)]; }
+        if (r < 0.32) { var shops = ['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen', 'restaurant']; return houses >= 10 && Math.random() < 0.2 ? 'super' : shops[Math.floor(Math.random() * shops.length)]; }
         if (r < 0.48) return 'house_big';
         return 'house';
       }
