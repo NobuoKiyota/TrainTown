@@ -9826,6 +9826,8 @@
       };
       var dispatches = [], nextAutoDispatch = 0, DISPATCH_MS = 7000;
       function dispatchActive(bkey) { return dispatches.some(function (d) { return d.bkey === bkey; }); }
+      function dispatchCount(f) { return dispatches.filter(f).length; }
+      var DISPATCH_PER_KIND = 3, DISPATCH_PER_BLD = 2;
       function sirenSound(kind) {
         if (kind === 'hospital') { for (var i = 0; i < 2; i++) { tone(960, 0.42, 'triangle', 0.05, i * 0.9); tone(770, 0.42, 'triangle', 0.05, i * 0.9 + 0.45); } }
         else {
@@ -9835,7 +9837,7 @@
       }
       function startDispatch(bkey, auto) {
         var b = buildings[bkey];
-        if (!b || !SERVICE[b.kind] || isUC(b) || dispatchActive(bkey)) return false;
+        if (!b || !SERVICE[b.kind] || isUC(b) || (!auto && dispatchActive(bkey))) return false;
         var p = bkey.split(','), sz = bSize(b);
         var d0 = { bkey: bkey, kind: b.kind, x: +p[0], y: +p[1], w: sz.w, h: sz.h, t0: performance.now(), seed: Math.random() };
         // みちに めんして いれば、みちを はしって とおくまで いって もどる（なければ いままでどおり たてものの まわりを 1しゅう）
@@ -10042,8 +10044,8 @@
         if (running && !buildMode) {
           if (!nextAutoDispatch) nextAutoDispatch = now + 30000 + Math.random() * 30000;
           if (now > nextAutoDispatch) {
-            nextAutoDispatch = now + 35000 + Math.random() * 40000;
-            var cand = Object.keys(buildings).filter(function (k) { return SERVICE[buildings[k].kind] && !isUC(buildings[k]) && !dispatchActive(k); });
+            nextAutoDispatch = now + 12000 + Math.random() * 18000;
+            var cand = Object.keys(buildings).filter(function (k) { var kd = buildings[k].kind; return SERVICE[kd] && !isUC(buildings[k]) && dispatchCount(function (d) { return d.bkey === k; }) < DISPATCH_PER_BLD && dispatchCount(function (d) { return d.kind === kd; }) < DISPATCH_PER_KIND; });
             if (cand.length) startDispatch(cand[Math.floor(Math.random() * cand.length)], true);
           }
         }
@@ -11937,6 +11939,31 @@
          せんろを まっすぐ ちょっかくに よこぎる ところは ふみきり。
          こどもが みちの うえに せんろ・たてもの などを おいたら、その マスの みちは きえる（こどもが かつ）。
          ほぞんは roads: {"x,y": 1}（ない きゅうセーブは みち なし） */
+      // (x,y) に みちを おくと 2×2 の ふとい かたまりに なるか
+      function road2x2(x, y) {
+        for (var ox = -1; ox <= 0; ox++) for (var oy = -1; oy <= 0; oy++) {
+          var n = 0;
+          for (var a = 0; a < 2; a++) for (var b = 0; b < 2; b++) { var cx = x + ox + a, cy = y + oy + b; if ((cx !== x || cy !== y) && roads[key(cx, cy)]) n++; }
+          if (n === 3) return true;
+        }
+        return false;
+      }
+      // すでに できた 2×2 は 1マス へらして ほそくする（まわりに つながって いない マスを えらぶ）
+      function thinRoads() {
+        var gone = false;
+        for (var k in roads) {
+          var p = k.split(','), x = +p[0], y = +p[1];
+          if (!roads[k] || !roads[key(x + 1, y)] || !roads[key(x, y + 1)] || !roads[key(x + 1, y + 1)]) continue;
+          var cells = [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]];
+          for (var i = 0; i < 4; i++) {
+            var cx = cells[i][0], cy = cells[i][1], ck = key(cx, cy), out = 0;
+            if (roads[ck] !== 1 || rails[ck]) continue;
+            for (var d = 0; d < 4; d++) { var nx = cx + DX[d], ny = cy + DY[d]; if (roads[key(nx, ny)] && !(nx >= x && nx <= x + 1 && ny >= y && ny <= y + 1)) out++; }
+            if (out === 0) { delete roads[ck]; gone = true; break; }
+          }
+        }
+        return gone;
+      }
       function roadOkCell(x, y) { return cellFreeFor(x, y, null) && !roads[key(x, y)]; }
       function roadStations() {
         return Object.keys(buildings).filter(function (k) { var b = buildings[k]; return isStationKind(b.kind) && !isUC(b); }).map(function (k) {
@@ -12011,6 +12038,7 @@
               if (crossingNear(nx, ny)) continue;
               cross = true;
             } else if (!roadOkCell(nx, ny)) continue;
+            if (road2x2(nx, ny)) continue;
             if (!roadSpacingOk(nx, ny, d)) continue;
             var sc;
             if (nb.length === 0) sc = 6;
@@ -12050,14 +12078,14 @@
         for (i = 0; i < Math.min(8, tips.length); i++) {
           var tp = tips[i], tk = key(tp[0], tp[1]), prev = {}, q = [], found = null;
           prev[tk] = null;
-          for (var d0 = 0; d0 < 4; d0++) { var fx = tp[0] + DX[d0], fy = tp[1] + DY[d0]; if (d0 !== tp[2] && roadOkCell(fx, fy) && !prev[key(fx, fy)]) { prev[key(fx, fy)] = tk; q.push([fx, fy, 1]); } }
+          for (var d0 = 0; d0 < 4; d0++) { var fx = tp[0] + DX[d0], fy = tp[1] + DY[d0]; if (d0 !== tp[2] && roadOkCell(fx, fy) && !road2x2(fx, fy) && !prev[key(fx, fy)]) { prev[key(fx, fy)] = tk; q.push([fx, fy, 1]); } }
           for (var qi = 0; qi < q.length && !found; qi++) {
             var c = q[qi];
             for (var d1 = 0; d1 < 4; d1++) {
               var nx = c[0] + DX[d1], ny = c[1] + DY[d1], nk = key(nx, ny);
               if (nk === tk || prev[nk] !== undefined) continue;
               if (roads[nk]) { found = c; break; }
-              if (c[2] < DEAD_LINK_MAX && roadOkCell(nx, ny)) { prev[nk] = key(c[0], c[1]); q.push([nx, ny, c[2] + 1]); }
+              if (c[2] < DEAD_LINK_MAX && roadOkCell(nx, ny) && !road2x2(nx, ny)) { prev[nk] = key(c[0], c[1]); q.push([nx, ny, c[2] + 1]); }
             }
           }
           if (!found) continue;
@@ -12103,6 +12131,7 @@
           }
           if (blocked) { delete roads[k]; gone = true; }
         }
+        if (thinRoads()) gone = true;
         return gone;
       }
       // ひろい ゆっくり そだつ エリア： えき（まわり 16マス）と、こどもが たてた たてもの（まわり 8マス）
