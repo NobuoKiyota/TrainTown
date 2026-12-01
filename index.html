@@ -10165,8 +10165,7 @@
           if (bs.path) bs.ang = pos.ang;
           var px = (pos.x - cam.x) * ts, py = (pos.y - cam.y) * ts;
           if (px < -ts * 2 || py < -ts * 2 || px > viewW + ts * 2 || py > viewH + ts * 2) return;
-          g.save(); g.translate(px, py); g.rotate(pos.ang);
-          if (Math.cos(pos.ang) < -1e-6) g.scale(1, -1);
+          g.save(); g.translate(px, py); carOrient(g, pos.ang, bs, 'bus');
           drawBus(g, bs.col, ts);
           g.restore();
         });
@@ -10194,6 +10193,12 @@
       };
       var workCar = null, nextWork = 0, lastRoadAt = 0, lastRoadCell = null, WORK_MIN_MS = 90000, WORK_RAND_MS = 90000;
       var carDesignCache = {};
+      // くるまの むき： デザイン（よこから みた え）は まわさず、ひだりへ すすむ ときは ひだりみぎを はんてん（たてに すすむ ときは まえの むき）。
+      // デザインが ない ときは いままでの うえから みた え（すすむ むきに まわす）
+      function carOrient(g, ang, o, kind) {
+        if (designFor('car_' + kind, 1, 1, 0.1)) { var c = Math.cos(ang); if (Math.abs(c) > 0.05) o.fl = c < 0; if (o.fl) g.scale(-1, 1); }
+        else { g.rotate(ang); if (Math.cos(ang) < -1e-6) g.scale(1, -1); }
+      }
       // くるまの デザイン（designs.js の car_○○）。あれば それで かく。むき・かたむきは よびだし がわで まわして ある（みぎむき が まえ）
       function drawCarDesign(g, ts, kind, seed, accent) {
         var dz = designFor('car_' + kind, 1, 1, seed || 0.1);
@@ -10283,8 +10288,7 @@
         var pos = roadCarPos(w);
         var px = (pos.x - cam.x) * ts, py = (pos.y - cam.y) * ts;
         if (px < -ts * 2 || py < -ts * 2 || px > viewW + ts * 2 || py > viewH + ts * 2) return;
-        g.save(); g.translate(px, py); g.rotate(pos.ang);
-        if (Math.cos(pos.ang) < -1e-6) g.scale(1, -1);
+        g.save(); g.translate(px, py); carOrient(g, pos.ang, w, w.kind);
         if (!drawCarDesign(g, ts, w.kind, w.seed)) { topCarBase(g, ts, ts * 0.9, ts * 0.42, '#ffc300', 'rgba(0,0,0,0.35)'); topCarLights(g, ts, ts * 0.9, ts * 0.42); }
         g.restore();
       }
@@ -10314,8 +10318,7 @@
           g.save();
           g.translate(px, py);
           if (pos.out) g.globalAlpha = 0.85;
-          g.rotate(pos.ang);
-          if (Math.cos(pos.ang) < -1e-6) g.scale(1, -1);
+          carOrient(g, pos.ang, d, d.kind === 'hospital' ? 'ambulance' : d.kind);
           drawServiceCar(g, d.kind, ts, now, d.seed);
           g.restore();
         });
