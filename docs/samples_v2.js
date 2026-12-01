@@ -486,10 +486,12 @@ module.exports = function (add, H) {
   })();
     /* ================= はたらく くるま（よこから みた 1×1・みぎむき。ひだりむきは ゲームが ひだりみぎを はんてん） ================= */
   var CK = '#1f2328';
+  function tag(S, from, an) { for (var i = from; i < S.length; i++) { (function t(x) { if (Array.isArray(x)) x.forEach(t); else x.an = an; })(S[i]); } }
   function cso(o) { var q = { sw: 0.02 }; if (o) for (var k in o) q[k] = o[k]; return q; }
   var CARSLOTS = function (wall, accent) { return { wall: wall, roof: ['#e4572e', '#4361ee', '#3fa34d', '#8a5a33'], accent: accent || ['#ffd23f', '#ff8a3d', '#4cc9f0'] }; };
   function carShadow() { return el(0.06, 0.7, 0.9, 0.09, '#000000', { stroke: 0, a: 0.2 }); }
-  function wheel(cx, r) { r = (r || 0.085) + 0.015; return grp([el(cx - r, 0.75 - 2 * r, 2 * r, 2 * r, '#2a2d31', cso({ stroke: '#14171a', sw: 0.02 })), el(cx - r * 0.68, 0.75 - 1.68 * r, r * 1.36, r * 1.36, '#8a9097', cso({ stroke: '#5c6670', sw: 0.012 })), el(cx - r * 0.3, 0.75 - 1.3 * r, r * 0.6, r * 0.6, '#cfd8df', { stroke: 0 })]); }
+  function wheel(cx, r) { r = (r || 0.085) + 0.015; return grp([el(cx - r, 0.75 - 2 * r, 2 * r, 2 * r, '#2a2d31', cso({ stroke: '#14171a', sw: 0.02 })), el(cx - r * 0.68, 0.75 - 1.68 * r, r * 1.36, r * 1.36, '#8a9097', cso({ stroke: '#5c6670', sw: 0.012 })), el(cx - r * 0.3, 0.75 - 1.3 * r, r * 0.6, r * 0.6, '#cfd8df', { stroke: 0 }), ln([[cx - r * 0.62, 0.75 - r], [cx + r * 0.62, 0.75 - r]], '#5c6670', 0.014, { an: { k: 'rot', sp: 2.5, w: 'move', px: r4(cx), py: r4(0.75 - r) } }), ln([[cx, 0.75 - r - r * 0.62], [cx, 0.75 - r + r * 0.62]], '#5c6670', 0.014, { an: { k: 'rot', sp: 2.5, w: 'move', px: r4(cx), py: r4(0.75 - r) } }), el(cx - r * 0.12, 0.75 - r - r * 0.12, r * 0.24, r * 0.24, '#5c6670', { stroke: 0 })]); }
+  function r4(v) { return Math.round(v * 1000) / 1000; }
   function headlamp(x, y) { return el(x, y, 0.05, 0.05, '#fff6c8', { stroke: 0, lit: true }); }
   function tail(x, y) { return rr(x, y, 0.025, 0.05, '#e63946', 0.01, { stroke: 0 }); }
   function sideWin(x, y, w, h) { return grp([rr(x, y, w, h, '#cfe9f7', 0.025, cso({ stroke: CK })), po([[x + w * 0.45, y + 0.01], [x + w * 0.62, y + 0.01], [x + w * 0.3, y + h - 0.01], [x + w * 0.13, y + h - 0.01]], '#ffffff', { stroke: 0, a: 0.7 }), po([[x + w * 0.7, y + 0.01], [x + w * 0.78, y + 0.01], [x + w * 0.46, y + h - 0.01], [x + w * 0.38, y + h - 0.01]], '#ffffff', { stroke: 0, a: 0.5 })]); }
@@ -501,9 +503,11 @@ module.exports = function (add, H) {
     var S = [carShadow()], i;
     S.push(rr(0.05, 0.36, 0.64, 0.3, '@wall', 0.03, cso()), rr(0.66, 0.28, 0.3, 0.38, '@wall', 0.05, cso()), sideWin(0.76, 0.32, 0.17, 0.15), rr(0.05, 0.52, 0.64, 0.03, '#ffffff', 0, { stroke: 0 }), rr(0.66, 0.52, 0.3, 0.03, '#ffffff', 0, { stroke: 0 }));
     // ながい はしご（やねの うえ）
+    var L0 = S.length;
     S.push(rr(0.08, 0.27, 0.58, 0.06, '#cfd8df', 0.01, cso({ stroke: '#8a9097' })), rr(0.08, 0.33, 0.58, 0.02, '#8a9097', 0, { stroke: 0 }));
     for (i = 0; i < 9; i++) S.push(ln([[0.11 + i * 0.065, 0.27], [0.11 + i * 0.065, 0.33]], '#8a9097', 0.01));
     S.push(rr(0.12, 0.33, 0.02, 0.04, MET, 0, { stroke: 0 }), rr(0.58, 0.33, 0.02, 0.04, MET, 0, { stroke: 0 }));
+    tag(S, L0, { k: 'sway', sp: 0.5, a: 0.05, w: 'work', px: 0.1, py: 0.32 });
     for (i = 0; i < 3; i++) S.push(rr(0.1 + i * 0.2, 0.4, 0.17, 0.2, '@wall', 0.015, cso({ stroke: '#8a1d27' })), rr(0.12 + i * 0.2, 0.45, 0.13, 0.03, '#ffffff', 0, { stroke: 0, a: 0.5 }));
     S.push(bar(0.78, 0.25, 0.14, '#ff3b3b', '#ffb703'), bumper(0.92, 0.07), headlamp(0.93, 0.5), tail(0.03, 0.5), wheel(0.2), wheel(0.5), wheel(0.82));
     add('car_fire', 'しょうぼうしゃ', 1, 1, S, { slots: CARSLOTS(['#e63946', '#d62828', '#f25c54', '#c1121f']) });
@@ -535,7 +539,7 @@ module.exports = function (add, H) {
     S.push(el(0.06, 0.34, 0.4, 0.4, '#2b2f33', cso({ stroke: '#0d0f11' })), el(0.14, 0.42, 0.24, 0.24, '#4a5058', { stroke: 0 }), el(0.22, 0.5, 0.08, 0.08, '#cfd8df', { stroke: 0 }));
     S.push(rr(0.36, 0.5, 0.34, 0.14, '@wall', 0.03, cso()), rr(0.3, 0.4, 0.3, 0.12, '@wall', 0.03, cso()), po([[0.62, 0.5], [0.72, 0.5], [0.72, 0.64], [0.62, 0.64]], '@wall', cso()));
     S.push(rr(0.4, 0.24, 0.02, 0.17, MET, 0, { stroke: 0 }), rr(0.55, 0.24, 0.02, 0.17, MET, 0, { stroke: 0 }), rr(0.36, 0.2, 0.26, 0.05, '#33404d', 0.015, cso()), rr(0.42, 0.34, 0.12, 0.08, '#14283c', 0.02, { stroke: 0 }), rr(0.44, 0.28, 0.08, 0.07, '#cfe9f7', 0.02, { stroke: 0 }), beacon(0.49, 0.18, '#ff9a1f'));
-    S.push(el(0.62, 0.34, 0.4, 0.4, '#9aa5ae', cso({ stroke: '#5c6670' })), ov(0.62, 0.34, 0.4, 0.4, 'hline', '#5c6670', 0.05, 0.5), el(0.72, 0.44, 0.2, 0.2, '#cdd5dc', cso({ stroke: '#5c6670' })), el(0.79, 0.51, 0.06, 0.06, '#5c6670', { stroke: 0 }), ln([[0.66, 0.6], [0.76, 0.62]], '#5c6670', 0.012));
+    S.push(el(0.62, 0.34, 0.4, 0.4, '#9aa5ae', cso({ stroke: '#5c6670' })), ov(0.62, 0.34, 0.4, 0.4, 'hline', '#5c6670', 0.05, 0.5), el(0.72, 0.44, 0.2, 0.2, '#cdd5dc', cso({ stroke: '#5c6670' })), el(0.79, 0.51, 0.06, 0.06, '#5c6670', { stroke: 0 }), ln([[0.66, 0.6], [0.76, 0.62]], '#5c6670', 0.012, { an: { k: 'rot', sp: 1.2, w: 'move', px: 0.82, py: 0.54 } }), ln([[0.64, 0.54], [1.0, 0.54]], '#5c6670', 0.014, { an: { k: 'rot', sp: 1.2, w: 'move', px: 0.82, py: 0.54 } }), ln([[0.82, 0.36], [0.82, 0.72]], '#5c6670', 0.014, { an: { k: 'rot', sp: 1.2, w: 'move', px: 0.82, py: 0.54 } }), ln([[0.08, 0.54], [0.44, 0.54]], '#7a8590', 0.014, { an: { k: 'rot', sp: 1.2, w: 'move', px: 0.26, py: 0.54 } }), ln([[0.26, 0.36], [0.26, 0.72]], '#7a8590', 0.014, { an: { k: 'rot', sp: 1.2, w: 'move', px: 0.26, py: 0.54 } }));
     S.push(rr(0.33, 0.38, 0.03, 0.12, MET, 0.01, { stroke: 0 }), headlamp(0.7, 0.5));
     add('car_roller', 'ロードローラー', 1, 1, S, { slots: CARSLOTS(['#ffc300', '#ff9f1c', '#f4d35e']) });
   })();
@@ -544,7 +548,9 @@ module.exports = function (add, H) {
     S.push(rr(0.06, 0.44, 0.7, 0.2, '@wall', 0.03, cso({ stroke: '#8a3b00' })), po([[0.5, 0.44], [0.5, 0.26], [0.66, 0.26], [0.78, 0.44]], '@wall', cso({ stroke: '#8a3b00' })), po([[0.55, 0.42], [0.55, 0.3], [0.64, 0.3], [0.73, 0.42]], '#cfe9f7', cso({ stroke: CK })));
     S.push(po([[0.08, 0.44], [0.12, 0.28], [0.48, 0.28], [0.48, 0.44]], '#f4f6f8', cso({ stroke: '#8a9097' })), ov(0.12, 0.28, 0.36, 0.16, 'dot', '#8a9097', 0.05, 0.8), beacon(0.6, 0.2, '#ffb703'));
     // まえの ブレード（ななめの いた）
+    var P0 = S.length;
     S.push(po([[0.82, 0.3], [0.96, 0.26], [1.0, 0.7], [0.84, 0.72]], '#e8f1f7', cso({ stroke: '#5c6670', sw: 0.015 })), pov([[0.82, 0.3], [0.96, 0.26], [1.0, 0.7], [0.84, 0.72]], 'stripe', '#ef476f', 0.07, 0.85), ln([[0.76, 0.55], [0.84, 0.55]], MET, 0.03));
+    tag(S, P0, { k: 'sway', sp: 1.5, a: 0.04, w: 'move', px: 0.8, py: 0.5 });
     S.push(headlamp(0.75, 0.5), tail(0.05, 0.52), wheel(0.2), wheel(0.62));
     add('car_plow', 'じょせつしゃ', 1, 1, S, { slots: CARSLOTS(['#ff8a3d', '#ffa62b', '#ffb703']) });
   })();
@@ -552,7 +558,9 @@ module.exports = function (add, H) {
     var S = [carShadow()];
     S.push(rr(0.04, 0.52, 0.9, 0.14, '@wall', 0.03, cso({ stroke: '#7a5a00' })), rr(0.7, 0.36, 0.24, 0.2, '@wall', 0.04, cso({ stroke: '#7a5a00' })), sideWin(0.78, 0.4, 0.13, 0.11), rr(0.18, 0.4, 0.32, 0.14, '@wall', 0.03, cso({ stroke: '#7a5a00' })), rr(0.08, 0.38, 0.1, 0.16, '#5c6670', 0.02, cso()));
     // ブーム（まえへ ななめに のびる ながい うで）とフック
+    var C0 = S.length;
     S.push(po([[0.4, 0.44], [0.46, 0.38], [0.97, 0.06], [0.97, 0.13]], '#ffd23f', cso({ stroke: '#7a5a00', sw: 0.015 })), pov([[0.4, 0.44], [0.46, 0.38], [0.97, 0.06], [0.97, 0.13]], 'stripe', '#14283c', 0.08, 0.4), el(0.36, 0.4, 0.1, 0.1, '#5c6670', cso()), ln([[0.96, 0.12], [0.96, 0.4]], K, 0.012), rr(0.93, 0.4, 0.06, 0.05, '#ffb703', 0.01, cso({ stroke: '#7a5a00' })), el(0.952, 0.44, 0.016, 0.016, '#ef476f', { stroke: 0 }));
+    tag(S, C0, { k: 'sway', sp: 0.4, a: 0.1, w: 'work', px: 0.42, py: 0.45 });
     S.push(rr(0.14, 0.64, 0.08, 0.06, '#33404d', 0.01, { stroke: 0 }), rr(0.7, 0.64, 0.08, 0.06, '#33404d', 0.01, { stroke: 0 }), beacon(0.66, 0.3, '#ff9a1f'), headlamp(0.91, 0.52), tail(0.04, 0.55), wheel(0.2, 0.08), wheel(0.46, 0.08), wheel(0.8, 0.08));
     add('car_crane', 'クレーンしゃ', 1, 1, S, { slots: CARSLOTS(['#ffc300', '#ff9f1c', '#f4d35e']) });
   })();
@@ -562,7 +570,10 @@ module.exports = function (add, H) {
     // のせた くるま
     S.push(rr(0.1, 0.4, 0.4, 0.12, '#4cc9f0', 0.04, cso()), po([[0.2, 0.4], [0.26, 0.31], [0.4, 0.31], [0.44, 0.4]], '#4cc9f0', cso()), po([[0.24, 0.39], [0.28, 0.33], [0.34, 0.33], [0.34, 0.39]], '#cfe9f7', { stroke: 0 }), po([[0.36, 0.39], [0.36, 0.33], [0.4, 0.33], [0.43, 0.39]], '#cfe9f7', { stroke: 0 }), el(0.14, 0.5, 0.07, 0.07, '#26292d', { stroke: 0 }), el(0.38, 0.5, 0.07, 0.07, '#26292d', { stroke: 0 }));
     // うしろの アーム
-    S.push(ln([[0.06, 0.52], [0.0, 0.4]], MET, 0.03), ln([[0.0, 0.4], [0.03, 0.34]], '#ffd23f', 0.025), headlamp(0.9, 0.52), tail(0.04, 0.54), wheel(0.2), wheel(0.74));
+    var T0 = S.length;
+    S.push(ln([[0.06, 0.52], [0.0, 0.4]], MET, 0.03), ln([[0.0, 0.4], [0.03, 0.34]], '#ffd23f', 0.025));
+    tag(S, T0, { k: 'sway', sp: 0.5, a: 0.3, w: 'work', px: 0.06, py: 0.52 });
+    S.push(headlamp(0.9, 0.52), tail(0.04, 0.54), wheel(0.2), wheel(0.74));
     add('car_tow', 'レッカーしゃ', 1, 1, S, { slots: CARSLOTS(['#ef476f', '#ff8a3d', '#3fa34d', '#4361ee']) });
   })();
   (function () { // トラック（にだい）

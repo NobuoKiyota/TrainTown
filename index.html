@@ -5147,6 +5147,17 @@
         return false;
       }
               // もよう ぬり（s.pat = {k, c, s}： しゅるい・いろ・1つぶんの おおきさ（マス）。ぬりの うえに かさねて、かたちの なかだけに かく）
+        var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: しごとちゅう}。くるまの え を かく ときだけ セットする（たてものは null）
+        function designAnimApply(g, an, sx, sy, ts) {
+          var A = DESIGN_ANIM; if (!A || !an) return;
+          var w = an.w || 'move';
+          if (!(w === 'all' || (w === 'move' && A.move) || (w === 'work' && A.work))) return;
+          var ph = A.t / 1000 * (an.sp || 1) * Math.PI * 2, px = sx + (an.px || 0) * ts, py = sy + (an.py || 0) * ts, a = an.a === undefined ? 0.3 : an.a;
+          if (an.k === 'rot') { g.translate(px, py); g.rotate(ph); g.translate(-px, -py); }
+          else if (an.k === 'sway') { g.translate(px, py); g.rotate(Math.sin(ph) * a); g.translate(-px, -py); }
+          else if (an.k === 'bob') g.translate(0, Math.sin(ph) * a * ts);
+          else if (an.k === 'slide') g.translate(Math.sin(ph) * a * ts, 0);
+        }
         var DESIGN_PATS = ['hline', 'stripe', 'board', 'brick', 'stone', 'tile', 'check', 'dot', 'scale'];
         function designPatBox(s) {
           if (s.t === 'rect' || s.t === 'ellipse') return { x: Math.min(s.x, s.x + s.w), y: Math.min(s.y, s.y + s.h), w: Math.abs(s.w), h: Math.abs(s.h) };
@@ -5209,6 +5220,7 @@
         (d.shapes || []).forEach(function (s) {
           if (s.bl && Math.floor(performance.now() / 180) % 2 !== s.bl - 1) return; // ピカピカ（サイレンの ランプ。A/B が こうごに つく）
           g.save();
+          if (s.an) designAnimApply(g, s.an, sx, sy, ts); // うごき（タイヤが まわる・うでが ふれる など。くるまの え だけ）
           g.globalAlpha = s.a === undefined ? 1 : s.a;
           var fill = s.fill ? designSlotColor(s.fill, d.slots, seed) : null, stroke = s.stroke ? designSlotColor(s.stroke, d.slots, seed) : null;
           var lw = Math.max(1, (s.sw || 0) * ts);
@@ -10017,9 +10029,9 @@
           roundRectPath(g, x - ts * 0.035, yy - Wd * 0.13, ts * 0.07, Wd * 0.26, ts * 0.02); g.fill();
         });
       }
-      function drawServiceCar(g, kind, ts, now, seed) {
+      function drawServiceCar(g, kind, ts, now, seed, o) {
         var st = SERVICE[kind];
-        if (drawCarDesign(g, ts, kind === 'hospital' ? 'ambulance' : kind, seed)) return;
+        if (drawCarDesign(g, ts, kind === 'hospital' ? 'ambulance' : kind, seed, null, o)) return;
         if (kind === 'fire') {
           // しょうぼうしゃ： ながい あかい くるま。まえに うんてんせき、うしろに はしご
           var L = ts * 1.0, Wd = ts * 0.4;
@@ -10140,8 +10152,8 @@
         });
       }
       // バス（うえから）： いろの からだ、よこに まどの ならび、しろい やねに エアコン、まえに おおきな まど
-      function drawBus(g, col, ts) {
-        if (drawCarDesign(g, ts, 'bus', 0.1, col)) return;
+      function drawBus(g, col, ts, o) {
+        if (drawCarDesign(g, ts, 'bus', 0.1, col, o)) return;
         var L = ts * 1.18, Wd = ts * 0.42;
         topCarBase(g, ts, L, Wd, col, 'rgba(0,0,0,0.35)');
         g.fillStyle = '#35546e';
@@ -10166,7 +10178,7 @@
           var px = (pos.x - cam.x) * ts, py = (pos.y - cam.y) * ts;
           if (px < -ts * 2 || py < -ts * 2 || px > viewW + ts * 2 || py > viewH + ts * 2) return;
           g.save(); g.translate(px, py); carOrient(g, pos.ang, bs, 'bus', ts);
-          drawBus(g, bs.col, ts);
+          drawBus(g, bs.col, ts, bs);
           g.restore();
         });
         // バスてい（えきまえの みちに 🚏 の かんばん）
@@ -10205,14 +10217,18 @@
         else { g.rotate(ang); if (Math.cos(ang) < -1e-6) g.scale(1, -1); }
       }
       // くるまの デザイン（designs.js の car_○○）。あれば それで かく。むき・かたむきは よびだし がわで まわして ある（みぎむき が まえ）
-      function drawCarDesign(g, ts, kind, seed, accent) {
+      function drawCarDesign(g, ts, kind, seed, accent, o) {
         var dz = designFor('car_' + kind, 1, 1, seed || 0.1);
         if (!dz) return false;
         if (accent) {
           var ck = kind + accent;
           dz = carDesignCache[ck] || (carDesignCache[ck] = Object.assign({}, dz, { slots: Object.assign({}, dz.slots, { accent: [accent] }) }));
         }
+        // うごき： はしって いる／しごと ちゅう（とまって いる とき）で かわる
+        var wk = !!(o && o.midWait > 0), mv = !!o && !wk && !o.waiting;
+        DESIGN_ANIM = { t: performance.now() + ((o && o.seed) || 0) * 1000, move: mv, work: wk };
         drawDesign(g, -ts / 2, -ts / 2, ts, dz, seed || 0.1);
+        DESIGN_ANIM = null;
         return true;
       }
       // えき（sRect）の となりの みちから、まとの たてもの（tRect）の となりの みちまで。いって とまって おなじ みちを もどる
@@ -10300,7 +10316,7 @@
         var px = (pos.x - cam.x) * ts, py = (pos.y - cam.y) * ts;
         if (px < -ts * 2 || py < -ts * 2 || px > viewW + ts * 2 || py > viewH + ts * 2) return;
         g.save(); g.translate(px, py); carOrient(g, pos.ang, w, w.kind, ts);
-        if (!drawCarDesign(g, ts, w.kind, w.seed)) { topCarBase(g, ts, ts * 0.9, ts * 0.42, '#ffc300', 'rgba(0,0,0,0.35)'); topCarLights(g, ts, ts * 0.9, ts * 0.42); }
+        if (!drawCarDesign(g, ts, w.kind, w.seed, null, w)) { topCarBase(g, ts, ts * 0.9, ts * 0.42, '#ffc300', 'rgba(0,0,0,0.35)'); topCarLights(g, ts, ts * 0.9, ts * 0.42); }
         g.restore();
       }
       // えきに となりあう みちの マス（バスてい）
@@ -10330,7 +10346,7 @@
           g.translate(px, py);
           if (pos.out) g.globalAlpha = 0.85;
           carOrient(g, pos.ang, d, d.kind === 'hospital' ? 'ambulance' : d.kind, ts);
-          drawServiceCar(g, d.kind, ts, now, d.seed);
+          drawServiceCar(g, d.kind, ts, now, d.seed, d);
           g.restore();
         });
       }
