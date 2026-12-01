@@ -8347,7 +8347,7 @@
             syncHUD();
             changed = true;
           }
-          else if (decor[k]) { delete decor[k]; changed = true; }
+          else if (decor[k]) { showAdvice(x, y, '🚜 ブルドーザーで かたづけよう', 'ng'); } // 木・岩・鉄くずは けしゴムでは きえない（子どもの まちを まもる。ブルドーザーだけ）
           else {
             var wi = workers.findIndex(function (w) { return w.x === x && w.y === y; });
             if (wi >= 0) {
