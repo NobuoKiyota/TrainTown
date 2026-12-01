@@ -10280,17 +10280,26 @@
       }
       function carOrient(g, ang, o, kind, ts) {
         if (designFor('car_' + kind, 1, 1, 0.1)) {
-          // はしって いる あいだは ほんの すこし うえしたに ゆれる（とまって いる ときは ゆれない）
-          if (ts && !o.waiting && !(o.midWait > 0)) g.translate(0, Math.sin(performance.now() / 85 + (o.seed || 0) * 40) * ts * 0.012);
-          var c = Math.cos(ang); if (Math.abs(c) > 0.05) o.fl = c < 0; if (o.fl) g.scale(-1, 1); }
+          // たてに すすむ ときは うえから みた え（cartop_○○。まわす）、よこの ときは よこから みた え（ひだりは はんてん）。
+          // きりかわり が ちらつかない よう、どちらとも いえない ときは まえの ままに する
+          var c = Math.cos(ang), sn = Math.sin(ang), hasTop = !!designFor('cartop_' + kind, 1, 1, 0.1);
+          if (hasTop && Math.abs(sn) > Math.abs(c) + 0.25) o.view = 'top'; else if (!hasTop || !o.view || Math.abs(c) > Math.abs(sn) + 0.25) o.view = 'side';
+          if (o.view === 'top') g.rotate(ang);
+          else {
+            // はしって いる あいだは ほんの すこし うえしたに ゆれる（とまって いる ときは ゆれない）
+            if (ts && !o.waiting && !(o.midWait > 0)) g.translate(0, Math.sin(performance.now() / 85 + (o.seed || 0) * 40) * ts * 0.012);
+            if (Math.abs(c) > 0.05) o.fl = c < 0; if (o.fl) g.scale(-1, 1);
+          }
+        }
         else { g.rotate(ang); if (Math.cos(ang) < -1e-6) g.scale(1, -1); }
       }
       // くるまの デザイン（designs.js の car_○○）。あれば それで かく。むき・かたむきは よびだし がわで まわして ある（みぎむき が まえ）
       function drawCarDesign(g, ts, kind, seed, accent, o) {
-        var dz = designFor('car_' + kind, 1, 1, seed || 0.1);
+        var top = !!o && o.view === 'top' && !!designFor('cartop_' + kind, 1, 1, seed || 0.1); // たてに すすむ ときは うえから みた え
+        var dz = designFor((top ? 'cartop_' : 'car_') + kind, 1, 1, seed || 0.1);
         if (!dz) return false;
         if (accent) {
-          var ck = kind + accent;
+          var ck = (top ? 'T' : 'S') + kind + accent;
           dz = carDesignCache[ck] || (carDesignCache[ck] = Object.assign({}, dz, { slots: Object.assign({}, dz.slots, { accent: [accent] }) }));
         }
         // うごき： はしって いる／しごと ちゅう（とまって いる とき）で かわる
@@ -10298,7 +10307,7 @@
         DESIGN_ANIM = { t: performance.now() + ((o && o.seed) || 0) * 1000, move: mv, work: wk };
         drawDesign(g, -ts / 2, -ts / 2, ts, dz, seed || 0.1);
         DESIGN_ANIM = null;
-        if (mv || wk) carFx(g, ts, kind, o);
+        if ((mv || wk) && !top) carFx(g, ts, kind, o);
         return true;
       }
       // えき（sRect）の となりの みちから、まとの たてもの（tRect）の となりの みちまで。いって とまって おなじ みちを もどる
