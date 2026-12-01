@@ -1311,10 +1311,10 @@
       </div>
     </div>
     <div class="modal-bg" id="statsModal" hidden>
-      <div class="modal guide-modal" role="dialog" aria-label="あるばむ" style="max-width:660px;width:94vw;max-height:92vh;overflow:auto">
+      <div class="modal guide-modal" role="dialog" aria-label="あるばむ" style="max-width:660px;width:94vw;height:min(600px,92vh);max-height:92vh;overflow:hidden;display:flex;flex-direction:column">
         <p class="g-title">📖 あるばむ</p>
         <div id="albumTabs" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:8px"></div>
-        <div id="albumBody"></div>
+        <div id="albumBody" style="flex:1;min-height:0;overflow:auto"></div>
         <div class="row"><button class="big-btn" id="statsOk">とじる</button></div>
       </div>
     </div>
@@ -4614,7 +4614,7 @@
         var it = items[albumDetail.i], tab = albumDetail.tab;
         body.innerHTML = '';
         var box = document.createElement('div'); box.style.cssText = 'text-align:center;color:#1d3557;background:#f1f5f9;border-radius:16px;padding:12px 8px';
-        var pic = document.createElement('div'); pic.style.cssText = 'height:min(210px,32vh);display:flex;align-items:center;justify-content:center;font-size:min(84px,16vh)';
+        var pic = document.createElement('div'); pic.style.cssText = 'height:min(210px,30vh);display:flex;align-items:center;justify-content:center;font-size:min(84px,16vh)';
         var th = it.ok ? (tab === 'bld' ? albumThumb(it.kind, true) : tab === 'car' ? albumCarThumb(it.kind, true) : null) : null;
         if (th) pic.appendChild(th); else { pic.textContent = it.ok ? it.emoji : '❔'; if (!it.ok) pic.style.opacity = '.5'; }
         box.appendChild(pic);
