@@ -1024,7 +1024,7 @@
             <button class="tbtn" id="newMapBtn"><span class="big-emoji">🎲</span><span class="lb">マップ</span></button>
             <button class="tbtn" id="growBtn" aria-label="まちが かってに そだつ"><span class="big-emoji">🏗️</span><span class="lb">まち</span></button>
             <button class="tbtn help-btn" aria-label="ガイド"><span class="big-emoji">❓</span><span class="lb">ガイド</span></button>
-            <button class="tbtn" id="statsBtn" aria-label="まちの きろく"><span class="big-emoji">📊</span><span class="lb">きろく</span></button>
+            <button class="tbtn" id="statsBtn" aria-label="あるばむ"><span class="big-emoji">📖</span><span class="lb">あるばむ</span></button>
           </div>
           <div class="follow-bar" id="followBar" hidden>
             <button class="follow-rev" id="followRev">🔄 ぎゃくむき</button>
@@ -1303,11 +1303,10 @@
       </div>
     </div>
     <div class="modal-bg" id="statsModal" hidden>
-      <div class="modal guide-modal" role="dialog" aria-label="まちの きろく" style="max-width:640px;width:94vw;max-height:92vh;overflow:auto">
-        <p class="g-title">📊 まちの きろく</p>
-        <div id="statsGrid"></div>
-        <p class="g-title" style="margin-top:10px">🏅 スタンプ <span id="stampCount"></span></p>
-        <div id="stampGrid"></div>
+      <div class="modal guide-modal" role="dialog" aria-label="あるばむ" style="max-width:660px;width:94vw;max-height:92vh;overflow:auto">
+        <p class="g-title">📖 あるばむ</p>
+        <div id="albumTabs" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:8px"></div>
+        <div id="albumBody"></div>
         <div class="row"><button class="big-btn" id="statsOk">とじる</button></div>
       </div>
     </div>
@@ -4529,6 +4528,7 @@
         ['amb', '🚑', 'きゅうきゅうしゃ しゅつどう', function () { return (pstats.d_hospital || 0) >= 1; }], ['work', '🚜', 'おしごと くるま', function () { return (pstats.workCars || 0) >= 1; }],
         ['earn1k', '💰', 'おかね 1,000', function (t) { return t.earned >= 1000; }], ['earn10k', '💎', 'おかね 10,000', function (t) { return t.earned >= 10000; }],
         ['earn100k', '👑', 'おかね 100,000', function (t) { return t.earned >= 100000; }], ['play30', '⏱️', '30ぷん あそんだ', function (t) { return t.min >= 30; }],
+        ['zkb10', '📖', 'たてもの 10しゅ', function () { return Object.keys(pstats.seen || {}).length >= 10; }], ['zkc6', '📗', 'くるま 6しゅ', function () { return Object.keys(pstats.seenCar || {}).length >= 6; }],
         ['play120', '🕰️', '2じかん あそんだ', function (t) { return t.min >= 120; }]
       ];
       function stampCheck() {
@@ -4540,37 +4540,101 @@
         toast('🏅 ' + got[0][1] + ' ' + got[0][2] + '！' + (got.length > 1 ? ' ほか ' + (got.length - 1) + 'こ' : ''));
         tone(784, 0.1, 'triangle', 0.1); tone(988, 0.1, 'triangle', 0.1, 0.1); tone(1319, 0.18, 'triangle', 0.1, 0.2);
       }
+      function markCar(k) { if (tut) return; var sc = pstats.seenCar = pstats.seenCar || {}; if (!sc[k]) { sc[k] = 1; statsDirty = true; } }
       function statsFlush() { if (!statsDirty) return; statsDirty = false; try { localStorage.setItem(STATS_KEY, JSON.stringify(pstats)); } catch (e) {} }
       function statsStep() {
         if (!tut) bump('sec', 1);
-        if (++statsTick % 5 === 0) { stampCheck(); statsFlush(); }
+        if (++statsTick % 5 === 0) { if (!tut) albumSeen(); stampCheck(); statsFlush(); }
+      }
+      var albumTab = 'num';
+      var ALBUM_CARS = [['fire', '🚒', 'しょうぼうしゃ'], ['police', '🚓', 'パトカー'], ['ambulance', '🚑', 'きゅうきゅうしゃ'], ['bus', '🚌', 'バス'], ['roller', '🚧', 'ロードローラー'], ['plow', '❄️', 'じょせつしゃ'], ['crane', '🏗️', 'クレーンしゃ'], ['tow', '🛻', 'レッカーしゃ'], ['truck', '🚚', 'トラック'], ['truck_big', '🚛', 'おおきいトラック']];
+      function albumKinds() {
+        var out = [];
+        document.querySelectorAll('.tool[data-tool^="b:"]').forEach(function (b) {
+          var kd = b.getAttribute('data-tool').slice(2); if (out.some(function (o) { return o[0] === kd; })) return;
+          out.push([kd, b.querySelector('.big-emoji').textContent, b.querySelector('.lb').textContent]);
+        });
+        return out;
+      }
+      function albumSeen() {
+        var sn = pstats.seen = pstats.seen || {}, sc = pstats.seenCar = pstats.seenCar || {}, k;
+        for (k in buildings) if (buildings[k] && !isUC(buildings[k]) && !sn[buildings[k].kind]) { sn[buildings[k].kind] = 1; statsDirty = true; }
+        if (buses.length && !sc.bus) { sc.bus = 1; statsDirty = true; }
+      }
+      function albumCard(parent, got, emoji, name, thumb) {
+        var c = document.createElement('div');
+        c.style.cssText = 'border-radius:12px;padding:6px 4px;text-align:center;font-size:11px;line-height:1.25;color:#1d3557;' + (got ? 'background:#fff;border:2px solid #cbd5e1' : 'background:#e5e9ee;opacity:.55');
+        var top = document.createElement('div'); top.style.cssText = 'height:56px;display:flex;align-items:center;justify-content:center;font-size:30px';
+        if (got && thumb) top.appendChild(thumb); else top.textContent = got ? emoji : '❔';
+        c.appendChild(top); c.appendChild(document.createTextNode(got ? name : 'まだ…'));
+        parent.appendChild(c);
+      }
+      function albumThumb(kind) {
+        try {
+          var sz = baseSize(kind), ts = 34, cv = document.createElement('canvas'), pad = 4;
+          cv.width = sz.w * ts + pad * 2; cv.height = (sz.h + 1) * ts + pad; cv.style.cssText = 'max-height:56px;max-width:100%';
+          var g = cv.getContext('2d'), oldLod = LOD; LOD = false;
+          try { drawBuilding(g, pad, ts * 0.9 + pad * 0.5, ts, kind, sz.w, sz.h, 0.1); } finally { LOD = oldLod; }
+          return cv;
+        } catch (e) { return null; }
+      }
+      function albumCarThumb(kind) {
+        try {
+          if (!designFor('car_' + kind, 1, 1, 0.1)) return null;
+          var ts = 52, cv = document.createElement('canvas'); cv.width = ts; cv.height = ts; cv.style.cssText = 'height:56px';
+          var g = cv.getContext('2d'); g.translate(ts / 2, ts / 2);
+          drawCarDesign(g, ts, kind, 0.1, null, { view: 'side' });
+          return cv;
+        } catch (e) { return null; }
       }
       function openStats() {
         if (tut) return;
-        stampCheck();
-        var t = townStats(), g = document.getElementById('statsGrid');
-        var rows = [['🏠', 'いえ', t.house], ['🏢', 'ビル', t.tower], ['🛒', 'おみせ', t.shop], ['👥', 'すむひと', t.pop], ['🚉', 'えき', t.station], ['🚃', 'でんしゃ', t.trains], ['🛤️', 'せんろ', t.rails], ['🛣️', 'みち', t.roads], ['🌉', 'はし', t.bridge], ['🚧', 'ふみきり', t.cross],
-          ['🚒', 'しゅつどう', t.dispatch], ['🚌', 'バス とまった', pstats.busStops || 0], ['💰', 'かせいだ おかね', t.earned], ['⏱️', 'あそんだ ぷん', t.min]];
-        g.innerHTML = '';
-        g.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px';
-        rows.forEach(function (r) {
-          var c = document.createElement('div');
-          c.style.cssText = 'background:#f1f5f9;border-radius:12px;padding:8px 6px;text-align:center;color:#1d3557';
-          c.innerHTML = '<div style="font-size:26px">' + r[0] + '</div><div style="font-size:21px;font-weight:800">' + String(r[2]).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '</div><div style="font-size:12px;color:#475569">' + r[1] + '</div>';
-          g.appendChild(c);
+        albumSeen(); stampCheck();
+        var tabs = [['num', '📊', 'まちの かず'], ['stamp', '🏅', 'スタンプ'], ['bld', '🏠', 'たてもの'], ['car', '🚒', 'くるま'], ['train', '🚃', 'でんしゃ']];
+        var tb = document.getElementById('albumTabs'); tb.innerHTML = '';
+        tabs.forEach(function (t) {
+          var bt = document.createElement('button'); bt.className = 'big-btn' + (albumTab === t[0] ? '' : ' sub'); bt.style.cssText = 'min-height:44px;padding:4px 10px;font-size:14px';
+          bt.textContent = t[1] + ' ' + t[2];
+          bt.addEventListener('click', function () { if (t[0] === 'train') { document.getElementById('statsModal').hidden = true; document.getElementById('openTrainLibBtn').click(); return; } albumTab = t[0]; openStats(); });
+          tb.appendChild(bt);
         });
-        var st = readStamps(), sg = document.getElementById('stampGrid'), n = 0;
-        sg.innerHTML = ''; sg.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px';
-        var all = STAMPS.map(function (d) { return [d[1], d[2], !!st['m_' + d[0]]]; });
-        all.unshift(['🎓', 'れんしゅう', !!st.tutorial]);
-        all.forEach(function (d) {
-          if (d[2]) n++;
-          var c = document.createElement('div');
-          c.style.cssText = 'border-radius:12px;padding:6px 4px;text-align:center;font-size:11px;line-height:1.25;color:#1d3557;' + (d[2] ? 'background:#fff3c4;border:2px solid #f5b50a' : 'background:#e5e9ee;opacity:.55');
-          c.innerHTML = '<div style="font-size:28px">' + (d[2] ? d[0] : '❔') + '</div>' + (d[2] ? d[1] : 'まだ…');
-          sg.appendChild(c);
-        });
-        document.getElementById('stampCount').textContent = n + ' / ' + all.length;
+        var body = document.getElementById('albumBody'); body.innerHTML = '';
+        var grid = document.createElement('div'); body.appendChild(grid);
+        if (albumTab === 'num') {
+          var t = townStats();
+          var rows = [['🏠', 'いえ', t.house], ['🏢', 'ビル', t.tower], ['🛒', 'おみせ', t.shop], ['👥', 'すむひと', t.pop], ['🚉', 'えき', t.station], ['🚃', 'でんしゃ', t.trains], ['🛤️', 'せんろ', t.rails], ['🛣️', 'みち', t.roads], ['🌉', 'はし', t.bridge], ['🚧', 'ふみきり', t.cross],
+            ['🚒', 'しゅつどう', t.dispatch], ['🚌', 'バス とまった', pstats.busStops || 0], ['💰', 'かせいだ おかね', t.earned], ['⏱️', 'あそんだ ぷん', t.min]];
+          grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px';
+          rows.forEach(function (r) {
+            var c = document.createElement('div');
+            c.style.cssText = 'background:#f1f5f9;border-radius:12px;padding:8px 6px;text-align:center;color:#1d3557';
+            c.innerHTML = '<div style="font-size:26px">' + r[0] + '</div><div style="font-size:21px;font-weight:800">' + String(r[2]).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '</div><div style="font-size:12px;color:#475569">' + r[1] + '</div>';
+            grid.appendChild(c);
+          });
+        } else if (albumTab === 'stamp') {
+          var st = readStamps(), n = 0;
+          grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px';
+          var all = STAMPS.map(function (d) { return [d[1], d[2], !!st['m_' + d[0]]]; });
+          all.unshift(['🎓', 'れんしゅう', !!st.tutorial]);
+          all.forEach(function (d) {
+            if (d[2]) n++;
+            var c = document.createElement('div');
+            c.style.cssText = 'border-radius:12px;padding:6px 4px;text-align:center;font-size:11px;line-height:1.25;color:#1d3557;' + (d[2] ? 'background:#fff3c4;border:2px solid #f5b50a' : 'background:#e5e9ee;opacity:.55');
+            c.innerHTML = '<div style="font-size:28px">' + (d[2] ? d[0] : '❔') + '</div>' + (d[2] ? d[1] : 'まだ…');
+            grid.appendChild(c);
+          });
+          var cnt = document.createElement('p'); cnt.className = 'g-title'; cnt.textContent = '🏅 ' + n + ' / ' + all.length; body.insertBefore(cnt, grid);
+        } else if (albumTab === 'bld') {
+          var ks = albumKinds(), got = 0;
+          grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px';
+          ks.forEach(function (k) { var ok = !!pstats.seen[k[0]]; if (ok) got++; albumCard(grid, ok, k[1], k[2], ok ? albumThumb(k[0]) : null); });
+          var cnt2 = document.createElement('p'); cnt2.className = 'g-title'; cnt2.textContent = '🏠 ' + got + ' / ' + ks.length; body.insertBefore(cnt2, grid);
+        } else if (albumTab === 'car') {
+          var gotc = 0;
+          grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px';
+          ALBUM_CARS.forEach(function (k) { var ok = !!pstats.seenCar[k[0]]; if (ok) gotc++; albumCard(grid, ok, k[1], k[2], ok ? albumCarThumb(k[0]) : null); });
+          var cnt3 = document.createElement('p'); cnt3.className = 'g-title'; cnt3.textContent = '🚒 ' + gotc + ' / ' + ALBUM_CARS.length; body.insertBefore(cnt3, grid);
+        }
         document.getElementById('statsModal').hidden = false;
       }
       document.getElementById('statsBtn').addEventListener('click', openStats);
@@ -9941,7 +10005,7 @@
         var rp = roadRouteFrom(d0);
         if (rp) { d0.road = true; d0.path = rp; d0.pos = 0; d0.last = d0.t0; }
         else if (ringHasRail(d0)) d0.peek = peekSide(d0);
-        dispatches.push(d0); bump('d_' + b.kind);
+        dispatches.push(d0); bump('d_' + b.kind); markCar(b.kind === 'hospital' ? 'ambulance' : b.kind);
         var dc = soundPos(+p[0] + sz.w / 2, +p[1] + sz.h / 2);
         if (!auto || dc.visible) sirenSound(b.kind);
         dc.kind = b.kind; dc.auto = !!auto;
@@ -10299,7 +10363,7 @@
           if (bs.pos - before > 1.5) bs.midDone = true; // ふみきりで ひきかえした
           if (ok && bs.mid !== undefined && !bs.midDone && bs.pos >= bs.mid) {
             bs.pos = bs.mid; bs.midWait = BUS_STOP_DWELL;
-            var mp = bs.path[bs.mid], si = soundPos(mp[0] - 0.5, mp[1] - 0.5); si.kind = 'bus'; notifySound('bus-stop', si); bump('busStops');
+            var mp = bs.path[bs.mid], si = soundPos(mp[0] - 0.5, mp[1] - 0.5); si.kind = 'bus'; notifySound('bus-stop', si); bump('busStops'); markCar('bus');
             return;
           }
           if (!ok) { bs.stop = bs.path[bs.path.length - 1]; bs.path = null; bs.dwell = BUS_DWELL; }
@@ -10517,7 +10581,7 @@
         if (!best) return false;
         var tgx = pick.t ? pick.t.x : best.s.x, tgy = pick.t ? pick.t.y : best.s.y;
         workCars.push({ tx: tgx, ty: tgy, kind: pick.kind, path: best.r.path, mid: best.r.mid, midDone: false, midWait: 0, pos: 0, t0: now, last: now, spd: WORK[pick.kind].spd, seed: 0.1 + Math.random() * 0.8, sx: best.s.x, sy: best.s.y, waiting: false, waitT: 0 });
-        bump('workCars'); var wi = soundPos(best.s.x, best.s.y); wi.kind = pick.kind; notifySound('work-car', wi);
+        bump('workCars'); markCar(pick.kind); var wi = soundPos(best.s.x, best.s.y); wi.kind = pick.kind; notifySound('work-car', wi);
         return true;
       }
       function updateWorkCar(now) {
