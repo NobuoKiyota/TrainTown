@@ -8,7 +8,7 @@ Object.keys(mine.buildings).forEach(k => { out.buildings[k] = mine.buildings[k];
 if (process.argv[2]) {
   const user = rd(process.argv[2]);
   Object.keys(user.buildings).forEach(k => {
-    if (/^car/.test(k) || k === 'ferris') return; // くるまは おてほん（うごき・うえから）を つかう。デザイナーの ふるい コピーで うわがきしない
+    if (/^car/.test(k) || k === 'ferris' || ['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen'].indexOf(k) >= 0) return; // くるまは おてほん（うごき・うえから）を つかう。デザイナーの ふるい コピーで うわがきしない
     const ud = user.buildings[k] || [], md = mine.buildings[k] || [];
     const same = ud.length === md.length && ud.every((d, i) => d.name === md[i].name && JSON.stringify(d.shapes) === JSON.stringify(md[i].shapes));
     if (!same && ud.length) { const names = ud.map(d => d.name); out.buildings[k] = ud.concat(['honya', 'busstop', 'mansion'].indexOf(k) < 0 ? md.filter(d => / 2$/.test(d.name) && names.indexOf(d.name) < 0) : md.filter(d => names.indexOf(d.name) < 0 && !ud.some(u => JSON.stringify(u.shapes) === JSON.stringify(d.shapes)))); console.log('ユーザーの', k, ud.length, '+ おてほん', out.buildings[k].length - ud.length); }

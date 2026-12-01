@@ -73,6 +73,8 @@ add('busstop', 'バスてい', 1, 1, [el(0.1, 0.8, 0.8, 0.19, '#000000', { strok
 
 require('./samples_v2.js')(add, { rr: rr, el: el, po: po, ln: ln, tx: tx, K: K, GL: GL, WD: WD, knob: knob, archPts: archPts });
 require('./samples_rides.js')(add, { rr: rr, el: el, po: po, ln: ln, tx: tx, K: K, GL: GL, WD: WD, knob: knob, archPts: archPts });
+['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen'].forEach(function (k) { delete D[k]; }); // 1×1の おみせは かんばんやね（samples_shops.js）で つくりなおし
+require('./samples_shops.js')(add, { rr: rr, el: el, po: po, ln: ln, tx: tx, K: K, GL: GL, WD: WD, knob: knob, archPts: archPts });
 function designTop(d) { var m = d.h; d.shapes.forEach(function (s) { if (s.t === 'rect' || s.t === 'ellipse') m = Math.min(m, s.y, s.y + s.h); else if (s.pts) s.pts.forEach(function (p) { m = Math.min(m, p[1]); }); else if (s.t === 'text') m = Math.min(m, s.y - (s.size || 0.2) / 2); }); return Math.round(m * 1000) / 1000; }
 var SLOTS = { wall: ['#fff4e0', '#f6e1d8', '#e6eef5', '#e4efe2'], roof: ['#e4572e', '#4361ee', '#3fa34d', '#8a5a33'], accent: ['#ffd23f', '#ff8a3d', '#4cc9f0'] };
 Object.keys(D).forEach(function (k) { D[k].forEach(function (d) { d.on = true; d.slots = d.slots || JSON.parse(JSON.stringify(SLOTS)); d.top = designTop(d); }); });
