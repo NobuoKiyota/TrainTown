@@ -2790,7 +2790,7 @@
       var growth = [];       // はやしの そだち具合 0..1
       var rails = {};        // "x,y" -> {t,r,sw}
       var roads = {};        // "x,y" -> 1（みち。🏗️まちで じどうで のびる）
-      var ROAD_EVERY = 3, ROAD_GAP = 4, ROAD_MAX = 600, roadTick = 0, roadTidyAt = 0;
+      var ROAD_EVERY = 3, ROAD_GAP = 4, ROAD_MAX = 900, roadTick = 0, roadTidyAt = 0;
       var buildings = {};    // "x,y" -> {kind}
       var decor = {};        // "x,y" -> {kind:'tree'|'pine'|'sakura'|'rock'|'rock_big'}
       var landmarks = [];    // {kind:'torii'|'castle'|'tower',x,y,w,h} かんこう めいしょ（固定）
@@ -11984,6 +11984,7 @@
           }
           if (!touch && best) { placeRoad(best.x, best.y); return true; }
         }
+        var wideA = growAnchors();
         // 2) のばす： さきっぽを まっすぐ（いちばん おおい）／まがる／とちゅうから ちょっかくに わかれる
         var cands = [];
         for (var k in roads) {
@@ -11991,7 +11992,7 @@
           for (var d = 0; d < 4; d++) {
             if (nb.indexOf(d) >= 0) continue;
             var nx = x + DX[d], ny = y + DY[d], cross = false;
-            if (!nearAnyStation(sts, nx, ny, STATION_AREA + 1)) continue;
+            if (!growArea(sts, nx, ny, wideA)) continue;
             // はし： まっすぐ のびた さきが みず（かわ・みずうみ）なら、BRIDGE_MAX マスいない の むこうぎしまで はしを かけて つなぐ
             if (terrAt(nx, ny) === 'W' && roads[k] === 1 && nb.length === 1 && nb[0] === opp(d)) {
               var bn = bridgeSpan(nx, ny, d);
@@ -12066,12 +12067,29 @@
         }
         return gone;
       }
+      // ひろい ゆっくり そだつ エリア： えき（まわり 16マス）と、こどもが たてた たてもの（まわり 8マス）
+      var WIDE_STATION = 16, WIDE_PLAYER = 8, WIDE_SLOW = 0.3;
+      function growAnchors() {
+        var out = [];
+        for (var k in buildings) {
+          var b = buildings[k]; if (!b || isUC(b)) continue;
+          var st = isStationKind(b.kind); if (b.auto && !st) continue;
+          var p = k.split(','), sz = bSize(b); out.push({ x: +p[0], y: +p[1], w: sz.w, h: sz.h, r: st ? WIDE_STATION : WIDE_PLAYER });
+        }
+        return out;
+      }
+      function growArea(sts, x, y, anchors) {
+        if (nearAnyStation(sts, x, y, STATION_AREA + 1)) return true;
+        if (Math.random() >= WIDE_SLOW) return false;
+        for (var i = 0; i < anchors.length; i++) { var a = anchors[i]; if (rectDist(a.x, a.y, a.w, a.h, x, y, 1, 1) <= a.r) return true; }
+        return false;
+      }
       // みちに となりあう あいた マス（えきの はんいの なか）＝ たてものを たてる ばしょ の こうほ
       function roadSideCells(s) {
         var out = [];
         for (var k in roads) {
           var p = k.split(','), x = +p[0], y = +p[1];
-          if (rectDist(s.x, s.y, s.w, s.h, x, y, 1, 1) > STATION_AREA) continue;
+          if (rectDist(s.x, s.y, s.w, s.h, x, y, 1, 1) > (s.r || STATION_AREA)) continue;
           for (var d = 0; d < 4; d++) { var nx = x + DX[d], ny = y + DY[d]; if (!roads[key(nx, ny)] && cellFreeFor(nx, ny, null)) out.push([nx, ny]); }
         }
         return out;
@@ -12162,18 +12180,21 @@
       function trySpawnSite() {
         var stations = Object.keys(buildings).filter(function (k) { var b = buildings[k]; return isStationKind(b.kind) && !isUC(b); });
         if (!stations.length) return false;
+        var anchorsW = growAnchors();
         for (var tries = 0; tries < 30; tries++) {
-          var sk = stations[Math.floor(Math.random() * stations.length)], sp = sk.split(','), sx = +sp[0], sy = +sp[1], ss = bSize(buildings[sk]);
+          var wide = Math.random() < 0.35 && anchorsW.length, rad = STATION_AREA, sk, sp, sx, sy, ss;
+          if (wide) { var an = anchorsW[Math.floor(Math.random() * anchorsW.length)]; sx = an.x; sy = an.y; ss = { w: an.w, h: an.h }; rad = an.r; }
+          else { sk = stations[Math.floor(Math.random() * stations.length)]; sp = sk.split(','); sx = +sp[0]; sy = +sp[1]; ss = bSize(buildings[sk]); }
           var houses = 0;
           for (var hk in buildings) { var hb = buildings[hk]; if (/^house|^building/.test(hb.kind) && !isUC(hb)) { var hp = hk.split(','), hs = bSize(hb); if (rectDist(sx, sy, ss.w, ss.h, +hp[0], +hp[1], hs.w, hs.h) <= STATION_AREA) houses++; } }
           var kind = pickGrowKind(houses);
           // みちぞいの あいた マスに たてる（みちが まだ ない えきの まわりには たてない）
-          var side = roadSideCells({ x: sx, y: sy, w: ss.w, h: ss.h });
+          var side = roadSideCells({ x: sx, y: sy, w: ss.w, h: ss.h, r: rad });
           if (!side.length) continue;
           var pick = side[Math.floor(Math.random() * side.length)], tx = pick[0], ty = pick[1];
           var fp = chooseFootprint(kind, tx, ty, null);
           if (!fp || nearRail(fp.x, fp.y, fp.w, fp.h) || fpOnRoad(fp) || !fpTouchesRoad(fp)) continue;
-          if (rectDist(sx, sy, ss.w, ss.h, fp.x, fp.y, fp.w, fp.h) > STATION_AREA) continue;
+          if (rectDist(sx, sy, ss.w, ss.h, fp.x, fp.y, fp.w, fp.h) > rad) continue;
           buildings[key(fp.x, fp.y)] = { kind: kind, w: fp.w, h: fp.h, v: rollV(), uc: 0, auto: 1 };
           notifySound('grow-start', { kind: kind });
           rebuildBldMap();
