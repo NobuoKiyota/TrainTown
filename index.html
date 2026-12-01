@@ -6746,6 +6746,8 @@
             g.save();
             g.globalAlpha = Math.min(0.62, a * 1.3);
             drawAllTrains(g, ts, now);
+            // みちを はしる くるまも おなじ ように うすく かさねて、よるや あめでも みやすく
+            drawBuses(g, ts, now); drawWorkCar(g, ts, now); drawDispatches(g, ts, now, false);
             g.restore();
           }
         }
