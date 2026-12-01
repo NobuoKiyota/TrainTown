@@ -11080,13 +11080,27 @@
           row.appendChild(sw); row.appendChild(nm);
           list.appendChild(row);
         });
-        document.getElementById('buyTrainBtn').style.opacity = trains.length >= trainCap() ? 0.5 : 1;
+        document.getElementById('buyTrainBtn').style.opacity = trains.length >= trainCap() || !canPay(COSTS.train) ? 0.5 : 1;
         renderTrainDock();
       }
+      // かうボタンの すぐ よこに 出す ガイド（かえない りゆうと、つぎに やること）
+      var buyGuideT = 0;
+      function buyGuide(icon, big, small) {
+        var b = document.getElementById('buyTrainBtn'), r = b.getBoundingClientRect(), el = document.getElementById('buyGuide');
+        if (!el) { el = document.createElement('div'); el.id = 'buyGuide'; el.style.cssText = 'position:fixed;z-index:60;background:#fff;color:#1d3557;border:3px solid #ef4444;border-radius:14px;padding:8px 12px;font:700 15px/1.3 sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:270px;pointer-events:none'; document.body.appendChild(el); }
+        el.innerHTML = '<span style="font-size:26px;vertical-align:middle">' + icon + '</span> ' + big + (small ? '<br><span style="font-size:13px;color:#475569">' + small + '</span>' : '');
+        el.style.display = 'block'; el.style.left = Math.max(6, r.left) + 'px'; el.style.top = Math.max(6, r.top - el.offsetHeight - 10) + 'px';
+        clearTimeout(buyGuideT); buyGuideT = setTimeout(function () { el.style.display = 'none'; }, 4500);
+        tone(300, 0.1, 'sine', 0.1);
+      }
       document.getElementById('buyTrainBtn').addEventListener('click', function () {
-        if (trains.length >= trainCap()) { trainCapMsg(); return; }
-        if (!Object.keys(rails).length) { toast('まず レールを おいてね'); return; }
-        if (!canPay(COSTS.train)) { cantMsg(COSTS.train, { el: document.getElementById('buyTrainBtn') }); return; }
+        if (trains.length >= trainCap()) {
+          if (garageCount() < GARAGE_MAX) buyGuide('🚃🏠', 'さきに しゃこを つくろう', 'まちの「たてもの」で しゃこを おくと でんしゃが 2だい ふやせるよ');
+          else buyGuide('🚃', 'でんしゃは ' + TRAIN_HARD_MAX + ' だいまでだよ', '');
+          return;
+        }
+        if (!Object.keys(rails).length) { buyGuide('🛤️', 'まず せんろを ひこう', ''); return; }
+        if (!canPay(COSTS.train)) { buyGuide('💰', 'おかねが たりないよ', 'でんしゃを はしらせて ためよう'); return; }
         pay(COSTS.train);
         var tr = newTrain(TRAIN_COLORS[trains.length % TRAIN_COLORS.length], '', null);
         trains.push(tr);
