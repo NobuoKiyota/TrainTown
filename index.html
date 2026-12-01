@@ -6798,6 +6798,20 @@
             // まどの あかり
             poses.forEach(function (c) { glow(g, c.x / TILE * ts - cam.x * ts, c.y / TILE * ts - cam.y * ts, ts * 1.7, '255,180,90', 0.26 * LL); });
           });
+          // みちを はしる くるまの ヘッドライト（まえに のびる ひかり）とテールランプ
+          roadCarLights().forEach(function (cl) {
+            var px = (cl.x - cam.x) * ts, py = (cl.y - cam.y) * ts;
+            if (px < -ts * 3 || py < -ts * 3 || px > viewW + ts * 3 || py > viewH + ts * 3) return;
+            var ang = Math.atan2(cl.dy, cl.dx), lx = px + cl.dx * ts * 0.42, ly = py + cl.dy * ts * 0.42 + (cl.top ? 0 : ts * 0.04);
+            g.save(); g.translate(lx, ly); g.rotate(ang);
+            var HL = ts * 2.4, hg = g.createLinearGradient(0, 0, HL, 0);
+            hg.addColorStop(0, 'rgba(255,230,160,' + (0.4 * LL).toFixed(3) + ')'); hg.addColorStop(1, 'rgba(255,215,140,0)');
+            g.fillStyle = hg; g.beginPath(); g.moveTo(0, -ts * 0.06); g.lineTo(HL, -ts * 0.55); g.lineTo(HL, ts * 0.55); g.lineTo(0, ts * 0.06); g.closePath(); g.fill();
+            g.restore();
+            glow(g, lx, ly, ts * 0.28, '255,240,190', 0.55 * LL);
+            glow(g, px - cl.dx * ts * 0.42, py - cl.dy * ts * 0.42 + (cl.top ? 0 : ts * 0.04), ts * 0.2, '255,70,60', 0.4 * LL);
+            glow(g, px, py, ts * 0.9, '255,200,120', 0.12 * LL);
+          });
           g.restore();
         }
         // あめ
@@ -10277,6 +10291,21 @@
             g.beginPath(); g.arc((x - 0.5) * ts, (y - 0.5) * ts, ts * (0.014 + (i % 3) * 0.006), 0, 7); g.fill();
           }
         }
+      }
+      // よる ひかる くるまの いちと むき（バス・おしごと くるま・しゅつどう）。dx,dy は まえの むき
+      function roadCarLights() {
+        var out = [];
+        function add(o, pos, kind) {
+          if (!pos) return;
+          var top = o.view === 'top', dx, dy;
+          if (top || !designFor('car_' + kind, 1, 1, 0.1)) { dx = Math.cos(pos.ang); dy = Math.sin(pos.ang); }
+          else { dx = o.fl ? -1 : 1; dy = 0; }
+          out.push({ x: pos.x, y: pos.y, dx: dx, dy: dy, top: top });
+        }
+        buses.forEach(function (bs) { add(bs, bs.path ? roadCarPos(bs) : bs.stop ? { x: bs.stop[0], y: bs.stop[1], ang: bs.ang || 0 } : null, 'bus'); });
+        if (workCar) add(workCar, roadCarPos(workCar), workCar.kind);
+        dispatches.forEach(function (d) { add(d, d.road ? roadCarPos(d) : dispatchPos(d, easeDispatch(Math.min(1, (performance.now() - d.t0) / DISPATCH_MS))), d.kind === 'hospital' ? 'ambulance' : d.kind); });
+        return out;
       }
       function carOrient(g, ang, o, kind, ts) {
         if (designFor('car_' + kind, 1, 1, 0.1)) {
