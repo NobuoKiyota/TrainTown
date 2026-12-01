@@ -5350,7 +5350,9 @@
         return false;
       }
               // もよう ぬり（s.pat = {k, c, s}： しゅるい・いろ・1つぶんの おおきさ（マス）。ぬりの うえに かさねて、かたちの なかだけに かく）
-        var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: しごとちゅう}。くるまの え を かく ときだけ セットする（たてものは null）
+        var DESIGN_FADE = 1; // はなび など（burst）の うすさ。1かたちごとに 1へ もどす
+function designNightAmt() { if (typeof demoMode !== 'undefined' && demoMode) return 1; var p = dayPhase(); return p >= 0.66 ? 1 : p >= 0.58 ? (p - 0.58) / 0.08 : 0; } // よるの つよさ 0..1
+var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: しごとちゅう}。くるまの え を かく ときだけ セットする（たてものは null）
         function designAnimApply(g, an, sx, sy, ts) {
           var A = DESIGN_ANIM; if (!A || !an) return;
           var w = an.w || 'move';
@@ -5367,6 +5369,14 @@
             var q0 = PP[pk - 1], q1 = PP[pk % PP.length], pf = (pu - PL[pk - 1]) / ((PL[pk] - PL[pk - 1]) || 1), qx = q0[0] + (q1[0] - q0[0]) * pf, qy = q0[1] + (q1[1] - q0[1]) * pf;
             g.translate((qx - (an.cx || 0)) * ts, (qy - (an.cy || 0)) * ts);
             if (an.rot) { var rx0 = sx + (an.cx || 0) * ts, ry0 = sy + (an.cy || 0) * ts; g.translate(rx0, ry0); g.rotate(Math.atan2(q1[1] - q0[1], q1[0] - q0[0])); g.translate(-rx0, -ry0); }
+          }
+          else if (an.k === 'pulse') { var pk0 = 1 + Math.sin(ph) * a; g.translate(px, py); if (an.m === 'y') g.scale(1, pk0); else g.scale(pk0, pk0); g.translate(-px, -py); }
+          else if (an.k === 'burst') {
+            var bu = (((A.t / 1000 * (an.sp || 0.2) + (an.ph || 0)) % 1) + 1) % 1, bn = designNightAmt();
+            if (bu > 0.72 || bn < 0.05) { DESIGN_FADE = 0; return; }
+            var bk = bu / 0.72, be = 1 - (1 - bk) * (1 - bk);
+            DESIGN_FADE = bn * (1 - bk * bk * bk) * Math.min(1, bk * 12);
+            var bsc = 0.08 + 0.92 * be; g.translate(px, py); g.scale(bsc, bsc); g.translate(-px, -py);
           }
           else if (an.k === 'bob') g.translate(0, Math.sin(ph) * a * ts);
           else if (an.k === 'slide') g.translate(Math.sin(ph) * a * ts, 0);
@@ -5433,8 +5443,9 @@
         (d.shapes || []).forEach(function (s) {
           if (s.bl && Math.floor(performance.now() / 180) % 2 !== s.bl - 1) return; // ピカピカ（サイレンの ランプ。A/B が こうごに つく）
           g.save();
-          if (s.an) designAnimApply(g, s.an, sx, sy, ts); // うごき（タイヤが まわる・うでが ふれる など。くるまの え だけ）
-          g.globalAlpha = s.a === undefined ? 1 : s.a;
+          DESIGN_FADE = 1; if (s.an) designAnimApply(g, s.an, sx, sy, ts);
+          if (DESIGN_FADE <= 0.003) { g.restore(); return; } // うごき（タイヤが まわる・うでが ふれる など。くるまの え だけ）
+          g.globalAlpha = (s.a === undefined ? 1 : s.a) * DESIGN_FADE;
           var fill = s.fill ? designSlotColor(s.fill, d.slots, seed) : null, stroke = s.stroke ? designSlotColor(s.stroke, d.slots, seed) : null;
           var lw = Math.max(1, (s.sw || 0) * ts);
           if (s.t === 'text') {
@@ -5458,8 +5469,8 @@
         var dan = designAnimated(d); if (dan) DESIGN_ANIM = { t: performance.now(), move: true, work: true };
         (d.shapes || []).forEach(function (s) {
           if (!s.lit || s.t === 'text' || s.t === 'line') return;
-          if (dan && s.an) { g.save(); designAnimApply(g, s.an, sx, sy, ts); }
-          if (designShapePath(g, s, sx, sy, ts)) { g.fillStyle = 'rgba(255,214,120,' + (0.85 * amt).toFixed(3) + ')'; g.fill(); }
+          DESIGN_FADE = 1; if (dan && s.an) { g.save(); designAnimApply(g, s.an, sx, sy, ts); }
+          if (designShapePath(g, s, sx, sy, ts)) { g.fillStyle = 'rgba(255,214,120,' + (0.85 * amt * DESIGN_FADE).toFixed(3) + ')'; g.fill(); }
           if (dan && s.an) g.restore();
         });
         if (dan) DESIGN_ANIM = null;

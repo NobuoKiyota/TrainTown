@@ -22,12 +22,16 @@ module.exports = function (add, H) {
   (function () {
     var S = [shadow(2, 2, 1.8), el(0.08, 0.95, 1.84, 0.92, '#d8d2c8'), el(0.2, 1.04, 1.6, 0.74, '#5ec3f0'), el(0.34, 1.14, 1.32, 0.5, '#8fdcf7', { stroke: 0, a: 0.7 }), el(0.55, 1.26, 0.9, 0.26, null, { stroke: '#ffffff', sw: 0.015, a: 0.7 }), el(0.4, 1.2, 1.2, 0.38, null, { stroke: '#ffffff', sw: 0.012, a: 0.5 })];
     S.push(rr(0.92, 0.78, 0.16, 0.6, '#cfd8df', 0.02), el(0.58, 0.62, 0.84, 0.34, '#cfd8df'), el(0.65, 0.67, 0.7, 0.22, '#7fd4f5', { stroke: 0 }), rr(0.95, 0.4, 0.1, 0.32, '#cfd8df', 0.01), el(0.8, 0.26, 0.4, 0.2, '#cfd8df'), el(0.86, 0.29, 0.28, 0.12, '#7fd4f5', { stroke: 0 }), el(0.93, 0.1, 0.14, 0.14, '#7fd4f5'));
-    S.push(ln([[1.0, 0.16], [0.78, 0.2], [0.62, 0.5], [0.66, 0.78]], '#bfeaff', 0.025, { a: 0.4 }), ln([[1.0, 0.16], [1.22, 0.2], [1.38, 0.5], [1.34, 0.78]], '#bfeaff', 0.025, { a: 0.4 }), ln([[0.9, 0.46], [0.74, 0.6], [0.7, 0.9]], '#bfeaff', 0.02, { a: 0.4 }), ln([[1.1, 0.46], [1.26, 0.6], [1.3, 0.9]], '#bfeaff', 0.02, { a: 0.4 }));
-    var sp = [[0.78, 0.2, 0.9], [1.2, 0.18, 1.3], [0.94, 0.04, 1.7], [1.08, 0.08, 1.1], [0.66, 0.46, 1.5], [1.34, 0.44, 1.9], [0.6, 0.7, 1.2], [1.4, 0.7, 1.6]];
-    function arcPts(a, b, c) { var o = [], n = 10; for (var u = 0; u <= n; u++) { var s = u / n, m = 1 - s; o.push([rnd(m * m * a[0] + 2 * m * s * b[0] + s * s * c[0]), rnd(m * m * a[1] + 2 * m * s * b[1] + s * s * c[1])]); } return o; }
-    [[[1.0, 0.16], [0.74, 0.14], [0.66, 0.78]], [[1.0, 0.16], [1.26, 0.14], [1.34, 0.78]], [[0.9, 0.46], [0.72, 0.5], [0.7, 0.9]]].forEach(function (ar, ai) {
-      var f = arcPts(ar[0], ar[1], ar[2]), loop = f.concat(f.slice(1, -1).reverse());
-      [0, 0.5].forEach(function (ph) { var q = S.length; S.push(el(ar[0][0] - 0.03, ar[0][1] - 0.03, 0.06, 0.06, '#ffffff', { sw: 0.008, stroke: '#7fd4f5' })); S[q].an = { k: 'path', pts: loop, sp: 0.35, ph: ph + ai * 0.17, cx: ar[0][0], cy: ar[0][1], rot: 0, w: 'all' }; });
+    // みずばしら（のびちぢみ）＋てっぺんの みずの たま（うえした）＋したの だんの ちいさい みず
+    var cp = [rnd(1.0), 0.44];
+    S.push(po([[0.93, 0.44], [1.07, 0.44], [1.04, -0.06], [0.96, -0.06]], '#a8e4fb', { stroke: '#ffffff', sw: 0.012, a: 0.92 }), po([[0.97, 0.44], [1.0, 0.44], [1.0, -0.04], [0.98, -0.04]], '#ffffff', { stroke: 0, a: 0.8 }));
+    for (var q = S.length - 2; q < S.length; q++) S[q].an = { k: 'pulse', m: 'y', sp: 0.6, a: 0.38, w: 'all', px: 1.0, py: 0.44 };
+    var wb = S.length; S.push(el(0.9, -0.2, 0.2, 0.2, '#e8f8ff', { stroke: '#7fd4f5', sw: 0.015 }), el(0.95, -0.15, 0.06, 0.06, '#ffffff', { stroke: 0 }));
+    for (q = wb; q < S.length; q++) S[q].an = { k: 'bob', sp: 0.6, a: -0.19, w: 'all' };
+    [[0.78, 0.78, -1], [1.22, 0.78, 1]].forEach(function (j, ji) {
+      var n0 = S.length;
+      S.push(po([[j[0] - 0.05, 0.8], [j[0] + 0.05, 0.8], [j[0] + j[2] * 0.2 + 0.03, 0.42], [j[0] + j[2] * 0.2 - 0.03, 0.42]], '#a8e4fb', { stroke: '#ffffff', sw: 0.01, a: 0.9 }));
+      for (var q2 = n0; q2 < S.length; q2++) S[q2].an = { k: 'pulse', m: 'y', sp: 0.8 + ji * 0.17, a: 0.3, w: 'all', px: j[0], py: 0.8 };
     });
     S.push.apply(S, lamp(0.1, 1.1)); S.push.apply(S, lamp(1.86, 1.1));
     S.push.apply(S, shrub(0.3, 1.78, 0.7)); S.push.apply(S, shrub(1.4, 1.8, 0.7));
@@ -49,6 +53,12 @@ module.exports = function (add, H) {
     S.push(ln([[1.5, 0.22], [1.5, -0.12]], MET, 0.03));
     var f = S.length; S.push(po([[1.5, -0.12], [1.5, 0.1], [1.9, -0.01]], '#ffd23f', { sw: 0.012 })); anim(S.slice(f), 0, {}); for (var q = f; q < S.length; q++) S[q].an = { k: 'sway', sp: 0.9, a: 0.18, w: 'all', px: 1.5, py: -0.1 };
     [[0.28, 1.5], [2.72, 1.5]].forEach(function (p) { S.push(ln([[p[0], p[1]], [p[0], p[1] - 0.45]], MET, 0.02)); var g = S.length; S.push(po([[p[0], p[1] - 0.45], [p[0], p[1] - 0.28], [p[0] + 0.24, p[1] - 0.37]], '#4cc9f0', { sw: 0.01 })); for (var q2 = g; q2 < S.length; q2++) S[q2].an = { k: 'sway', sp: 1.2, a: 0.2, w: 'all', px: p[0], py: p[1] - 0.45 }; });
+    // よるの はなび（あたまの うえに うちあがる。よるだけ みえる）
+    [[0.5, -0.45, '#ff5d8f', 0], [2.5, -0.5, '#ffd23f', 0.34], [1.5, -0.95, '#4cc9f0', 0.67]].forEach(function (fb) {
+      var n1 = S.length, a;
+      for (a = 0; a < 10; a++) { var an2 = a / 10 * Math.PI * 2, ca = Math.cos(an2), sa = Math.sin(an2); S.push(ln([[rnd(fb[0] + ca * 0.18), rnd(fb[1] + sa * 0.18)], [rnd(fb[0] + ca * 0.64), rnd(fb[1] + sa * 0.64)]], fb[2], 0.045)); S.push(el(rnd(fb[0] + ca * 0.72 - 0.05), rnd(fb[1] + sa * 0.72 - 0.05), 0.1, 0.1, '#ffffff', { stroke: 0, lit: true })); }
+      for (var q3 = n1; q3 < S.length; q3++) S[q3].an = { k: 'burst', sp: 0.25, ph: fb[3], w: 'all', px: fb[0], py: fb[1] };
+    });
     S.push.apply(S, shrub(0.3, 2.62, 0.8)); S.push.apply(S, shrub(2.3, 2.64, 0.8));
     add('circus', 'サーカステント', 3, 3, S);
   })();
