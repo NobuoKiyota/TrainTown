@@ -55,6 +55,7 @@
   .ltabs button { flex: 1; font-weight: 700; }
   .cats { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0 6px; }
   .cats button { padding: 2px 6px; font-size: 11px; }
+  #kindList, #varList { max-height: 195px; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; padding: 3px; background: #fafbfc; }
   .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
   .pcard { border: 1px solid var(--line); border-radius: 8px; background: #8ed081; position: relative; cursor: grab; display: flex; flex-direction: column; align-items: center; padding: 3px 0 3px; }
   .pcard:hover { border-color: var(--sel); box-shadow: 0 0 0 2px rgba(255,138,61,0.35); }
@@ -92,8 +93,10 @@
     <div class="ltabs"><button id="tabKindsB" class="on">🏠 たてもの</button><button id="tabPartsB" title="まど・ドア・やね など (B)">🧩 ぶひん</button></div>
     <div id="paneKinds">
     <h2>たてものの しゅるい</h2>
+    <div class="cats" id="kindTags"></div>
     <div class="list" id="kindList"></div>
     <h2>デザイン（えらばれる ばあい は たてた ときの v で きまる）</h2>
+    <div class="cats" id="varTags"></div>
     <div class="list" id="varList"></div>
     <div class="row">
       <button id="addVarB">＋ あたらしく</button>
@@ -106,6 +109,7 @@
     </div>
     <div class="row"><label class="muted"><input type="checkbox" id="varOn" checked /> ゲームで つかう</label></div>
     <div class="row"><label class="muted">ないぶ なまえ <input type="text" id="varName" placeholder="れい: あかい やね 2かい" style="width:130px" /></label></div>
+    <div class="row"><label class="muted">タグ <input type="text" id="varTagInput" placeholder="れい: わふう, 2かい" style="width:155px" /></label></div>
     <p class="muted" id="varInfo"></p>
     <p class="muted">デザインが 1つも ない しゅるいは、ゲームでは いままでの え。<br />よこ長と たて長の たてものは、むきごとに デザインを つくる（ない むきは いままでの え）。</p>
     </div>
@@ -801,24 +805,83 @@ document.getElementById('refFile').addEventListener('change', function (e) {
 document.getElementById('refAlpha').addEventListener('input', function (e) { refAlpha = +e.target.value; draw(); });
 
 /* ---------- よこの パネル ---------- */
+var KIND_CATS = [
+  { id: 'all', label: 'ぜんぶ' },
+  { id: 'house', label: '🏠 いえ・ビル', match: function (k) { return ['house', 'house_big', 'building', 'building_big', 'mansion'].indexOf(k) >= 0; } },
+  { id: 'shop', label: '🛍️ おみせ', match: function (k) { return ['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen', 'super'].indexOf(k) >= 0; } },
+  { id: 'pub', label: '🏛️ しせつ・えき', match: function (k) { return ['hospital', 'police', 'school', 'fire', 'post', 'busstop', 'station', 'station_big', 'garage'].indexOf(k) >= 0; } },
+  { id: 'park', label: '🎡 あそび', match: function (k) { return ['park', 'ferris', 'merry', 'swing', 'coaster', 'fountain', 'circus', 'minitrain', 'radiotower', 'windmill'].indexOf(k) >= 0; } },
+  { id: 'car', label: '🚒 くるま', match: function (k) { return /^car(top)?_/.test(k); } }
+];
+var curKindCat = 'all';
+var curVarTag = 'all';
+
 function refreshAll() { refreshKinds(); refreshVariants(); refreshSide(); fitView(); draw(); drawPreviews(); if (!document.getElementById('paneParts').hidden) refreshParts(); }
 function refreshKinds() {
+  var tagEl = document.getElementById('kindTags');
+  if (tagEl) {
+    tagEl.innerHTML = '';
+    KIND_CATS.forEach(function (c) {
+      var b = document.createElement('button');
+      b.textContent = c.label;
+      b.className = curKindCat === c.id ? 'on' : '';
+      b.addEventListener('click', function () { curKindCat = c.id; refreshKinds(); });
+      tagEl.appendChild(b);
+    });
+  }
+  var catObj = KIND_CATS.filter(function (c) { return c.id === curKindCat; })[0];
   var el = document.getElementById('kindList'); el.innerHTML = '';
   KINDS.forEach(function (k) {
+    if (catObj && catObj.match && !catObj.match(k[0])) return;
     var n = (store.buildings[k[0]] || []).length, it = document.createElement('div');
     it.className = 'it' + (k[0] === cur.kind ? ' cur' : '');
     it.innerHTML = '<span>' + k[1] + '</span><span>' + k[2] + '</span><span class="n">' + k[3] + '×' + k[4] + (n ? '　🎨' + n : '') + '</span>';
-    it.addEventListener('click', function () { cur.kind = k[0]; cur.vi = 0; cur.orient = 0; sel = []; polyDraft = null; refreshAll(); });
+    it.addEventListener('click', function () { cur.kind = k[0]; cur.vi = 0; cur.orient = 0; curVarTag = 'all'; sel = []; polyDraft = null; refreshAll(); });
     el.appendChild(it);
   });
 }
+function hasSlotColor(v) {
+  return (v.shapes || []).some(function (s) { return /^@/.test(s.fill || ''); });
+}
 function refreshVariants() {
+  var allV = variants();
+  var tagSet = [];
+  allV.forEach(function (v) {
+    (v.tags || []).forEach(function (t) { if (t && tagSet.indexOf(t) < 0) tagSet.push(t); });
+  });
+  var vtagEl = document.getElementById('varTags');
+  if (vtagEl) {
+    vtagEl.innerHTML = '';
+    var baseTags = [
+      { id: 'all', label: 'ぜんぶ (' + allV.length + ')' },
+      { id: 'on', label: '✅ つかう' },
+      { id: 'off', label: '⏸ やすみ' },
+      { id: 'slot', label: '🎨 色変え' }
+    ];
+    tagSet.forEach(function (t) { baseTags.push({ id: 'tag:' + t, label: '#' + t }); });
+    if (!baseTags.some(function (x) { return x.id === curVarTag; })) curVarTag = 'all';
+    baseTags.forEach(function (t) {
+      var b = document.createElement('button');
+      b.textContent = t.label;
+      b.className = curVarTag === t.id ? 'on' : '';
+      b.addEventListener('click', function () { curVarTag = t.id; refreshVariants(); });
+      vtagEl.appendChild(b);
+    });
+  }
   var el = document.getElementById('varList'); el.innerHTML = '';
-  variants().forEach(function (v, i) {
+  allV.forEach(function (v, i) {
+    if (curVarTag === 'on' && v.on === false) return;
+    if (curVarTag === 'off' && v.on !== false) return;
+    if (curVarTag === 'slot' && !hasSlotColor(v)) return;
+    if (curVarTag.indexOf('tag:') === 0) {
+      var want = curVarTag.slice(4);
+      if (!v.tags || v.tags.indexOf(want) < 0) return;
+    }
     var it = document.createElement('div');
     it.className = 'it' + (i === cur.vi ? ' cur' : '');
+    var tagTxt = (v.tags && v.tags.length) ? (' [' + v.tags.join(',') + ']') : '';
     it.innerHTML = '<span>' + (v.on === false ? '⏸' : '🎨') + '</span><span></span><span class="n">' + v.w + '×' + v.h + '</span>';
-    it.children[1].textContent = v.name || ('デザイン ' + (i + 1));
+    it.children[1].textContent = (v.name || ('デザイン ' + (i + 1))) + tagTxt;
     it.addEventListener('click', function () { cur.vi = i; sel = []; refreshAll(); });
     it.addEventListener('dblclick', function () { var nm = prompt('なまえ', v.name || ''); if (nm !== null) { pushUndo(); v.name = nm; persist(); refreshVariants(); } });
     el.appendChild(it);
@@ -830,10 +893,20 @@ function refreshVariants() {
   else os.value = cur.orient;
   document.getElementById('varOn').checked = !d || d.on !== false;
   var vn = document.getElementById('varName'); vn.value = d ? (d.name || '') : ''; vn.disabled = !d;
+  var vt = document.getElementById('varTagInput');
+  if (vt) { vt.value = (d && d.tags) ? d.tags.join(', ') : ''; vt.disabled = !d; }
   var okN = d ? variants().filter(function (v) { return v.on !== false && v.w === d.w && v.h === d.h; }).length : 0;
   document.getElementById('varInfo').textContent = d ? ('この むき（' + d.w + '×' + d.h + '）で つかう デザイン ' + okN + 'こ。たてた ときの v で えらばれる（1こ あたり 1/' + Math.max(1, okN) + '）。') : '';
 }
 document.getElementById('varName').addEventListener('change', function (e) { var d = design(); if (!d) return; pushUndo(); d.name = e.target.value; persist(); refreshVariants(); });
+document.getElementById('varTagInput').addEventListener('change', function (e) {
+  var d = design(); if (!d) return;
+  pushUndo();
+  var arr = e.target.value.split(/[,、\s]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+  if (arr.length) d.tags = arr; else delete d.tags;
+  persist();
+  refreshVariants();
+});
 document.getElementById('sampleB').addEventListener('click', function () {
   var S = window.DENSHA_SAMPLES && window.DENSHA_SAMPLES.buildings && window.DENSHA_SAMPLES.buildings[cur.kind];
   if (!S || !S.length) { alert('この しゅるいの おてほんは まだ ない'); return; }
