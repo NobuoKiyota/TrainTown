@@ -8,7 +8,7 @@
   :root { --bg:#eef2f5; --panel:#ffffff; --line:#d3dbe2; --ink:#23405a; --soft:#6b8196; --acc:#4361ee; --sel:#ff8a3d; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; font: 13px/1.4 system-ui, "Hiragino Sans", "Yu Gothic UI", sans-serif; color: var(--ink); background: var(--bg); }
-  #app { display: grid; grid-template-columns: 230px 1fr 290px; grid-template-rows: auto 1fr 170px; height: 100vh; }
+  #app { display: grid; grid-template-columns: 250px 1fr 290px; grid-template-rows: auto 1fr 170px; height: 100vh; }
   header { grid-column: 1 / 4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
   header h1 { font-size: 15px; margin: 0 10px 0 0; }
   button, select, input { font: inherit; color: inherit; }
@@ -40,18 +40,33 @@
   .slot b { width: 54px; font-weight: 600; }
   .slot input[type=color] { width: 26px; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 4px; }
   .layers .it { font-size: 12px; }
+  .layers .it.grp { background: #f4f6fa; font-weight: 600; }
+  .layers .tw { width: 14px; cursor: pointer; text-align: center; color: var(--soft); }
   .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.2); display: inline-block; }
   footer { grid-column: 1 / 4; display: flex; gap: 10px; padding: 6px 10px; background: var(--panel); border-top: 1px solid var(--line); overflow-x: auto; align-items: stretch; }
   footer .pv { background: #8ed081; border-radius: 8px; position: relative; flex: none; }
   footer .pv span { position: absolute; left: 6px; top: 4px; font-size: 11px; background: rgba(255,255,255,0.85); border-radius: 4px; padding: 0 4px; }
   .muted { color: var(--soft); font-size: 12px; }
   textarea { width: 100%; height: 160px; font: 11px monospace; }
-  @media (max-width: 1100px) { #app { grid-template-columns: 170px 1fr 230px; } header h1 { font-size: 13px; } }
+  @media (max-width: 1100px) { #app { grid-template-columns: 210px 1fr 230px; } header h1 { font-size: 13px; } }
   dialog { border: 1px solid var(--line); border-radius: 10px; width: min(720px, 92vw); }
-  .help { margin: 0; padding-left: 20px; line-height: 1.6; }
-  .help li { margin: 2px 0; }
-  kbd { background: #f1f5f9; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font: 11px monospace; }
-  #helpDlg { max-height: 88vh; overflow: auto; }
+  #arrDlg { width: 300px; }
+  .ltabs { display: flex; gap: 4px; margin-bottom: 6px; }
+  .ltabs button { flex: 1; font-weight: 700; }
+  .cats { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0 6px; }
+  .cats button { padding: 2px 6px; font-size: 11px; }
+  .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+  .pcard { border: 1px solid var(--line); border-radius: 8px; background: #8ed081; position: relative; cursor: grab; display: flex; flex-direction: column; align-items: center; padding: 3px 0 3px; }
+  .pcard:hover { border-color: var(--sel); box-shadow: 0 0 0 2px rgba(255,138,61,0.35); }
+  .pcard span { font-size: 11px; background: rgba(255,255,255,0.88); border-radius: 4px; padding: 0 4px; margin-top: 2px; max-width: 94%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pcard .x { position: absolute; right: 2px; top: 2px; padding: 0 4px; font-size: 11px; line-height: 16px; }
+  #partsWin { position: absolute; left: 12px; top: 56px; width: 560px; height: 500px; min-width: 180px; min-height: 140px; max-width: 95%; max-height: 92%; resize: both; overflow: hidden; display: flex; flex-direction: column;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.28); z-index: 5; }
+  #partsWin[hidden] { display: none; }
+  #pwHead { display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: #e7edff; cursor: move; user-select: none; touch-action: none; }
+  #pwBody { flex: 1; overflow: auto; padding: 6px; }
+  #snapSel { padding: 3px 4px; }
+  #selTools button:disabled, #remapB:disabled { opacity: 0.4; cursor: default; }
 </style>
 </head>
 <body>
@@ -60,7 +75,8 @@
     <h1>🏠 たてもの デザイナー</h1>
     <button id="undoB" title="もどす (Ctrl+Z)">↩️</button>
     <button id="redoB" title="やりなおす (Ctrl+Y)">↪️</button>
-    <button id="snapB" class="on" title="1/16マスに すいつく (G)">🧲 すいつき</button>
+    <button id="snapB" class="on" title="すいつく (G)。Altを おしながら ドラッグで いっじてき に すいつかない">🧲 すいつき</button>
+    <select id="snapSel" title="すいつきの こまかさ"><option value="8">1/8</option><option value="16" selected>1/16</option><option value="32">1/32</option><option value="64">1/64</option></select>
     <button id="guideB" class="on" title="したがきの せん">📐 ガイド</button>
     <button id="nightB" title="よるの みため">🌙 よる</button>
     <label class="muted">したがき画像 <input type="file" id="refFile" accept="image/*" style="width:150px" /></label>
@@ -69,10 +85,11 @@
     <button id="loadJsB" title="designs.js から よみなおす">📂 designs.js を よむ</button>
     <button id="exportB" title="designs.js を ダウンロード">💾 designs.js を かきだす</button>
     <button id="textB" title="テキストで コピー／はりつけ">📋 テキスト</button>
-    <button id="helpB" title="つかいかた (?)">❓ つかいかた</button>
   </header>
 
   <aside>
+    <div class="ltabs"><button id="tabKindsB" class="on">🏠 たてもの</button><button id="tabPartsB" title="まど・ドア・やね など (B)">🧩 ぶひん</button></div>
+    <div id="paneKinds">
     <h2>たてものの しゅるい</h2>
     <div class="list" id="kindList"></div>
     <h2>デザイン（えらばれる ばあい は たてた ときの v で きまる）</h2>
@@ -82,11 +99,28 @@
       <button id="dupVarB">⧉ ふくせい</button>
       <button id="delVarB" class="warn">🗑️</button>
     </div>
+    <div class="row"><button id="sampleB" title="この しゅるいの おてほんを ふやす">📚 おてほんを いれる</button></div>
     <div class="row">
       <label class="muted">むき <select id="orientSel"></select></label>
     </div>
     <div class="row"><label class="muted"><input type="checkbox" id="varOn" checked /> ゲームで つかう</label></div>
+    <div class="row"><label class="muted">ないぶ なまえ <input type="text" id="varName" placeholder="れい: あかい やね 2かい" style="width:130px" /></label></div>
+    <p class="muted" id="varInfo"></p>
     <p class="muted">デザインが 1つも ない しゅるいは、ゲームでは いままでの え。<br />よこ長と たて長の たてものは、むきごとに デザインを つくる（ない むきは いままでの え）。</p>
+    </div>
+    <div id="paneParts" hidden>
+      <div class="row"><button id="floatB" title="ぶひんを メインビューの うえの まどに する">⧉ まどに する</button></div>
+      <p class="muted" id="floatNote" hidden>ぶひんは メインビューの うえの まどに ひらいている。</p>
+      <div id="partsBody">
+      <div class="cats" id="partCats"></div>
+      <div class="pgrid" id="partGrid"></div>
+      <p class="muted">クリック＝まんなかに おく／ドラッグ＝すきな ところへ。おくと ふつうの かたち（グループ）になる。</p>
+      <div class="row">
+        <button id="partsExportB" title="じぶんの ぶひんを parts.js に かきだす">📤 parts.js を かきだす</button>
+        <label class="muted" title="parts.js を よみこむ（おなじ idは うわがき）">📥 よむ <input type="file" id="partsFile" accept=".js,.json,text/javascript" style="width:90px" /></label>
+      </div>
+      </div>
+    </div>
   </aside>
 
   <div id="stage">
@@ -101,39 +135,37 @@
       <button data-tool="pan" title="がめんを うごかす（スペースを おしながら ドラッグ でも）">✋</button>
     </div>
     <div id="hint"></div>
+    <div id="partsWin" hidden><div id="pwHead"><b>🧩 ぶひん</b><span class="sp"></span><button id="pwDock" title="ひだりの パネルに もどす">↩ もどす</button></div><div id="pwBody"></div></div>
   </div>
 
   <aside class="right">
+    <h2>まとめて そうさ</h2>
+    <div class="row" id="selTools">
+      <button id="flipXB" title="ひだりみぎ はんてん (F)">⇋ ひだりみぎ</button>
+      <button id="flipYB" title="うえした はんてん">⇅ うえした</button>
+      <button id="groupB" title="グループに する (Ctrl+G)">🔗 グループ</button>
+      <button id="ungroupB" title="グループを ばらす (Ctrl+Shift+G)">✂️ ばらす</button>
+      <button id="arrayB" title="ならべて ふやす">🔁 くりかえし</button>
+      <button id="frontB" title="いちばん てまえへ">⤒ まえへ</button>
+      <button id="backB" title="いちばん うしろへ">⤓ うしろへ</button>
+      <button id="savePartB" title="えらんだ かたちを ぶひんに ほぞん">🧩 ぶひんに ほぞん</button>
+    </div>
+    <div class="row muted">わくを
+      <select id="remapFrom"><option>@wall</option><option>@roof</option><option>@accent</option></select> →
+      <select id="remapTo"><option>@roof</option><option>@wall</option><option>@accent</option></select>
+      <button id="remapB" title="えらんだ かたちの わくの いろを いれかえる">いれかえ</button>
+    </div>
     <h2>えらんだ かたち</h2>
     <div class="props" id="props"><p class="muted">かたちを えらぶと ここで かえられる</p></div>
     <h2>いろの わく（@wall / @roof / @accent）</h2>
     <div id="slots"></div>
     <p class="muted">いろを「@わく」に すると、たてた たてものごとに わくの なかから いろが えらばれる（いえの かべの いろちがい など）。</p>
-    <h2>かさなり（うえほど てまえ）</h2>
+    <h2>かさなり（うえほど てまえ。ドラッグで ならびかえ・[ ] で 1つずつ・▶で グループを ひらく）</h2>
     <div class="list layers" id="layerList"></div>
   </aside>
 
   <footer id="previews"></footer>
 </div>
-
-<dialog id="helpDlg">
-  <h3 style="margin:0 0 6px">❓ つかいかた</h3>
-  <ol class="help">
-    <li><b>しゅるいを えらぶ</b>　ひだりの「たてものの しゅるい」から、えがく たてものを クリック。よこ長・たて長の たてものは「むき」ごとに つくる（ない むきは ゲームで いままでの え）。</li>
-    <li><b>デザインを つくる</b>　「＋ あたらしく」。1つの しゅるいに いくつでも つくれて、ゲームでは たてた ときに ランダムで えらばれる（いろちがい とは べつ）。</li>
-    <li><b>かたちを かく</b>　がめんの ひだりうえの どうぐ。<b>▭ しかく</b>・<b>◯ まる</b>は ドラッグ、<b>⬠ たかっけい</b>・<b>╱ せん</b>は クリックで てんを うって ダブルクリック（か Enter）で おわり、<b>あ もじ</b>は クリック。<b>↖ えらぶ</b>で うごかす・おおきさを かえる。</li>
-    <li><b>ざひょう</b>　1マス＝1。あしもとの マスの ひだりうえが (0,0)。たてものは あしもとの したの へん（y=たてものの ふかさ）から うえへ のばす（ゲームと おなじ ななめ みおろし）。</li>
-    <li><b>いろを きめる</b>　みぎの「えらんだ かたち」で いろを えらぶ。<b>@wall・@roof・@accent</b> にすると、たてた たてものごとに わくの なかから いろが かわる（かべの いろちがい）。「よる ひかる」に した かたちは、よるに まどのように ひかる。</li>
-    <li><b>かさなり</b>　みぎの「かさなり」で ならびかえ（うえほど てまえ）。[ ] キーでも かえられる。</li>
-    <li><b>したがき</b>　「したがき画像」に しゃしんや スクリーンショットを えらぶと、うすく かさなって なぞれる（こさは すぐ よこの つまみ）。</li>
-    <li><b>たしかめる</b>　したの プレビューは ゲームと おなじ おおきさ（1マス 56／34／22px）。<b>🌙 よる</b>で よるの みため。<b>📐 ガイド</b>は たかさの めやす（ひくい いえ・2かい・マンション・ビル）と、やねの おくゆきの せん。</li>
-    <li><b>ゲームに いれる</b>　<b>💾 designs.js を かきだす</b>で ダウンロード → リポジトリの <code>designs.js</code> と おきかえて コミット（このフォルダの designs.js を そのまま うわがきでも よい）。ゲームを ひらきなおすと はんえいされる。「ゲームで つかう」を はずすと その デザインは つかわない。</li>
-    <li><b>ほぞん</b>　さぎょうちゅうの データは この ブラウザに じどうで のこる（<code>densha-designer-v1</code>）。ほかの パソコンへは <b>📋 テキスト</b>で コピー → はりつけ、か designs.js の やりとり。<b>📂 designs.js を よむ</b>で designs.js の なかみに もどせる。</li>
-  </ol>
-  <h4 style="margin:8px 0 4px">キー</h4>
-  <p class="muted" style="margin:0 0 6px"><kbd>V</kbd> えらぶ　<kbd>R</kbd> しかく　<kbd>E</kbd> まる　<kbd>P</kbd> たかっけい　<kbd>L</kbd> せん　<kbd>T</kbd> もじ　<kbd>H</kbd>／<kbd>スペース</kbd>+ドラッグ がめんを うごかす　ホイール かくだい　<kbd>G</kbd> すいつき（1/16マス）　<kbd>矢印</kbd> 1/16マス（<kbd>Shift</kbd> で 1/4）　<kbd>Ctrl+Z</kbd>／<kbd>Y</kbd> もどす／やりなおす　<kbd>Ctrl+D</kbd> ふくせい　<kbd>Delete</kbd> けす　<kbd>[</kbd> <kbd>]</kbd> かさなり　<kbd>Esc</kbd> えらびを やめる　<kbd>?</kbd> この せつめい</p>
-  <div class="row"><span class="sp"></span><button id="helpCloseB">とじる</button></div>
-</dialog>
 
 <dialog id="textDlg">
   <p class="muted">designs.js の なかみ。コピーして ほぞん、または はりつけて「よみこむ」。</p>
@@ -141,7 +173,30 @@
   <div class="row"><button id="textLoadB">よみこむ</button><button id="textCopyB">コピー</button><span class="sp"></span><button id="textCloseB">とじる</button></div>
 </dialog>
 
+<dialog id="arrDlg">
+  <p><b>🔁 くりかえし</b> <span class="muted">えらんだ かたちを ならべて ふやす</span></p>
+  <div class="props">
+    <label><span>よこに</span><input type="number" id="arrNx" value="3" min="1" max="40" /></label>
+    <label><span>たてに</span><input type="number" id="arrNy" value="1" min="1" max="40" /></label>
+    <label><span>よこの あいだ</span><input type="number" id="arrGx" value="0.1" step="0.0625" /></label>
+    <label><span>たての あいだ</span><input type="number" id="arrGy" value="0.1" step="0.0625" /></label>
+  </div>
+  <p class="muted">「あいだ」は かたちと かたちの すきま（1マス＝1）。マイナスで かさねる。</p>
+  <div class="row"><button id="arrOk">ならべる</button><span class="sp"></span><button id="arrCancel">やめる</button></div>
+</dialog>
+
+<dialog id="partDlg">
+  <p><b>🧩 ぶひんに ほぞん</b></p>
+  <div class="props">
+    <label><span>なまえ</span><input type="text" id="partName" /></label>
+    <label><span>カテゴリ</span><select id="partCatSel"></select></label>
+  </div>
+  <div class="row"><button id="partOk">ほぞん</button><span class="sp"></span><button id="partCancel">やめる</button></div>
+</dialog>
+
 <script src="designs.js"></script>
+<script src="parts.js"></script>
+<script src="samples.js"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -159,7 +214,7 @@ var KINDS = [
   ['honya', '📚', 'ほんや', 1, 1], ['cake', '🍰', 'ケーキや', 1, 1], ['ramen', '🍜', 'ラーメンや', 1, 1], ['super', '🛒', 'スーパー', 2, 2],
   ['hospital', '🏥', 'びょういん', 2, 2], ['police', '🚓', 'けいさつしょ', 2, 2], ['school', '🏫', 'がっこう', 3, 2], ['fire', '🚒', 'しょうぼうしょ', 2, 2],
   ['post', '🏣', 'ゆうびんきょく', 1, 1], ['busstop', '🚏', 'バスてい', 1, 1], ['park', '🌳', 'こうえん', 2, 2], ['ferris', '🎡', 'かんらんしゃ', 3, 3],
-  ['station', '🚉', 'えき', 2, 1], ['station_big', '🚉', 'おおきいえき', 3, 1], ['garage', '🚃', 'しゃこ', 2, 2]
+  ['station', '🚉', 'えき', 2, 1], ['station_big', '🚉', 'おおきいえき', 3, 1], ['garage', '🚃', 'しゃこ', 3, 2]
 ];
 var DEFAULT_SLOTS = {
   wall: ['#fff4e0', '#f6e1d8', '#e6eef5', '#e4efe2'],
@@ -196,6 +251,63 @@ function designShapePath(g, s, sx, sy, ts) {
   }
   return false;
 }
+  // もよう ぬり（s.pat = {k, c, s}： しゅるい・いろ・1つぶんの おおきさ（マス）。ぬりの うえに かさねて、かたちの なかだけに かく）
+  var DESIGN_PATS = ['hline', 'stripe', 'board', 'brick', 'stone', 'tile', 'check', 'dot', 'scale'];
+  function designPatBox(s) {
+    if (s.t === 'rect' || s.t === 'ellipse') return { x: Math.min(s.x, s.x + s.w), y: Math.min(s.y, s.y + s.h), w: Math.abs(s.w), h: Math.abs(s.h) };
+    if (!s.pts || !s.pts.length) return null;
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    s.pts.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
+  function designPatRand(n) { var v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); }
+  function designPattern(g, s, sx, sy, ts, col) {
+    var p = s.pat, b = designPatBox(s); if (!p || !b || b.w <= 0 || b.h <= 0) return;
+    var x0 = sx + b.x * ts, y0 = sy + b.y * ts, w = b.w * ts, h = b.h * ts, x1 = x0 + w, y1 = y0 + h;
+    var st = Math.max(3, (p.s || 0.1) * ts);
+    if ((w / st) * (h / st) > 8000) st = Math.sqrt(w * h / 8000);
+    var lw = Math.max(1, st * 0.09), r, c, x, y;
+    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw; g.lineCap = 'butt';
+    g.beginPath();
+    if (p.k === 'hline') { for (y = y0 + st; y < y1; y += st) { g.moveTo(x0, y); g.lineTo(x1, y); } }
+    else if (p.k === 'stripe') { for (x = x0 + st; x < x1; x += st) { g.moveTo(x, y0); g.lineTo(x, y1); } }
+    else if (p.k === 'tile') { for (y = y0 + st; y < y1; y += st) { g.moveTo(x0, y); g.lineTo(x1, y); } for (x = x0 + st; x < x1; x += st) { g.moveTo(x, y0); g.lineTo(x, y1); } }
+    else if (p.k === 'board') {
+      for (r = 0, y = y0; y < y1; r++, y += st) {
+        if (r) { g.moveTo(x0, y); g.lineTo(x1, y); }
+        for (x = x0 + (r % 2 ? st * 2.2 : st * 0.7); x < x1; x += st * 4) { g.moveTo(x, y); g.lineTo(x, Math.min(y + st, y1)); }
+      }
+    }
+    else if (p.k === 'brick') {
+      var rh = st * 0.5;
+      for (r = 0, y = y0; y < y1; r++, y += rh) {
+        if (r) { g.moveTo(x0, y); g.lineTo(x1, y); }
+        for (x = x0 + (r % 2 ? st * 0.5 : st); x < x1; x += st) { g.moveTo(x, y); g.lineTo(x, Math.min(y + rh, y1)); }
+      }
+    }
+    else if (p.k === 'stone') {
+      var sh = st * 0.6;
+      for (r = 0, y = y0; y < y1; r++, y += sh) {
+        if (r) { g.moveTo(x0, y); g.lineTo(x1, y); }
+        x = x0 - designPatRand(r + 1) * st;
+        for (c = 0; x < x1; c++) { x += st * (0.7 + 0.8 * designPatRand(r * 131 + c + 7)); if (x > x0 && x < x1) { g.moveTo(x, y); g.lineTo(x, Math.min(y + sh, y1)); } }
+      }
+    }
+    else if (p.k === 'check') {
+      for (r = 0, y = y0; y < y1; r++, y += st) for (c = 0, x = x0; x < x1; c++, x += st) if ((r + c) % 2 === 0) g.rect(x, y, st, st);
+      g.fill(); return;
+    }
+    else if (p.k === 'dot') {
+      var dr = st * 0.14;
+      for (r = 0, y = y0 + st / 2; y < y1; r++, y += st * 0.5) for (x = x0 + (r % 2 ? st : st / 2); x < x1; x += st) { g.moveTo(x + dr, y); g.arc(x, y, dr, 0, Math.PI * 2); }
+      g.fill(); return;
+    }
+    else if (p.k === 'scale') {
+      var sr = st * 0.5, srh = st * 0.5;
+      for (r = 0, y = y0 + sr; y < y1 + sr; r++, y += srh) for (x = x0 + (r % 2 ? 0 : sr); x < x1 + sr; x += st) { g.moveTo(x + sr, y); g.arc(x, y, sr, 0, Math.PI, false); }
+    }
+    g.stroke();
+  }
 // d = { w, h, shapes, slots }。もどり値： いちばん うえの y（なまえの ふだ よう）
 function drawDesign(g, sx, sy, ts, d, seed) {
   var top = sy + d.h * ts;
@@ -212,6 +324,7 @@ function drawDesign(g, sx, sy, ts, d, seed) {
       if (fill) { g.fillStyle = fill; g.fillText(s.text || '', sx + s.x * ts, sy + s.y * ts); }
     } else if (designShapePath(g, s, sx, sy, ts)) {
       if (fill && s.t !== 'line') { g.fillStyle = fill; g.fill(); }
+      if (s.pat && s.t !== 'line' && DESIGN_PATS.indexOf(s.pat.k) >= 0) { g.save(); g.clip(); designPattern(g, s, sx, sy, ts, designSlotColor(s.pat.c || '#000000', d.slots, seed)); g.restore(); designShapePath(g, s, sx, sy, ts); }
       if (stroke && s.sw) { g.lineWidth = lw; g.strokeStyle = stroke; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); }
     }
     g.restore();
@@ -242,8 +355,10 @@ var store = null; // { version, buildings: { kind: [design...] } }
 function blankStore() { return { version: 1, buildings: {} }; }
 function cloneJ(o) { return JSON.parse(JSON.stringify(o)); }
 function loadStore() {
-  try { var s = localStorage.getItem(SAVE_KEY); if (s) { store = JSON.parse(s); return; } } catch (e) {}
-  store = window.DENSHA_DESIGNS ? cloneJ(window.DENSHA_DESIGNS) : blankStore();
+  try { var s = localStorage.getItem(SAVE_KEY); if (s) { store = JSON.parse(s); Object.keys(store.buildings || {}).forEach(function (k) { store.buildings[k].forEach(function (d) { fixSwap(d.shapes); }); }); return; } } catch (e) {}
+  var D0 = window.DENSHA_DESIGNS, has = D0 && D0.buildings && Object.keys(D0.buildings).some(function (k) { return (D0.buildings[k] || []).length; });
+  // じぶんの データも designs.js も ない ときは、おてほんを ならべた じょうたいで はじめる
+  store = has ? cloneJ(D0) : (window.DENSHA_SAMPLES ? cloneJ(window.DENSHA_SAMPLES) : blankStore());
 }
 var saveTimer = null;
 function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(function () { try { localStorage.setItem(SAVE_KEY, JSON.stringify(store)); } catch (e) {} }, 250); }
@@ -258,7 +373,7 @@ function variants() { return (store.buildings[cur.kind] = store.buildings[cur.ki
 function design() { return variants()[cur.vi] || null; }
 function snapshot() { return JSON.stringify(store); }
 function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 80) undoStack.shift(); redoStack = []; }
-function restore(s) { store = JSON.parse(s); sel = []; refreshAll(); persist(); }
+function restore(s) { store = JSON.parse(s); sel = []; refreshKinds(); refreshVariants(); refreshSide(); draw(); drawPreviews(); if (!document.getElementById('paneParts').hidden || partsFloating) refreshParts(); persist(); }
 function changed() { var d = design(); if (d) d.top = designTop(d); persist(); refreshSide(); draw(); drawPreviews(); }
 
 function newDesign() {
@@ -294,7 +409,8 @@ function resizeCv() {
   draw();
 }
 function toTile(px, py) { return { x: (px - view.ox) / view.ts, y: (py - view.oy) / view.ts }; }
-function snap(v) { return snapOn ? Math.round(v * 16) / 16 : Math.round(v * 1000) / 1000; }
+var snapDiv = 16, altDown = false, gOpen = {};
+function snap(v) { return snapOn && !altDown ? Math.round(v * snapDiv) / snapDiv : Math.round(v * 1000) / 1000; }
 function draw() {
   var r = cv.getBoundingClientRect(), W = r.width, H = r.height, ts = view.ts, d = design();
   g.clearRect(0, 0, W, H);
@@ -315,8 +431,10 @@ function draw() {
   drawDesign(g, view.ox, view.oy, ts, d, previewSeed);
   if (nightOn) nightOverlay(g, view.ox, view.oy, ts, d, 0, 0, W, H);
   // えらんだ かたち
-  sel.forEach(function (si) { var s = d.shapes[si]; if (s) drawSelection(s, ts); });
+  sel.forEach(function (si) { var s = d.shapes[si]; if (s) drawSelection(s, ts, sel.length === 1); });
+  if (sel.length > 1) drawGroupBox(ts);
   if (drag && drag.kind === 'create' && drag.preview) { g.save(); g.globalAlpha = 0.7; drawDesign(g, view.ox, view.oy, ts, { w: d.w, h: d.h, slots: d.slots, shapes: [drag.preview] }, previewSeed); g.restore(); }
+  if (drag && drag.kind === 'marquee') { g.save(); g.fillStyle = drag.cross ? 'rgba(63,163,77,0.14)' : 'rgba(67,97,238,0.12)'; g.strokeStyle = drag.cross ? '#3fa34d' : '#4361ee'; g.lineWidth = 1; g.setLineDash(drag.cross ? [] : [4, 3]); var qx = view.ox + Math.min(drag.x0, drag.x1) * ts, qy = view.oy + Math.min(drag.y0, drag.y1) * ts, qw = Math.abs(drag.x1 - drag.x0) * ts, qh = Math.abs(drag.y1 - drag.y0) * ts; g.fillRect(qx, qy, qw, qh); g.strokeRect(qx, qy, qw, qh); g.restore(); }
   if (polyDraft) {
     g.strokeStyle = '#ff8a3d'; g.lineWidth = 2; g.setLineDash([4, 3]); g.beginPath();
     polyDraft.pts.forEach(function (p, k) { var X = view.ox + p[0] * ts, Y = view.oy + p[1] * ts; if (k) g.lineTo(X, Y); else g.moveTo(X, Y); });
@@ -350,11 +468,11 @@ function shapeBox(s) {
   if (s.t === 'text') { var tw = (s.text || '').length * (s.size || 0.2) * 0.9; return { x: s.x - tw / 2, y: s.y - (s.size || 0.2) / 2, w: tw, h: s.size || 0.2 }; }
   return { x: 0, y: 0, w: 0, h: 0 };
 }
-function drawSelection(s, ts) {
+function drawSelection(s, ts, withHandles) {
   var b = shapeBox(s);
   g.save(); g.strokeStyle = '#ff8a3d'; g.lineWidth = 1.5; g.setLineDash([5, 3]);
   g.strokeRect(view.ox + b.x * ts - 2, view.oy + b.y * ts - 2, b.w * ts + 4, b.h * ts + 4); g.setLineDash([]);
-  handlesOf(s).forEach(function (h) { g.fillStyle = '#ffffff'; g.strokeStyle = '#ff8a3d'; g.fillRect(view.ox + h.x * ts - 4, view.oy + h.y * ts - 4, 8, 8); g.strokeRect(view.ox + h.x * ts - 4, view.oy + h.y * ts - 4, 8, 8); });
+  if (withHandles) handlesOf(s).forEach(function (h) { g.fillStyle = '#ffffff'; g.strokeStyle = '#ff8a3d'; g.fillRect(view.ox + h.x * ts - 4, view.oy + h.y * ts - 4, 8, 8); g.strokeRect(view.ox + h.x * ts - 4, view.oy + h.y * ts - 4, 8, 8); });
   g.restore();
 }
 function handlesOf(s) {
@@ -378,9 +496,10 @@ function hitShape(pt) {
 }
 
 /* ---------- そうさ ---------- */
-var drag = null, polyDraft = null, hoverPt = null, spaceDown = false;
+var drag = null, polyDraft = null, hoverPt = null, spaceDown = false, clip = null, pasteN = 0;
 function evPt(e) { var r = cv.getBoundingClientRect(); return { px: e.clientX - r.left, py: e.clientY - r.top }; }
 cv.addEventListener('pointerdown', function (e) {
+  altDown = e.altKey;
   var d = design(), p = evPt(e), t = toTile(p.px, p.py);
   cv.setPointerCapture(e.pointerId);
   if (tool === 'pan' || spaceDown || e.button === 1) { drag = { kind: 'pan', px: p.px, py: p.py, ox: view.ox, oy: view.oy }; return; }
@@ -394,10 +513,18 @@ cv.addEventListener('pointerdown', function (e) {
         pushUndo(); drag = { kind: 'handle', h: hs[i].k, si: sel[0], orig: cloneJ(s0) }; return;
       }
     }
+    if (sel.length > 1) {
+      var gb = selBox(), gc = gb ? groupCorners(gb) : [];
+      for (var ci = 0; ci < gc.length; ci++) if (Math.abs(gc[ci].x - t.x) * view.ts < 8 && Math.abs(gc[ci].y - t.y) * view.ts < 8) {
+        pushUndo(); drag = { kind: 'gscale', c: gc[ci].k, box: gb, idxs: sel.slice(), origs: sel.map(function (k) { return cloneJ(d.shapes[k]); }) }; return;
+      }
+    }
     var hi = hitShape(t);
-    if (hi < 0) { sel = []; refreshSide(); draw(); drag = null; return; }
-    if (e.shiftKey) { var at = sel.indexOf(hi); if (at >= 0) sel.splice(at, 1); else sel.push(hi); }
-    else if (sel.indexOf(hi) < 0) sel = [hi];
+    var addKey = e.shiftKey || e.ctrlKey || e.metaKey;
+    if (hi < 0) { var base = addKey ? sel.slice() : []; sel = base.slice(); drag = { kind: 'marquee', x0: t.x, y0: t.y, x1: t.x, y1: t.y, base: base }; refreshSide(); draw(); return; }
+    var grp = groupOf(hi);
+    if (addKey) { var inAll = grp.every(function (k) { return sel.indexOf(k) >= 0; }); grp.forEach(function (k) { var at = sel.indexOf(k); if (inAll) { if (at >= 0) sel.splice(at, 1); } else if (at < 0) sel.push(k); }); }
+    else if (sel.indexOf(hi) < 0) sel = grp;
     pushUndo();
     drag = { kind: 'move', sx: sx, sy: sy, origs: sel.map(function (k) { return cloneJ(d.shapes[k]); }), moved: false };
     refreshSide(); draw(); return;
@@ -415,6 +542,7 @@ cv.addEventListener('pointerdown', function (e) {
   }
 });
 cv.addEventListener('pointermove', function (e) {
+  altDown = e.altKey;
   var p = evPt(e), t = toTile(p.px, p.py), d = design();
   hoverPt = { x: snap(t.x), y: snap(t.y) };
   document.getElementById('hint').textContent = 'x ' + hoverPt.x.toFixed(3) + '  y ' + hoverPt.y.toFixed(3) + '  （1マス＝1。あしもとの したの へん y=' + (d ? d.h : '-') + '）';
@@ -422,6 +550,34 @@ cv.addEventListener('pointermove', function (e) {
   if (drag.kind === 'pan') { view.ox = drag.ox + p.px - drag.px; view.oy = drag.oy + p.py - drag.py; draw(); return; }
   if (!d) return;
   var sx = snap(t.x), sy = snap(t.y);
+  if (drag.kind === 'marquee') {
+    drag.x1 = t.x; drag.y1 = t.y;
+    var mx0 = Math.min(drag.x0, drag.x1), mx1 = Math.max(drag.x0, drag.x1), my0 = Math.min(drag.y0, drag.y1), my1 = Math.max(drag.y0, drag.y1), picked = drag.base.slice();
+    drag.cross = drag.x1 < drag.x0; // みぎから ひだりへ＝ふれた ものも えらぶ／ひだりから みぎへ＝すっぽり かこんだ ものだけ
+    var inside = d.shapes.map(function (s2) {
+      var bb = shapeBox(s2);
+      return drag.cross ? (bb.x <= mx1 && bb.x + bb.w >= mx0 && bb.y <= my1 && bb.y + bb.h >= my0) : (bb.x >= mx0 && bb.x + bb.w <= mx1 && bb.y >= my0 && bb.y + bb.h <= my1);
+    });
+    d.shapes.forEach(function (s2, i) {
+      var grp = groupOf(i), ok = drag.cross ? inside[i] : grp.every(function (k) { return inside[k]; });
+      if (ok) grp.forEach(function (k) { if (picked.indexOf(k) < 0) picked.push(k); });
+    });
+    sel = picked; draw(); return;
+  }
+  if (drag.kind === 'gscale') {
+    var b = drag.box, left = drag.c.indexOf('l') >= 0, top = drag.c.charAt(0) === 't';
+    var ax = left ? b.x + b.w : b.x, ay = top ? b.y + b.h : b.y, mx = left ? b.x : b.x + b.w, my = top ? b.y : b.y + b.h;
+    var fx = Math.abs(mx - ax) < 1e-6 ? 1 : (sx - ax) / (mx - ax), fy = Math.abs(my - ay) < 1e-6 ? 1 : (sy - ay) / (my - ay);
+    fx = Math.max(0.05, fx); fy = Math.max(0.05, fy);
+    if (e.shiftKey) fy = fx;
+    drag.idxs.forEach(function (k, n) {
+      var o = drag.origs[n], s3 = d.shapes[k];
+      if (o.pts) s3.pts = o.pts.map(function (q) { return [r3(ax + (q[0] - ax) * fx), r3(ay + (q[1] - ay) * fy)]; });
+      else if (o.t === 'text') { s3.x = r3(ax + (o.x - ax) * fx); s3.y = r3(ay + (o.y - ay) * fy); s3.size = r3((o.size || 0.2) * Math.sqrt(fx * fy)); }
+      else { s3.x = r3(ax + (o.x - ax) * fx); s3.y = r3(ay + (o.y - ay) * fy); s3.w = r3(o.w * fx); s3.h = r3(o.h * fy); }
+    });
+    draw(); return;
+  }
   if (drag.kind === 'create') {
     var x = Math.min(drag.x0, sx), y = Math.min(drag.y0, sy), w = Math.abs(sx - drag.x0), h = Math.abs(sy - drag.y0);
     drag.preview = { t: tool, x: x, y: y, w: w, h: h, fill: '@accent', stroke: '#14283c', sw: 0.02, r: tool === 'rect' ? 0.03 : 0 };
@@ -452,11 +608,33 @@ cv.addEventListener('pointerup', function () {
   var d = design();
   if (drag && drag.kind === 'create' && drag.preview && drag.preview.w > 0.01 && drag.preview.h > 0.01) {
     pushUndo(); d.shapes.push(drag.preview); sel = [d.shapes.length - 1]; changed();
-  } else if (drag && (drag.kind === 'move' && drag.moved || drag.kind === 'handle')) changed();
+  } else if (drag && (drag.kind === 'move' && drag.moved || drag.kind === 'handle' || drag.kind === 'gscale')) changed();
   else if (drag && drag.kind === 'move' && !drag.moved) undoStack.pop();
+  else if (drag && drag.kind === 'marquee') { drag = null; refreshSide(); }
   drag = null; draw();
 });
-cv.addEventListener('dblclick', function () { if (polyDraft) finishPoly(); });
+cv.addEventListener('dblclick', function (e) {
+  if (polyDraft) { finishPoly(); return; }
+  var d = design(); if (!d || tool !== 'sel' || sel.length !== 1) return;
+  var s = d.shapes[sel[0]]; if (!s || (!s.pts && s.t !== 'rect')) return;
+  var p = evPt(e), t = toTile(p.px, p.py), tol = 9 / view.ts;
+  if (s.pts) {
+    for (var i = 0; i < s.pts.length; i++) if (Math.hypot(s.pts[i][0] - t.x, s.pts[i][1] - t.y) < tol) {
+      if (s.pts.length <= (s.t === 'poly' ? 3 : 2)) return;
+      pushUndo(); s.pts.splice(i, 1); changed(); return;
+    }
+  }
+  var pts = s.pts || [[s.x, s.y], [s.x + s.w, s.y], [s.x + s.w, s.y + s.h], [s.x, s.y + s.h]], closed = s.t !== 'line', best = -1, bd = tol, bp = null;
+  for (var j = 0; j < pts.length - (closed ? 0 : 1); j++) {
+    var a = pts[j], b = pts[(j + 1) % pts.length], vx = b[0] - a[0], vy = b[1] - a[1], L = vx * vx + vy * vy; if (!L) continue;
+    var u = Math.max(0, Math.min(1, ((t.x - a[0]) * vx + (t.y - a[1]) * vy) / L)), qx = a[0] + u * vx, qy = a[1] + u * vy, dd = Math.hypot(t.x - qx, t.y - qy);
+    if (dd < bd) { bd = dd; best = j; bp = [r3(qx), r3(qy)]; }
+  }
+  if (best < 0) return;
+  pushUndo();
+  if (!s.pts) { s.t = 'poly'; s.pts = pts; delete s.x; delete s.y; delete s.w; delete s.h; delete s.r; }
+  s.pts.splice(best + 1, 0, bp); changed();
+});
 cv.addEventListener('wheel', function (e) {
   e.preventDefault();
   var p = evPt(e), t = toTile(p.px, p.py), f = e.deltaY < 0 ? 1.12 : 1 / 1.12;
@@ -484,35 +662,75 @@ document.addEventListener('keydown', function (e) {
   if (e.key === ' ') { spaceDown = true; e.preventDefault(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); doUndo(); return; }
   if ((e.ctrlKey || e.metaKey) && (k === 'y' || (e.shiftKey && k === 'z'))) { e.preventDefault(); doRedo(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'c') { e.preventDefault(); copySel(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'x') { e.preventDefault(); copySel(); deleteSel(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'v') { e.preventDefault(); pasteClip(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'a') { e.preventDefault(); if (d) { sel = d.shapes.map(function (_, i) { return i; }); refreshSide(); draw(); } return; }
+  if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); document.getElementById('exportB').click(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === '0') { e.preventDefault(); fitView(); draw(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); duplicateSel(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'g') { e.preventDefault(); groupSel(!e.shiftKey); return; }
   if (e.key === 'Enter' && polyDraft) { finishPoly(); return; }
   if (e.key === 'Escape') { polyDraft = null; sel = []; setTool('sel'); refreshSide(); draw(); return; }
-  if ((e.key === 'Delete' || e.key === 'Backspace') && d && sel.length) { pushUndo(); d.shapes = d.shapes.filter(function (s, i) { return sel.indexOf(i) < 0; }); sel = []; changed(); return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && d && sel.length) { deleteSel(); return; }
   if (d && sel.length && e.key.indexOf('Arrow') === 0) {
     e.preventDefault(); pushUndo();
-    var st = e.shiftKey ? 0.25 : 1 / 16, dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0;
+    var st = e.altKey ? 1 / 128 : e.shiftKey ? 0.25 : 1 / snapDiv, dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0;
     sel.forEach(function (i) { var s = d.shapes[i]; if (s.pts) s.pts = s.pts.map(function (q) { return [r3(q[0] + dx), r3(q[1] + dy)]; }); else { s.x = r3(s.x + dx); s.y = r3(s.y + dy); } });
     changed(); return;
   }
   if (k === '[' || k === ']') { moveLayer(k === ']' ? 1 : -1); return; }
   var map = { v: 'sel', r: 'rect', e: 'ellipse', p: 'poly', l: 'line', t: 'text', h: 'pan' };
   if (map[k] && !e.ctrlKey && !e.metaKey) setTool(map[k]);
-  if (k === 'g') toggleBtn('snapB');
-  if (e.key === '?') { var hd = document.getElementById('helpDlg'); if (hd.open) hd.close(); else hd.showModal(); }
+  if (k === 'g' && !e.ctrlKey && !e.metaKey) toggleBtn('snapB');
+  if (k === 'f' && !e.ctrlKey && !e.metaKey) flipSel(false);
+  if (k === 'b' && !e.ctrlKey && !e.metaKey && partsFloating) pwin.hidden = !pwin.hidden;
+  else if (k === 'b' && !e.ctrlKey && !e.metaKey) showPane(document.getElementById('paneParts').hidden ? 'parts' : 'kinds');
 });
 document.addEventListener('keyup', function (e) { if (e.key === ' ') spaceDown = false; });
+document.getElementById('snapSel').addEventListener('change', function (e) { snapDiv = +e.target.value; });
+function deleteSel() { var d = design(); if (!d || !sel.length) return; pushUndo(); d.shapes = d.shapes.filter(function (s, i) { return sel.indexOf(i) < 0; }); sel = []; changed(); }
+function copySel() { var d = design(); if (!d || !sel.length) return; clip = sel.slice().sort(function (a, b) { return a - b; }).map(function (i) { return cloneJ(d.shapes[i]); }); pasteN = 0; document.getElementById('hint').textContent = '📋 ' + clip.length + 'こ コピー（Ctrl+V で はりつけ）'; }
+function pasteClip() {
+  var d = design(); if (!d || !clip || !clip.length) return;
+  pushUndo(); pasteN++; var gm = {}, start = d.shapes.length, off = 0.0625 * (pasteN + 1);
+  clip.forEach(function (o) { var c = cloneJ(o); shiftShapes([c], off, off); if (c.g) { gm[c.g] = gm[c.g] || newGid(); c.g = gm[c.g]; } d.shapes.push(c); });
+  sel = clip.map(function (_, i) { return start + i; }); setTool('sel'); changed();
+}
 function doUndo() { if (!undoStack.length) return; redoStack.push(snapshot()); restore(undoStack.pop()); }
 function doRedo() { if (!redoStack.length) return; undoStack.push(snapshot()); restore(redoStack.pop()); }
 function duplicateSel() {
   var d = design(); if (!d || !sel.length) return;
   pushUndo();
-  var added = sel.map(function (i) { var c = cloneJ(d.shapes[i]); if (c.pts) c.pts = c.pts.map(function (q) { return [r3(q[0] + 0.125), r3(q[1] + 0.125)]; }); else { c.x = r3(c.x + 0.125); c.y = r3(c.y + 0.125); } d.shapes.push(c); return d.shapes.length - 1; });
+  var gmap = {};
+  var added = sel.map(function (i) { var c = cloneJ(d.shapes[i]); if (c.g) { gmap[c.g] = gmap[c.g] || newGid(); c.g = gmap[c.g]; } if (c.pts) c.pts = c.pts.map(function (q) { return [r3(q[0] + 0.125), r3(q[1] + 0.125)]; }); else { c.x = r3(c.x + 0.125); c.y = r3(c.y + 0.125); } d.shapes.push(c); return d.shapes.length - 1; });
   sel = added; changed();
 }
+function reorderShapes(flags) { // flags: shapes と おなじ ながさの 0/1。まとめて ならべなおした あとの えらびを きめる
+  var d = design(); sel = []; flags.forEach(function (f, i) { if (f) sel.push(i); }); changed();
+}
 function moveLayer(dir) {
-  var d = design(); if (!d || sel.length !== 1) return;
-  var i = sel[0], j = i + dir; if (j < 0 || j >= d.shapes.length) return;
-  pushUndo(); var tmp = d.shapes[i]; d.shapes[i] = d.shapes[j]; d.shapes[j] = tmp; sel = [j]; changed();
+  var d = design(); if (!d || !sel.length) return;
+  var n = d.shapes.length, fl = d.shapes.map(function (_, i) { return sel.indexOf(i) >= 0 ? 1 : 0; }), sh = d.shapes.slice(), moved = false, i;
+  if (dir > 0) { for (i = n - 2; i >= 0; i--) if (fl[i] && !fl[i + 1]) { var t1 = sh[i]; sh[i] = sh[i + 1]; sh[i + 1] = t1; fl[i] = 0; fl[i + 1] = 1; moved = true; } }
+  else { for (i = 1; i < n; i++) if (fl[i] && !fl[i - 1]) { var t2 = sh[i]; sh[i] = sh[i - 1]; sh[i - 1] = t2; fl[i] = 0; fl[i - 1] = 1; moved = true; } }
+  if (!moved) return;
+  pushUndo(); d.shapes = sh; reorderShapes(fl);
+}
+function layerEnd(front) {
+  var d = design(); if (!d || !sel.length) return;
+  var mv = d.shapes.filter(function (_, i) { return sel.indexOf(i) >= 0; }), rest = d.shapes.filter(function (_, i) { return sel.indexOf(i) < 0; });
+  pushUndo(); d.shapes = front ? rest.concat(mv) : mv.concat(rest);
+  var fl = d.shapes.map(function (_, i) { return front ? (i >= rest.length ? 1 : 0) : (i < mv.length ? 1 : 0); }); reorderShapes(fl);
+}
+// かさなりの リストで ドラッグして ならびかえ（うえの はんぶん＝そのかたちの てまえ）
+function layerDrop(from, target, front) {
+  var d = design(); if (!d) return;
+  var ids = sel.indexOf(from) >= 0 ? sel.slice() : [from]; if (ids.indexOf(target) >= 0) return;
+  var mv = d.shapes.filter(function (_, i) { return ids.indexOf(i) >= 0; }), tg = d.shapes[target];
+  var rest = d.shapes.filter(function (_, i) { return ids.indexOf(i) < 0; }), at = rest.indexOf(tg) + (front ? 1 : 0);
+  pushUndo(); d.shapes = rest.slice(0, at).concat(mv, rest.slice(at));
+  var fl = d.shapes.map(function (_, i) { return i >= at && i < at + mv.length ? 1 : 0; }); reorderShapes(fl);
 }
 function setTool(t) {
   tool = t; if (t !== 'poly' && t !== 'line') polyDraft = null;
@@ -538,7 +756,7 @@ document.getElementById('refFile').addEventListener('change', function (e) {
 document.getElementById('refAlpha').addEventListener('input', function (e) { refAlpha = +e.target.value; draw(); });
 
 /* ---------- よこの パネル ---------- */
-function refreshAll() { refreshKinds(); refreshVariants(); refreshSide(); fitView(); draw(); drawPreviews(); }
+function refreshAll() { refreshKinds(); refreshVariants(); refreshSide(); fitView(); draw(); drawPreviews(); if (!document.getElementById('paneParts').hidden) refreshParts(); }
 function refreshKinds() {
   var el = document.getElementById('kindList'); el.innerHTML = '';
   KINDS.forEach(function (k) {
@@ -566,7 +784,18 @@ function refreshVariants() {
   if (d) { var oi = sizesFor(cur.kind).findIndex(function (s) { return s[0] === d.w && s[1] === d.h; }); os.value = Math.max(0, oi); cur.orient = Math.max(0, oi); }
   else os.value = cur.orient;
   document.getElementById('varOn').checked = !d || d.on !== false;
+  var vn = document.getElementById('varName'); vn.value = d ? (d.name || '') : ''; vn.disabled = !d;
+  var okN = d ? variants().filter(function (v) { return v.on !== false && v.w === d.w && v.h === d.h; }).length : 0;
+  document.getElementById('varInfo').textContent = d ? ('この むき（' + d.w + '×' + d.h + '）で つかう デザイン ' + okN + 'こ。たてた ときの v で えらばれる（1こ あたり 1/' + Math.max(1, okN) + '）。') : '';
 }
+document.getElementById('varName').addEventListener('change', function (e) { var d = design(); if (!d) return; pushUndo(); d.name = e.target.value; persist(); refreshVariants(); });
+document.getElementById('sampleB').addEventListener('click', function () {
+  var S = window.DENSHA_SAMPLES && window.DENSHA_SAMPLES.buildings && window.DENSHA_SAMPLES.buildings[cur.kind];
+  if (!S || !S.length) { alert('この しゅるいの おてほんは まだ ない'); return; }
+  var have = variants().map(function (v) { return v.name; }), add = S.filter(function (d) { return have.indexOf(d.name) < 0; });
+  if (!add.length) { alert('おてほんは ぜんぶ いれてある'); return; }
+  pushUndo(); add.forEach(function (d) { variants().push(cloneJ(d)); }); cur.vi = variants().length - add.length; sel = []; changed(); refreshAll();
+});
 document.getElementById('addVarB').addEventListener('click', function () { pushUndo(); variants().push(newDesign()); cur.vi = variants().length - 1; sel = []; changed(); refreshAll(); });
 document.getElementById('dupVarB').addEventListener('click', function () { var d = design(); if (!d) return; pushUndo(); var c = cloneJ(d); c.name = (d.name || '') + ' コピー'; variants().push(c); cur.vi = variants().length - 1; changed(); refreshAll(); });
 document.getElementById('delVarB').addEventListener('click', function () { var d = design(); if (!d || !confirm('この デザインを けす？')) return; pushUndo(); variants().splice(cur.vi, 1); cur.vi = Math.max(0, cur.vi - 1); sel = []; changed(); refreshAll(); });
@@ -597,6 +826,8 @@ function numField(label, val, step, onSet) {
 }
 function refreshSide() {
   var d = design(), pe = document.getElementById('props'); pe.innerHTML = '';
+  ['flipXB', 'flipYB', 'ungroupB', 'arrayB', 'savePartB', 'remapB', 'frontB', 'backB'].forEach(function (id) { document.getElementById(id).disabled = !sel.length; });
+  document.getElementById('groupB').disabled = sel.length < 2;
   if (!d || sel.length !== 1) { pe.innerHTML = '<p class="muted">' + (sel.length > 1 ? sel.length + 'こ えらんでいる（やじるしで うごかせる・Ctrl+Dで ふくせい・Deleteで けす）' : 'かたちを えらぶと ここで かえられる') + '</p>'; }
   else {
     var s = d.shapes[sel[0]];
@@ -616,6 +847,18 @@ function refreshSide() {
     }
     if (s.pts) { var pp = document.createElement('p'); pp.className = 'muted'; pp.textContent = 'てん ' + s.pts.length + 'こ（□を ドラッグで うごかす）'; pe.appendChild(pp); }
     if (s.t !== 'line') pe.appendChild(colorField('ぬり', s.fill, function (v) { set('fill', v); }));
+    if (s.t !== 'line' && s.t !== 'text') {
+      var PN = [['', 'なし'], ['hline', 'よこせん'], ['stripe', 'しましま'], ['board', 'いたばり'], ['brick', 'れんが'], ['stone', 'いし'], ['tile', 'タイル'], ['check', 'チェック'], ['dot', 'てんてん'], ['scale', 'うろこ']];
+      var pl = document.createElement('label'); pl.innerHTML = '<span>もよう</span>'; var ps = document.createElement('select');
+      PN.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; ps.appendChild(op); });
+      ps.value = s.pat ? s.pat.k : '';
+      ps.addEventListener('change', function () { pushUndo(); if (!ps.value) delete s.pat; else s.pat = { k: ps.value, c: (s.pat && s.pat.c) || '#00000040'.slice(0, 7), s: (s.pat && s.pat.s) || 0.1 }; changed(); refreshSide(); });
+      pl.appendChild(ps); pe.appendChild(pl);
+      if (s.pat) {
+        pe.appendChild(colorField('もようの いろ', s.pat.c, function (v) { pushUndo(); s.pat.c = v || '#000000'; changed(); }));
+        pe.appendChild(numField('もようの おおきさ', s.pat.s || 0.1, 0.01, function (v) { pushUndo(); s.pat.s = v || 0.1; changed(); }));
+      }
+    }
     pe.appendChild(colorField('ふち', s.stroke, function (v) { set('stroke', v); }));
     pe.appendChild(numField('ふちの はば', s.sw || 0, 0.005, function (v) { set('sw', v); }));
     pe.appendChild(numField('こさ 0〜1', s.a === undefined ? 1 : s.a, 0.05, function (v) { set('a', v === 1 ? undefined : v); }));
@@ -643,14 +886,41 @@ function refreshSide() {
   }
   // かさなり
   var le = document.getElementById('layerList'); le.innerHTML = '';
-  if (d) for (var i = d.shapes.length - 1; i >= 0; i--) (function (i) {
+  var ICON = { rect: '▭', ellipse: '◯', poly: '⬠', line: '╱', text: 'あ' };
+  function dragRow(it, from, target) {
+    it.draggable = true; it.title = 'ドラッグで かさなりを ならびかえ';
+    it.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', 'layer:' + from); e.dataTransfer.effectAllowed = 'move'; });
+    it.addEventListener('dragover', function (e) { e.preventDefault(); });
+    it.addEventListener('drop', function (e) { e.preventDefault(); var tdat = e.dataTransfer.getData('text/plain'); if (tdat.indexOf('layer:') !== 0) return; layerDrop(+tdat.slice(6), target, e.offsetY < it.clientHeight / 2); });
+  }
+  function shapeRow(i, indent) {
     var s = d.shapes[i], it = document.createElement('div');
-    it.className = 'it' + (sel.indexOf(i) >= 0 ? ' cur' : '');
+    it.className = 'it' + (sel.indexOf(i) >= 0 ? ' cur' : ''); if (indent) it.style.marginLeft = '16px';
     var col = s.fill ? designSlotColor(s.fill, d.slots, previewSeed) : (s.stroke || '#000');
-    it.innerHTML = '<span class="sw" style="background:' + col + '"></span><span>' + ({ rect: '▭', ellipse: '◯', poly: '⬠', line: '╱', text: 'あ' }[s.t]) + ' ' + (s.t === 'text' ? s.text : (s.fill || s.stroke || '')) + (s.lit ? ' 💡' : '') + '</span><span class="n">' + i + '</span>';
-    it.addEventListener('click', function (e) { if (e.shiftKey) { var at = sel.indexOf(i); if (at >= 0) sel.splice(at, 1); else sel.push(i); } else sel = [i]; refreshSide(); draw(); });
-    le.appendChild(it);
-  })(i);
+    it.innerHTML = '<span class="sw" style="background:' + col + '"></span><span>' + ICON[s.t] + ' ' + (s.t === 'text' ? s.text : (s.fill || s.stroke || '')) + (s.lit ? ' 💡' : '') + '</span><span class="n">' + i + '</span>';
+    dragRow(it, i, i);
+    it.addEventListener('click', function (e) { if (e.shiftKey || e.ctrlKey || e.metaKey) { var at = sel.indexOf(i); if (at >= 0) sel.splice(at, 1); else sel.push(i); } else sel = [i]; refreshSide(); draw(); });
+    return it;
+  }
+  var seenG = {};
+  if (d) for (var i = d.shapes.length - 1; i >= 0; i--) {
+    var sg = d.shapes[i].g;
+    if (!sg) { le.appendChild(shapeRow(i, false)); continue; }
+    if (seenG[sg]) continue; seenG[sg] = 1;
+    (function (gid) {
+      var mem = []; d.shapes.forEach(function (q, k) { if (q.g === gid) mem.push(k); });
+      var top = mem[mem.length - 1], open = !!gOpen[gid], hd = document.createElement('div'), all = mem.every(function (k) { return sel.indexOf(k) >= 0; });
+      hd.className = 'it grp' + (all ? ' cur' : '');
+      var f = d.shapes[top], col = f.fill ? designSlotColor(f.fill, d.slots, previewSeed) : (f.stroke || '#000');
+      hd.innerHTML = '<span class="tw">' + (open ? '▼' : '▶') + '</span><span class="sw" style="background:' + col + '"></span><span>🔗 グループ（' + mem.length + 'こ）</span><span class="n">' + top + '</span>';
+      hd.querySelector('.tw').addEventListener('click', function (e) { e.stopPropagation(); gOpen[gid] = !open; refreshSide(); });
+      dragRow(hd, top, top);
+      hd.addEventListener('dragstart', function () { sel = mem.slice(); });
+      hd.addEventListener('click', function (e) { if (e.shiftKey || e.ctrlKey || e.metaKey) { mem.forEach(function (k) { var at = sel.indexOf(k); if (all) { if (at >= 0) sel.splice(at, 1); } else if (at < 0) sel.push(k); }); } else sel = mem.slice(); refreshSide(); draw(); });
+      le.appendChild(hd);
+      if (open) for (var m = mem.length - 1; m >= 0; m--) le.appendChild(shapeRow(mem[m], true));
+    })(sg);
+  }
 }
 
 /* ---------- プレビュー（ゲームと おなじ おおきさ） ---------- */
@@ -707,22 +977,360 @@ document.getElementById('loadJsB').addEventListener('click', function () {
   if (!confirm('いま つくっている デザインを designs.js の なかみで おきかえる？（もどす で もどせる）')) return;
   pushUndo(); store = cloneJ(window.DENSHA_DESIGNS); cur.vi = 0; sel = []; persist(); refreshAll();
 });
-var helpDlg = document.getElementById('helpDlg');
-document.getElementById('helpB').addEventListener('click', function () { helpDlg.showModal(); });
-document.getElementById('helpCloseB').addEventListener('click', function () { helpDlg.close(); });
-// はじめて ひらいた とき だけ、じどうで つかいかたを みせる
-try { if (!localStorage.getItem('densha-designer-help-v1')) { localStorage.setItem('densha-designer-help-v1', '1'); setTimeout(function () { helpDlg.showModal(); }, 300); } } catch (e) {}
 var dlg = document.getElementById('textDlg');
 document.getElementById('textB').addEventListener('click', function () { document.getElementById('textArea').value = exportText(); dlg.showModal(); });
 document.getElementById('textCloseB').addEventListener('click', function () { dlg.close(); });
 document.getElementById('textCopyB').addEventListener('click', function () { var ta = document.getElementById('textArea'); ta.select(); try { navigator.clipboard.writeText(ta.value); } catch (e) { document.execCommand('copy'); } });
 document.getElementById('textLoadB').addEventListener('click', function () { try { importText(document.getElementById('textArea').value); dlg.close(); } catch (e) { alert('よみこめなかった： ' + e.message); } });
 
+/* ---------- ぶひん（コピーほうしき： おくと ふつうの かたち（グループ）が はいる。あとで ぶひんを かえても、もう たてた ものは かわらない） ---------- */
+var PARTS_KEY = 'densha-designer-parts-v1';
+var CATS = ['まど', 'ドア', 'やね', 'かべ', 'フェンス', 'とう・えんとつ', 'かんばん・ひさし', 'かざり'];
+var userParts = [], partCat = 'ぜんぶ', gidN = 0, PRESETS = null;
+function newGid() { return 'g' + Date.now().toString(36) + (gidN++).toString(36); }
+function shiftShapes(arr, dx, dy) {
+  arr.forEach(function (s) { if (s.pts) s.pts = s.pts.map(function (q) { return [r3(q[0] + dx), r3(q[1] + dy)]; }); else { s.x = r3(s.x + dx); s.y = r3(s.y + dy); } });
+  return arr;
+}
+// ぶひんは ひだりうえが (0,0) になるように そろえる
+function normalizeShapes(sh) {
+  var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  sh.forEach(function (s) { var b = shapeBox(s); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); });
+  shiftShapes(sh, -x0, -y0);
+  return { shapes: sh, w: r3(x1 - x0), h: r3(y1 - y0) };
+}
+/* --- プリセットを つくる ための みじかい かきかた --- */
+var K = '#14283c', GL = '#8fd0f5', WD = '#8a5a33', GY = '#b8bec4';
+function mk(s, o) {
+  if (o) for (var k in o) s[k] = o[k];
+  if (s.stroke === 0 || s.stroke === null) { delete s.stroke; delete s.sw; }
+  if (!s.fill) delete s.fill;
+  if (!s.r) delete s.r;
+  return s;
+}
+function rr(x, y, w, h, fill, r, o) { return mk({ t: 'rect', x: x, y: y, w: w, h: h, r: r || 0, fill: fill, stroke: K, sw: 0.02 }, o); }
+function el(x, y, w, h, fill, o) { return mk({ t: 'ellipse', x: x, y: y, w: w, h: h, fill: fill, stroke: K, sw: 0.02 }, o); }
+function po(pts, fill, o) { return mk({ t: 'poly', pts: pts, fill: fill, stroke: K, sw: 0.02 }, o); }
+function ln(pts, col, sw, o) { return mk({ t: 'line', pts: pts, stroke: col || K, sw: sw || 0.02 }, o); }
+function tx(x, y, text, size, fill, o) { return mk({ t: 'text', x: x, y: y, text: text, size: size, fill: fill || K }, o); }
+function cc() { return Array.prototype.concat.apply([], arguments); }
+function win(w, h, x, y) { x = x || 0; y = y || 0; return [rr(x, y, w, h, '#ffffff', 0.02), rr(x + 0.02, y + 0.02, w - 0.04, h - 0.04, GL, 0.01, { lit: true, stroke: 0 })]; }
+function archPts(x, y, w, h) { // うえが まるい かたち
+  var r = w / 2, p = [[x, y + h], [x, y + r]];
+  for (var i = 1; i < 8; i++) { var a = Math.PI * (1 - i / 8); p.push([r3(x + r + Math.cos(a) * r), r3(y + r - Math.sin(a) * r)]); }
+  p.push([x + w, y + r], [x + w, y + h]); return p;
+}
+function domePts(cx, cy, rx, ry) {
+  var p = [[cx - rx, cy]];
+  for (var i = 1; i < 12; i++) { var a = Math.PI * (1 - i / 12); p.push([r3(cx + Math.cos(a) * rx), r3(cy - Math.sin(a) * ry)]); }
+  p.push([cx + rx, cy]); return p;
+}
+function knob(x, y) { return el(x, y, 0.025, 0.025, '#ffd23f', { stroke: 0 }); }
+function buildPresets() {
+  var L = [];
+  function add(cat, name, shapes) { L.push({ cat: cat, name: name, shapes: shapes }); }
+  /* ---- まど ---- */
+  add('まど', 'ふつう', win(0.2, 0.18));
+  add('まど', 'こまど', win(0.12, 0.12));
+  add('まど', 'よこ ながい', win(0.38, 0.16));
+  add('まど', 'たて ながい', win(0.14, 0.3));
+  add('まど', 'まる', [el(0, 0, 0.2, 0.2, '#ffffff'), el(0.022, 0.022, 0.156, 0.156, GL, { lit: true, stroke: 0 })]);
+  add('まど', 'アーチ', [po(archPts(0, 0, 0.18, 0.28), '#ffffff'), po(archPts(0.02, 0.02, 0.14, 0.25), GL, { lit: true, stroke: 0 })]);
+  add('まど', 'さんかく', [po([[0, 0.2], [0.1, 0], [0.2, 0.2]], '#ffffff'), po([[0.035, 0.18], [0.1, 0.05], [0.165, 0.18]], GL, { lit: true, stroke: 0 })]);
+  add('まど', 'よんぶんかつ', cc(win(0.22, 0.2), [ln([[0.11, 0.02], [0.11, 0.18]], '#ffffff', 0.016), ln([[0.02, 0.1], [0.2, 0.1]], '#ffffff', 0.016)]));
+  add('まど', 'カーテン', cc(win(0.22, 0.2), [rr(0.02, 0.02, 0.05, 0.16, '@accent', 0.01, { stroke: 0 }), rr(0.15, 0.02, 0.05, 0.16, '@accent', 0.01, { stroke: 0 })]));
+  add('まど', 'よろいど', cc([rr(0, 0, 0.07, 0.2, WD, 0.01)], win(0.2, 0.2, 0.08, 0), [rr(0.29, 0, 0.07, 0.2, WD, 0.01)]));
+  add('まど', 'はなばこ', cc(win(0.22, 0.2), [rr(0, 0.21, 0.22, 0.05, WD, 0.01), el(0.03, 0.17, 0.05, 0.05, '#ef476f', { stroke: 0 }), el(0.085, 0.16, 0.05, 0.05, '#ffd23f', { stroke: 0 }), el(0.14, 0.17, 0.05, 0.05, '#ef476f', { stroke: 0 })]));
+  add('まど', 'みっつ ならび', cc(win(0.14, 0.18), win(0.14, 0.18, 0.17, 0), win(0.14, 0.18, 0.34, 0)));
+  add('まど', 'おおまど', [rr(0, 0, 0.56, 0.3, '#ffffff', 0.02), rr(0.02, 0.02, 0.52, 0.26, GL, 0.01, { lit: true, stroke: 0 }), ln([[0.12, 0.26], [0.2, 0.04]], '#ffffff', 0.02, { a: 0.5 }), ln([[0.24, 0.26], [0.32, 0.04]], '#ffffff', 0.02, { a: 0.5 })]);
+  /* ---- ドア ---- */
+  add('ドア', 'ふつう', [rr(0, 0, 0.16, 0.34, WD, 0.02), knob(0.115, 0.17)]);
+  add('ドア', 'りょうびらき', [rr(0, 0, 0.32, 0.34, WD, 0.02), ln([[0.16, 0], [0.16, 0.34]], K, 0.02), knob(0.12, 0.17), knob(0.185, 0.17)]);
+  add('ドア', 'アーチ', [po(archPts(0, 0, 0.2, 0.36), WD), knob(0.14, 0.2)]);
+  add('ドア', 'ガラス', [rr(0, 0, 0.26, 0.34, '#ffffff', 0.02), rr(0.02, 0.02, 0.22, 0.3, GL, 0.01, { lit: true, stroke: 0 }), ln([[0.13, 0.02], [0.13, 0.32]], '#ffffff', 0.016)]);
+  add('ドア', 'じどうドア', [rr(0, 0, 0.4, 0.34, '#cfd8df', 0.02), rr(0.02, 0.02, 0.17, 0.3, GL, 0.01, { lit: true, stroke: 0 }), rr(0.21, 0.02, 0.17, 0.3, GL, 0.01, { lit: true, stroke: 0 })]);
+  add('ドア', 'いろちがい', [rr(0, 0, 0.16, 0.34, '@accent', 0.02), knob(0.115, 0.17)]);
+  add('ドア', 'まどつき', [rr(0, 0, 0.18, 0.36, WD, 0.02), rr(0.04, 0.04, 0.1, 0.12, GL, 0.01, { lit: true }), knob(0.13, 0.22)]);
+  add('ドア', 'ひさしつき', [rr(0, 0.4, 0.24, 0.04, GY, 0.01), rr(0.04, 0.1, 0.16, 0.3, WD, 0.02), po([[0, 0.1], [0.12, 0], [0.24, 0.1]], '@roof'), knob(0.155, 0.26)]);
+  (function () { var s = [rr(0, 0, 0.42, 0.3, GY, 0.01)]; for (var y = 0.05; y < 0.3; y += 0.05) s.push(ln([[0.01, y], [0.41, y]], '#8a9097', 0.01)); add('ドア', 'シャッター', s); })();
+  add('ドア', 'かいだん', [rr(0, 0.08, 0.3, 0.04, GY, 0.01), rr(0, 0.04, 0.3, 0.04, '#cfd8df', 0.01), rr(0, 0, 0.3, 0.04, GY, 0.01)]);
+  /* ---- やね ---- */
+  add('やね', 'さんかく', [po([[0.02, 0.4], [0.45, 0], [0.88, 0.4]], '@roof'), rr(0, 0.38, 0.9, 0.05, '@roof', 0.01)]);
+  add('やね', 'ひらたい', [rr(0, 0.08, 0.9, 0.2, '@roof', 0.04), rr(0, 0, 0.9, 0.1, '#ffffff', 0.02)]);
+  add('やね', 'ふたつおり', [po([[0, 0.4], [0.18, 0.08], [0.72, 0.08], [0.9, 0.4]], '@roof'), ln([[0.18, 0.08], [0.72, 0.08]], K, 0.02)]);
+  add('やね', 'ドーム', [po(domePts(0.3, 0.3, 0.3, 0.3), '@roof'), rr(0, 0.3, 0.6, 0.05, '#ffffff', 0.01)]);
+  (function () { var s = [rr(0, 0, 0.9, 0.4, '@roof', 0.02)]; for (var y = 0.1; y < 0.4; y += 0.1) s.push(ln([[0.01, y], [0.89, y]], K, 0.01, { a: 0.5 })); add('やね', 'かわら', s); })();
+  add('やね', 'とんがり', [po([[0, 0.5], [0.2, 0], [0.4, 0.5]], '@roof'), rr(-0.02, 0.48, 0.44, 0.04, '@roof', 0.01)]);
+  add('やね', 'マンサード', [po([[0, 0.4], [0.08, 0.12], [0.2, 0], [0.7, 0], [0.82, 0.12], [0.9, 0.4]], '@roof')]);
+  add('やね', 'かたながれ', [po([[0, 0.3], [0.9, 0], [0.9, 0.3]], '@roof')]);
+  (function () { var s = [rr(0, 0.12, 0.9, 0.06, '#cfd8df', 0.01)]; for (var i = 0; i < 4; i++) { var x = 0.04 + i * 0.21; s.push(po([[x, 0.12], [x + 0.05, 0], [x + 0.19, 0], [x + 0.14, 0.12]], '#2b4c9b')); } add('やね', 'ソーラー', s); })();
+  add('やね', 'おくじょう すいそう', [rr(0, 0.2, 0.9, 0.06, '#cfd8df', 0.01), rr(0.55, 0.04, 0.2, 0.16, WD, 0.03), po([[0.53, 0.04], [0.65, -0.04], [0.77, 0.04]], '#6b3f1f')]);
+  add('やね', 'さんかく うらつき', [po([[0, 0.5], [0.5, 0], [1, 0.5]], '@roof'), po([[0.12, 0.5], [0.5, 0.18], [0.88, 0.5]], '#f9d0d0', { stroke: 0 }), rr(0.47, -0.01, 0.06, 0.2, '@roof', 0.02, { sw: 0.005 })]);
+  add('やね', 'まるやね ひろい', [po(domePts(0.44, 0.23, 0.44, 0.23), '@roof'), rr(0, 0.23, 0.88, 0.04, '#ffffff', 0.01)]);
+  /* ---- かべ ---- */
+  add('かべ', 'むじ', [rr(0, 0, 0.6, 0.5, '@wall', 0.01)]);
+  (function () { var s = [rr(0, 0, 0.6, 0.5, '#c25b3f', 0.01)]; for (var r = 0; r < 5; r++) { if (r) s.push(ln([[0, r * 0.1], [0.6, r * 0.1]], '#8f3b25', 0.012)); for (var x = (r % 2 ? 0.075 : 0.15); x < 0.6; x += 0.15) s.push(ln([[x, r * 0.1], [x, r * 0.1 + 0.1]], '#8f3b25', 0.012)); } add('かべ', 'れんが', s); })();
+  (function () { var s = [rr(0, 0, 0.6, 0.5, '@wall', 0.01)]; for (var y = 0.1; y < 0.5; y += 0.1) s.push(ln([[0, y], [0.6, y]], K, 0.01, { a: 0.4 })); add('かべ', 'いたばり', s); })();
+  (function () { var s = [rr(0, 0, 0.6, 0.5, '#f1ece4', 0.01)]; for (var x = 0.1; x < 0.6; x += 0.1) s.push(ln([[x, 0], [x, 0.5]], '#c9c2b6', 0.01)); for (var y = 0.1; y < 0.5; y += 0.1) s.push(ln([[0, y], [0.6, y]], '#c9c2b6', 0.01)); add('かべ', 'タイル', s); })();
+  (function () { var s = [rr(0, 0, 0.6, 0.5, '#6fb8e8', 0.01, { lit: true })]; for (var x = 0.15; x < 0.6; x += 0.15) s.push(ln([[x, 0], [x, 0.5]], '#ffffff', 0.014)); for (var y = 0.125; y < 0.5; y += 0.125) s.push(ln([[0, y], [0.6, y]], '#ffffff', 0.014)); s.push(ln([[0.06, 0.45], [0.3, 0.05]], '#ffffff', 0.03, { a: 0.35 })); add('かべ', 'ガラスばり', s); })();
+  (function () { var s = [], rows = [[0.2, 0.25, 0.15], [0.3, 0.2, 0.1], [0.15, 0.25, 0.2]]; rows.forEach(function (row, r) { var x = 0; row.forEach(function (w) { s.push(rr(x, r * 0.17, w, 0.17, '#c9ced3', 0.01, { stroke: '#8a9097', sw: 0.015 })); x += w; }); }); add('かべ', 'いし', s); })();
+  add('かべ', 'どだいつき', [rr(0, 0, 0.6, 0.32, '@wall', 0.01), rr(0, 0.3, 0.6, 0.2, '#9aa1a7', 0.01)]);
+  (function () { var s = [rr(0, 0, 0.6, 0.5, WD, 0.01)]; for (var x = 0.1; x < 0.6; x += 0.1) s.push(ln([[x, 0], [x, 0.5]], '#5c3a1e', 0.012)); add('かべ', 'もくざい', s); })();
+  add('かべ', 'ちゅうおう しろ（はしらつき）', [rr(0, 0.085, 0.85, 0.6, '#f4f0e8', 0.01), rr(-0.01, 0, 0.87, 0.11, '#d8d2c8', 0.01), rr(0, 0.085, 0.052, 0.6, '#e3ddd2', 0.01), rr(0.8, 0.085, 0.052, 0.6, '#e3ddd2', 0.01)]);
+  /* ---- フェンス ---- */
+  (function () { var s = [rr(0, 0.06, 0.8, 0.025, '#e8e1d6', 0.005), rr(0, 0.15, 0.8, 0.025, '#e8e1d6', 0.005)]; for (var i = 0; i < 8; i++) s.push(po([[i * 0.1 + 0.005, 0.22], [i * 0.1 + 0.005, 0.06], [i * 0.1 + 0.03, 0], [i * 0.1 + 0.055, 0.06], [i * 0.1 + 0.055, 0.22]], '#ffffff', { sw: 0.012 })); add('フェンス', 'いた', s); })();
+  (function () { var a = [], b = []; for (var i = 0; i <= 8; i++) { a.push([i * 0.1, i % 2 ? 0.2 : 0]); b.push([i * 0.1, i % 2 ? 0 : 0.2]); } add('フェンス', 'あみ', [ln(a, '#8a9097', 0.012), ln(b, '#8a9097', 0.012), rr(0, 0, 0.025, 0.24, '#5c6670', 0.005), rr(0.4, 0, 0.025, 0.24, '#5c6670', 0.005), rr(0.775, 0, 0.025, 0.24, '#5c6670', 0.005), ln([[0, 0], [0.8, 0]], '#5c6670', 0.02)]); })();
+  (function () { var s = [rr(0, 0.07, 0.8, 0.02, '#33404d', 0.005), rr(0, 0.17, 0.8, 0.02, '#33404d', 0.005)]; for (var i = 0; i < 9; i++) { var x = i * 0.1; s.push(rr(x, 0.03, 0.016, 0.19, '#33404d', 0.004, { stroke: 0 })); s.push(po([[x - 0.006, 0.03], [x + 0.008, 0], [x + 0.022, 0.03]], '#33404d', { stroke: 0 })); } add('フェンス', 'てつ', s); })();
+  (function () { var s = [rr(0, 0.06, 0.8, 0.16, '#3fa34d', 0.07)]; for (var i = 0; i < 5; i++) s.push(el(0.02 + i * 0.14, 0, 0.14, 0.12, '#4cb85a', { stroke: 0 })); add('フェンス', 'いけがき', s); })();
+  (function () { var s = [rr(0, 0, 0.8, 0.22, '#c25b3f', 0.01), rr(-0.01, -0.03, 0.82, 0.04, '#d8d2c8', 0.01)]; for (var r = 1; r < 3; r++) s.push(ln([[0, r * 0.073], [0.8, r * 0.073]], '#8f3b25', 0.01)); for (var x = 0.1; x < 0.8; x += 0.2) { s.push(ln([[x, 0], [x, 0.073]], '#8f3b25', 0.01)); s.push(ln([[x + 0.1, 0.073], [x + 0.1, 0.146]], '#8f3b25', 0.01)); s.push(ln([[x, 0.146], [x, 0.22]], '#8f3b25', 0.01)); } add('フェンス', 'れんがべい', s); })();
+  add('フェンス', 'しろい へい', [rr(0, 0, 0.8, 0.22, '#f4f0e8', 0.01), rr(-0.01, -0.03, 0.82, 0.04, '#d8d2c8', 0.01), rr(0, 0, 0.05, 0.22, '#e3ddd2', 0.01), rr(0.75, 0, 0.05, 0.22, '#e3ddd2', 0.01)]);
+  (function () { var s = [rr(0, 0, 0.8, 0.025, '#cfd8df', 0.005)]; for (var i = 0; i < 10; i++) s.push(rr(0.02 + i * 0.08, 0.025, 0.015, 0.15, '#cfd8df', 0.004, { stroke: 0 })); s.push(rr(0, 0.17, 0.8, 0.025, '#cfd8df', 0.005)); add('フェンス', 'てすり', s); })();
+  (function () { var s = [rr(0.06, 0.06, 0.38, 0.02, '#33404d', 0.005), rr(0.06, 0.2, 0.38, 0.02, '#33404d', 0.005)]; for (var i = 0; i < 5; i++) s.push(rr(0.1 + i * 0.07, 0.08, 0.015, 0.14, '#33404d', 0.004, { stroke: 0 })); s.push(rr(0, 0.02, 0.06, 0.3, '#d8d2c8', 0.01), rr(0.44, 0.02, 0.06, 0.3, '#d8d2c8', 0.01), rr(-0.01, 0, 0.08, 0.04, '#b8b2a8', 0.01), rr(0.43, 0, 0.08, 0.04, '#b8b2a8', 0.01)); add('フェンス', 'もん', s); })();
+  /* ---- とう・えんとつ ---- */
+  add('とう・えんとつ', 'えんとつ', [rr(0, 0.08, 0.1, 0.35, '#c25b3f', 0.005), rr(-0.01, 0, 0.12, 0.08, '#8f3b25', 0.01)]);
+  add('とう・えんとつ', 'けむりつき', [rr(0, 0.3, 0.1, 0.35, '#c25b3f', 0.005), rr(-0.01, 0.22, 0.12, 0.08, '#8f3b25', 0.01), el(0.0, 0.1, 0.1, 0.1, '#ffffff', { a: 0.85, stroke: 0 }), el(0.05, 0, 0.13, 0.12, '#ffffff', { a: 0.7, stroke: 0 }), el(-0.04, -0.1, 0.14, 0.1, '#ffffff', { a: 0.55, stroke: 0 })]);
+  add('とう・えんとつ', 'アンテナ', [ln([[0.1, 0], [0.1, 0.36]], '#5c6670', 0.02), ln([[0, 0.06], [0.2, 0.06]], '#5c6670', 0.015), ln([[0.02, 0.13], [0.18, 0.13]], '#5c6670', 0.015), ln([[0.04, 0.2], [0.16, 0.2]], '#5c6670', 0.015)]);
+  add('とう・えんとつ', 'とけい', [el(0, 0, 0.2, 0.2, '#ffffff'), ln([[0.1, 0.1], [0.1, 0.04]], K, 0.02), ln([[0.1, 0.1], [0.15, 0.1]], K, 0.02)]);
+  add('とう・えんとつ', 'はた', [ln([[0, 0], [0, 0.4]], '#8a9097', 0.02), po([[0.01, 0.01], [0.2, 0.06], [0.01, 0.12]], '#ef476f')]);
+  add('とう・えんとつ', 'すいそう', [ln([[0.02, 0.18], [0.02, 0.3]], WD, 0.02), ln([[0.18, 0.18], [0.18, 0.3]], WD, 0.02), po([[-0.01, 0.06], [0.1, -0.02], [0.21, 0.06]], '#6b3f1f'), rr(0, 0.06, 0.2, 0.13, WD, 0.03)]);
+  /* ---- かんばん・ひさし ---- */
+  (function () { var s = []; for (var i = 0; i < 6; i++) s.push(rr(i * 0.1, 0, 0.1, 0.1, i % 2 ? '#ffffff' : '@accent', 0, { stroke: 0 })); for (var j = 0; j < 6; j++) s.push(el(j * 0.1, 0.05, 0.1, 0.1, j % 2 ? '#ffffff' : '@accent')); s.push(ln([[0, 0], [0.6, 0]], K, 0.02)); add('かんばん・ひさし', 'しましま ひさし', s); })();
+  add('かんばん・ひさし', 'ひさし', [po([[0.04, 0], [0.56, 0], [0.62, 0.14], [-0.02, 0.14]], '@roof'), rr(-0.02, 0.14, 0.64, 0.025, K, 0.005)]);
+  add('かんばん・ひさし', 'かんばん よこ', [rr(0, 0, 0.5, 0.14, '#ffffff', 0.02), tx(0.25, 0.07, 'おみせ', 0.09, K)]);
+  add('かんばん・ひさし', 'かんばん たて', [rr(0, 0, 0.12, 0.4, '#ffffff', 0.02), tx(0.06, 0.2, '☕', 0.09, K)]);
+  add('かんばん・ひさし', 'かんばん まる', [el(0, 0, 0.2, 0.2, '@accent'), tx(0.1, 0.1, 'P', 0.12, '#ffffff')]);
+  (function () { var s = [ln([[0, 0], [0.4, 0]], K, 0.02)]; for (var i = 0; i < 3; i++) s.push(rr(0.02 + i * 0.12, 0.01, 0.11, 0.2, '@accent', 0.01)); add('かんばん・ひさし', 'のれん', s); })();
+  add('かんばん・ひさし', 'ネオン', [rr(0, 0, 0.4, 0.13, '#23405a', 0.02), tx(0.2, 0.065, 'OPEN', 0.08, '#ffd23f')]);
+  add('かんばん・ひさし', 'ポスター', [rr(0, 0, 0.12, 0.16, '#ffffff', 0.005), rr(0.015, 0.02, 0.09, 0.06, '@accent', 0.005, { stroke: 0 }), ln([[0.02, 0.1], [0.1, 0.1]], K, 0.01), ln([[0.02, 0.13], [0.08, 0.13]], K, 0.01)]);
+  /* ---- かざり ---- */
+  (function () { var s = [rr(0, 0, 0.45, 0.05, '#cfd8df', 0.01), rr(0, -0.13, 0.45, 0.02, '#cfd8df', 0.005)]; for (var i = 0; i < 6; i++) s.push(rr(0.02 + i * 0.08, -0.11, 0.012, 0.11, '#cfd8df', 0.004, { stroke: 0 })); add('かざり', 'ベランダ', s); })();
+  (function () { var s = [rr(0, 0, 0.45, 0.05, '#cfd8df', 0.01), rr(0, -0.13, 0.45, 0.02, '#cfd8df', 0.005), rr(0.04, -0.09, 0.08, 0.09, '#c25b3f', 0.01), el(0.03, -0.17, 0.1, 0.1, '#3fa34d', { stroke: 0 }), rr(0.3, -0.09, 0.08, 0.09, '#c25b3f', 0.01), el(0.29, -0.17, 0.1, 0.1, '#ef476f', { stroke: 0 })]; for (var i = 0; i < 6; i++) s.push(rr(0.02 + i * 0.08, -0.11, 0.012, 0.11, '#cfd8df', 0.004, { stroke: 0 })); add('かざり', 'ベランダ はな', s); })();
+  add('かざり', 'エアコン', [rr(0, 0, 0.22, 0.12, '#e6e9ed', 0.03), el(0.12, 0.015, 0.09, 0.09, '#cfd8df'), ln([[0.02, 0.04], [0.1, 0.04]], '#8a9097', 0.01), ln([[0.02, 0.08], [0.1, 0.08]], '#8a9097', 0.01)]);
+  add('かざり', 'ゆうびんうけ', [rr(0.04, 0.12, 0.02, 0.12, WD, 0.004), rr(0, 0.02, 0.1, 0.1, '#c1121f', 0.04), rr(0.015, 0.05, 0.07, 0.02, '#ffffff', 0.005, { stroke: 0 })]);
+  (function () { var s = [rr(0, 0.06, 0.5, 0.08, WD, 0.02)]; [0.04, 0.14, 0.24, 0.34, 0.44].forEach(function (x, i) { s.push(ln([[x + 0.015, 0.06], [x + 0.015, 0.02]], '#3fa34d', 0.015), el(x, -0.03, 0.05, 0.05, ['#ef476f', '#ffd23f', '#ff8a3d', '#ffffff', '#c77dff'][i], { stroke: 0 })); }); add('かざり', 'はなだん', s); })();
+  add('かざり', 'うえき', [rr(0.1, 0.18, 0.04, 0.1, WD, 0.01), el(0, 0, 0.24, 0.24, '#3fa34d'), el(0.04, 0.04, 0.08, 0.08, '#6bd07a', { stroke: 0, a: 0.7 })]);
+  add('かざり', 'がいとう', [ln([[0.05, 0.06], [0.05, 0.4]], '#33404d', 0.025), rr(0, 0, 0.1, 0.07, '#33404d', 0.02), rr(0.01, 0.01, 0.08, 0.05, '#ffe9a0', 0.01, { lit: true, stroke: 0 })]);
+  add('かざり', 'ベンチ', [rr(0, 0.08, 0.3, 0.04, WD, 0.01), rr(0, 0, 0.3, 0.05, WD, 0.01), rr(0.02, 0.12, 0.02, 0.08, '#33404d', 0.004), rr(0.26, 0.12, 0.02, 0.08, '#33404d', 0.004)]);
+  add('かざり', 'せんたくもの', [ln([[0, 0], [0.4, 0.02]], '#5c6670', 0.012), rr(0.04, 0.0, 0.08, 0.14, '#ffffff', 0.01), rr(0.16, 0.01, 0.08, 0.1, '@accent', 0.01), rr(0.28, 0.01, 0.08, 0.16, '#8fd0f5', 0.01)]);
+  add('かざり', 'ポスト', [rr(0, 0.04, 0.12, 0.2, '#c1121f', 0.04), po(archPts(0, 0, 0.12, 0.14), '#c1121f'), rr(0.02, 0.1, 0.08, 0.02, '#14283c', 0.005, { stroke: 0 })]);
+  add('かざり', 'かげ（じめん）', [el(0, 0, 1, 0.19, '#000000', { stroke: 0, a: 0.18 })]);
+  (function () { var s = [rr(0, 0.068, 0.374, 0.182, '#3fa34d', 0.07)]; for (var i = 0; i < 5; i++) s.push(el(0.01 + i * 0.065, 0, 0.065, 0.136, '#4cb85a', { stroke: 0 })); add('かざり', 'しげみ', s); })();
+  return L.map(function (q, i) { var n = normalizeShapes(q.shapes); return { id: 'p' + i, cat: q.cat, name: q.name, shapes: n.shapes, w: n.w, h: n.h, preset: true }; });
+}
+function allParts() { if (!PRESETS) PRESETS = buildPresets(); return PRESETS.concat(userParts); }
+// r と fill が入れかわった図形（むかしの おてほんの ふぐあい）を なおす
+function fixSwap(shapes) { (shapes || []).forEach(function (s) { if (typeof s.r === 'string' && typeof s.fill === 'number') { var t = s.r; s.r = s.fill; s.fill = t; } }); }
+function fixPart(p) { fixSwap(p.shapes); if (p.w == null || p.h == null) { var n = normalizeShapes(p.shapes); p.w = n.w; p.h = n.h; } return p; }
+function loadParts() {
+  try { var s = localStorage.getItem(PARTS_KEY); if (s) { userParts = (JSON.parse(s).parts || []).map(fixPart); userParts.forEach(function (p) { p.user = true; }); return; } } catch (e) {}
+  userParts = window.DENSHA_PARTS && window.DENSHA_PARTS.parts ? cloneJ(window.DENSHA_PARTS.parts).map(fixPart) : [];
+  userParts.forEach(function (p) { p.user = true; });
+}
+function partsData() { return { version: 1, parts: userParts.map(function (p) { return { id: p.id, cat: p.cat, name: p.name, w: p.w, h: p.h, shapes: p.shapes }; }) }; }
+function persistParts() { try { localStorage.setItem(PARTS_KEY, JSON.stringify(partsData())); } catch (e) {} }
+
+/* --- ぶひんを おく --- */
+function placePart(p, cx, cy) {
+  var d = design(); if (!d) return;
+  pushUndo();
+  var copy = cloneJ(p.shapes), x0 = snap(cx - p.w / 2), y0 = snap(cy - p.h / 2);
+  shiftShapes(copy, x0, y0);
+  var gid = copy.length > 1 ? newGid() : null, start = d.shapes.length;
+  copy.forEach(function (s) { if (gid) s.g = gid; d.shapes.push(s); });
+  sel = copy.map(function (_, i) { return start + i; });
+  setTool('sel'); changed();
+}
+function refreshParts() {
+  var cats = document.getElementById('partCats'), grid = document.getElementById('partGrid'); cats.innerHTML = ''; grid.innerHTML = '';
+  ['ぜんぶ'].concat(CATS, ['じぶん']).forEach(function (c) {
+    var b = document.createElement('button'); b.textContent = c; if (c === partCat) b.className = 'on';
+    b.addEventListener('click', function () { partCat = c; refreshParts(); }); cats.appendChild(b);
+  });
+  var d = design(), slots = (d && d.slots) || DEFAULT_SLOTS, dpr = window.devicePixelRatio || 1;
+  var list = allParts().filter(function (p) { return partCat === 'ぜんぶ' || (partCat === 'じぶん' ? p.user : p.cat === partCat); });
+  if (!list.length) grid.innerHTML = '<p class="muted" style="grid-column:1/-1">まだ ない。かたちを えらんで「🧩 ぶひんに ほぞん」</p>';
+  list.forEach(function (p) {
+    var card = document.createElement('div'); card.className = 'pcard'; card.draggable = true; card.title = p.name + '（クリック＝まんなかに おく／ドラッグ＝すきな ところへ）';
+    var c = document.createElement('canvas'), W = 100, H = 58; c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px';
+    var gg = c.getContext('2d'); gg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var ts = Math.max(8, Math.min((W - 10) / Math.max(p.w, 0.01), (H - 8) / Math.max(p.h, 0.01), 140));
+    drawDesign(gg, (W - p.w * ts) / 2, (H - p.h * ts) / 2, ts, { w: p.w, h: p.h, shapes: p.shapes, slots: slots }, previewSeed);
+    card.appendChild(c);
+    var sp = document.createElement('span'); sp.textContent = p.name; card.appendChild(sp);
+    if (p.user) {
+      var x = document.createElement('button'); x.className = 'x warn'; x.textContent = '✕'; x.title = 'この ぶひんを けす';
+      x.addEventListener('click', function (e) { e.stopPropagation(); if (!confirm('ぶひん「' + p.name + '」を けす？（もう たてた ものは かわらない）')) return; userParts = userParts.filter(function (q) { return q !== p; }); persistParts(); refreshParts(); });
+      card.appendChild(x);
+    }
+    card.addEventListener('click', function () { var dd = design(); if (dd) placePart(p, dd.w / 2, dd.h - 0.5); });
+    card.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', 'part:' + p.id); e.dataTransfer.effectAllowed = 'copy'; });
+    grid.appendChild(card);
+  });
+}
+cv.addEventListener('dragover', function (e) { e.preventDefault(); });
+cv.addEventListener('drop', function (e) {
+  e.preventDefault();
+  var t = e.dataTransfer.getData('text/plain'); if (t.indexOf('part:') !== 0) return;
+  var p = allParts().filter(function (q) { return q.id === t.slice(5); })[0]; if (!p) return;
+  var pp = evPt(e), tt = toTile(pp.px, pp.py); placePart(p, tt.x, tt.y);
+});
+function showPane(n) {
+  document.getElementById('paneKinds').hidden = n !== 'kinds'; document.getElementById('paneParts').hidden = n !== 'parts';
+  document.getElementById('tabKindsB').classList.toggle('on', n === 'kinds'); document.getElementById('tabPartsB').classList.toggle('on', n === 'parts');
+  if (n === 'parts') refreshParts();
+}
+var pwin = document.getElementById('partsWin'), partsFloating = false;
+function floatParts(on) {
+  partsFloating = on; pwin.hidden = !on;
+  document.getElementById(on ? 'pwBody' : 'paneParts').appendChild(document.getElementById('partsBody'));
+  document.getElementById('floatNote').hidden = !on; document.getElementById('floatB').textContent = on ? '↩ ひだりに もどす' : '⧉ まどに する';
+  if (on) refreshParts();
+}
+document.getElementById('floatB').addEventListener('click', function () { floatParts(!partsFloating); });
+document.getElementById('pwDock').addEventListener('click', function () { floatParts(false); });
+(function () {
+  var hd = document.getElementById('pwHead'), st = null;
+  hd.addEventListener('pointerdown', function (e) { if (e.target.tagName === 'BUTTON') return; hd.setPointerCapture(e.pointerId); st = { x: e.clientX, y: e.clientY, l: pwin.offsetLeft, t: pwin.offsetTop }; });
+  hd.addEventListener('pointermove', function (e) {
+    if (!st) return; var par = pwin.offsetParent;
+    pwin.style.left = Math.max(0, Math.min(par.clientWidth - 60, st.l + e.clientX - st.x)) + 'px'; pwin.style.top = Math.max(0, Math.min(par.clientHeight - 30, st.t + e.clientY - st.y)) + 'px';
+  });
+  hd.addEventListener('pointerup', function () { st = null; });
+})();
+document.getElementById('tabKindsB').addEventListener('click', function () { showPane('kinds'); });
+document.getElementById('tabPartsB').addEventListener('click', function () { if (partsFloating) pwin.hidden = !pwin.hidden; else showPane('parts'); });
+
+/* --- ぶひんに ほぞん・かきだし・よみこみ --- */
+function savePartFromSel() {
+  var d = design(); if (!d || !sel.length) { alert('かたちを えらんでから おしてね'); return; }
+  var cs = document.getElementById('partCatSel'); cs.innerHTML = '';
+  CATS.concat(['じぶん']).forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; cs.appendChild(o); });
+  cs.value = CATS.indexOf(partCat) >= 0 ? partCat : 'じぶん';
+  document.getElementById('partName').value = 'ぶひん ' + (userParts.length + 1);
+  document.getElementById('partDlg').showModal(); document.getElementById('partName').select();
+}
+document.getElementById('partCancel').addEventListener('click', function () { document.getElementById('partDlg').close(); });
+document.getElementById('partName').addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('partOk').click(); });
+document.getElementById('partOk').addEventListener('click', function () {
+  var d = design(), nm = document.getElementById('partName').value.trim(); if (!d || !sel.length || !nm) return;
+  var cat = document.getElementById('partCatSel').value; document.getElementById('partDlg').close();
+  var shapes = cloneJ(sel.slice().sort(function (a, b) { return a - b; }).map(function (i) { return d.shapes[i]; }));
+  shapes.forEach(function (s) { delete s.g; });
+  var n = normalizeShapes(shapes);
+  userParts.push({ id: 'u' + Date.now().toString(36) + (gidN++), cat: cat, name: nm, shapes: n.shapes, w: n.w, h: n.h, user: true });
+  persistParts(); partCat = cat === 'じぶん' ? 'じぶん' : cat; showPane('parts'); if (partsFloating) refreshParts();
+});
+document.getElementById('savePartB').addEventListener('click', savePartFromSel);
+function exportPartsText() {
+  return '// でんしゃコース作り： たてもの デザイナーの ぶひん（designer.html で ほぞんした もの）\n' +
+    '// この ファイルを リポジトリの parts.js と おきかえると、ほかの PC でも つかえる。\n' +
+    'window.DENSHA_PARTS = ' + JSON.stringify(partsData(), null, 1) + ';\n';
+}
+function importPartsText(txt) {
+  var m = txt.indexOf('{'), en = txt.lastIndexOf('}');
+  if (m < 0 || en < m) throw new Error('よめない');
+  var o = JSON.parse(txt.slice(m, en + 1)), n = 0;
+  if (!o || !o.parts) throw new Error('parts が ない');
+  o.parts.forEach(function (p) {
+    if (!p.id || !p.shapes) return; p = fixPart(p); p.user = true;
+    var at = userParts.findIndex(function (q) { return q.id === p.id; });
+    if (at >= 0) userParts[at] = p; else userParts.push(p); n++;
+  });
+  persistParts(); partCat = 'じぶん'; showPane('parts'); return n;
+}
+document.getElementById('partsExportB').addEventListener('click', function () {
+  if (!userParts.length) { alert('ほぞんした ぶひんが まだ ない'); return; }
+  var blob = new Blob([exportPartsText()], { type: 'text/javascript' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'parts.js'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+});
+document.getElementById('partsFile').addEventListener('change', function (e) {
+  var f = e.target.files[0]; if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function () { try { alert(importPartsText(String(rd.result)) + 'こ よみこんだ'); } catch (err) { alert('よみこめなかった： ' + err.message); } e.target.value = ''; };
+  rd.readAsText(f);
+});
+
+/* --- まとめて そうさ（グループ・はんてん・くりかえし・わくの いれかえ） --- */
+function groupOf(i) {
+  var d = design(), s = d && d.shapes[i]; if (!s || !s.g) return [i];
+  var r = []; d.shapes.forEach(function (q, k) { if (q.g === s.g) r.push(k); }); return r;
+}
+function selBox() {
+  var d = design(), b = null; if (!d) return null;
+  sel.forEach(function (i) {
+    var s = d.shapes[i]; if (!s) return; var x = shapeBox(s);
+    if (!b) b = { x0: x.x, y0: x.y, x1: x.x + x.w, y1: x.y + x.h };
+    else { b.x0 = Math.min(b.x0, x.x); b.y0 = Math.min(b.y0, x.y); b.x1 = Math.max(b.x1, x.x + x.w); b.y1 = Math.max(b.y1, x.y + x.h); }
+  });
+  return b ? { x: b.x0, y: b.y0, w: b.x1 - b.x0, h: b.y1 - b.y0 } : null;
+}
+function groupCorners(b) { return [{ k: 'tl', x: b.x, y: b.y }, { k: 'tr', x: b.x + b.w, y: b.y }, { k: 'bl', x: b.x, y: b.y + b.h }, { k: 'br', x: b.x + b.w, y: b.y + b.h }]; }
+function drawGroupBox(ts) {
+  var b = selBox(); if (!b) return;
+  g.save(); g.strokeStyle = '#ff8a3d'; g.lineWidth = 2; g.strokeRect(view.ox + b.x * ts - 3, view.oy + b.y * ts - 3, b.w * ts + 6, b.h * ts + 6);
+  groupCorners(b).forEach(function (h) { g.fillStyle = '#ffffff'; g.fillRect(view.ox + h.x * ts - 5, view.oy + h.y * ts - 5, 10, 10); g.strokeRect(view.ox + h.x * ts - 5, view.oy + h.y * ts - 5, 10, 10); });
+  g.restore();
+}
+function flipSel(vert) {
+  var d = design(); if (!d || !sel.length) return; var b = selBox(); pushUndo();
+  sel.forEach(function (i) {
+    var s = d.shapes[i];
+    if (s.pts) s.pts = s.pts.map(function (q) { return vert ? [q[0], r3(2 * b.y + b.h - q[1])] : [r3(2 * b.x + b.w - q[0]), q[1]]; });
+    else if (s.t === 'text') { if (vert) s.y = r3(2 * b.y + b.h - s.y); else s.x = r3(2 * b.x + b.w - s.x); }
+    else if (vert) s.y = r3(2 * b.y + b.h - s.y - s.h); else s.x = r3(2 * b.x + b.w - s.x - s.w);
+  });
+  changed();
+}
+function groupSel(on) {
+  var d = design(); if (!d || !sel.length || (on && sel.length < 2)) return;
+  pushUndo(); var gid = on ? newGid() : null;
+  sel.forEach(function (i) { if (on) d.shapes[i].g = gid; else delete d.shapes[i].g; });
+  changed();
+}
+function arraySel(nx, ny, gx, gy) {
+  var d = design(), b = selBox(); if (!d || !b) return; pushUndo();
+  var base = sel.slice(), added = [], stepX = b.w + gx, stepY = b.h + gy;
+  if (base.length > 1 && base.every(function (i) { return !d.shapes[i].g; })) { var gid0 = newGid(); base.forEach(function (i) { d.shapes[i].g = gid0; }); }
+  for (var iy = 0; iy < ny; iy++) for (var ix = 0; ix < nx; ix++) {
+    if (!ix && !iy) continue;
+    var map = {};
+    base.forEach(function (i) {
+      var c = cloneJ(d.shapes[i]); shiftShapes([c], r3(ix * stepX), r3(iy * stepY));
+      if (c.g) { map[c.g] = map[c.g] || newGid(); c.g = map[c.g]; }
+      d.shapes.push(c); added.push(d.shapes.length - 1);
+    });
+  }
+  sel = base.concat(added); changed();
+}
+function remapSlots() {
+  var d = design(); if (!d || !sel.length) return;
+  var a = document.getElementById('remapFrom').value, b = document.getElementById('remapTo').value; if (a === b) return;
+  pushUndo(); sel.forEach(function (i) { var s = d.shapes[i]; if (s.fill === a) s.fill = b; if (s.stroke === a) s.stroke = b; }); changed();
+}
+document.getElementById('flipXB').addEventListener('click', function () { flipSel(false); });
+document.getElementById('flipYB').addEventListener('click', function () { flipSel(true); });
+document.getElementById('groupB').addEventListener('click', function () { groupSel(true); });
+document.getElementById('frontB').addEventListener('click', function () { layerEnd(true); });
+document.getElementById('backB').addEventListener('click', function () { layerEnd(false); });
+document.getElementById('ungroupB').addEventListener('click', function () { groupSel(false); });
+document.getElementById('remapB').addEventListener('click', remapSlots);
+var arrDlg = document.getElementById('arrDlg');
+document.getElementById('arrayB').addEventListener('click', function () { if (design() && sel.length) arrDlg.showModal(); });
+document.getElementById('arrCancel').addEventListener('click', function () { arrDlg.close(); });
+document.getElementById('arrOk').addEventListener('click', function () {
+  var nx = Math.max(1, Math.min(40, Math.round(+document.getElementById('arrNx').value || 1))), ny = Math.max(1, Math.min(40, Math.round(+document.getElementById('arrNy').value || 1)));
+  arraySel(nx, ny, +document.getElementById('arrGx').value || 0, +document.getElementById('arrGy').value || 0); arrDlg.close();
+});
+
 /* ---------- はじめ ---------- */
 loadStore();
+loadParts();
 setTool('sel');
 window.addEventListener('resize', function () { resizeCv(); });
 resizeCv(); refreshAll();
+// ぶひんは さいしょから まど（メインビューの みぎうえ）
+floatParts(true);
+(function () { var st = document.getElementById('stage'); pwin.style.left = Math.max(8, st.clientWidth - pwin.offsetWidth - 10) + 'px'; pwin.style.top = '10px'; })();
 </script>
 </body>
 </html>

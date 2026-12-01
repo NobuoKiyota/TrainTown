@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>たてもの デザイナー つかいかた</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font: 11pt/1.65 "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif; color: #23405a; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2mm; }
+  .sub { color: #6b8196; margin: 0 0 6mm; }
+  h2 { font-size: 13pt; margin: 7mm 0 2mm; padding-left: 3mm; border-left: 4px solid #4361ee; }
+  p { margin: 1.5mm 0; }
+  ol, ul { margin: 1.5mm 0; padding-left: 6mm; }
+  li { margin: 1mm 0; }
+  code, kbd { font: 10pt Consolas, monospace; background: #eef2f5; border-radius: 3px; padding: 0 3px; }
+  kbd { border: 1px solid #c9d2da; border-bottom-width: 2px; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0; }
+  th, td { border: 1px solid #d3dbe2; padding: 1.5mm 3mm; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; width: 34%; }
+  .note { background: #fff7e6; border: 1px solid #f3c77a; border-radius: 6px; padding: 2mm 4mm; margin: 3mm 0; }
+  .dia { font: 10pt Consolas, monospace; background: #f6f9fb; border: 1px solid #d3dbe2; border-radius: 6px; padding: 3mm 4mm; white-space: pre; line-height: 1.35; }
+  h2, table, .note, .dia { break-inside: avoid; }
+</style>
+</head>
+<body>
+<h1>🏠 たてもの デザイナー つかいかた</h1>
+<p class="sub">「でんしゃコース作り」の たてものの え を つくる、おとな用の どうぐ（<code>designer.html</code>）</p>
+
+<h2>1. ぜんたいの ながれ</h2>
+<ol>
+  <li><code>designer.html</code> を ブラウザで ひらく（<code>python -m http.server 8765</code> で ひらくか、ファイルを ダブルクリック）。</li>
+  <li>ひだりで たてものの しゅるいを えらび、かたちを かさねて え を つくる。</li>
+  <li>「💾 designs.js を かきだす」で ダウンロード。</li>
+  <li>ダウンロードした <code>designs.js</code> を リポジトリの <code>designs.js</code> と おきかえて、コミットする。</li>
+  <li>ゲーム（<code>index.html</code>）を ひらきなおすと、その え で たてものが でる。</li>
+</ol>
+<p>デザインが 1つも ない しゅるいは、ゲームでは いままでの え のまま。<code>designs.js</code> が なくても ゲームは うごく。</p>
+
+<h2>2. がめんの みかた</h2>
+<table>
+  <tr><th>うえ</th><td>もどす／やりなおす・すいつき・ガイド・よる・したがき画像・かきだし／よみこみ</td></tr>
+  <tr><th>ひだり</th><td>たてものの しゅるい の いちらん、その したに デザインの いちらん（＋あたらしく・ふくせい・むき）</td></tr>
+  <tr><th>まんなか</th><td>かく ところ。ひだりうえに どうぐ（↖ ▭ ◯ ⬠ ╱ あ ✋）</td></tr>
+  <tr><th>みぎ</th><td>えらんだ かたちの せってい・いろの わく・かさなり</td></tr>
+  <tr><th>した</th><td>プレビュー（ゲームと おなじ おおきさ・いろちがい・よる）</td></tr>
+</table>
+
+<h2>3. しゅるいと デザイン</h2>
+<ul>
+  <li><b>しゅるい</b>：いえ・ビル・みせ・びょういん など 23しゅるい（ひだりの いちらん）。かず は つくった デザインの かず。</li>
+  <li><b>デザイン</b>：1つの しゅるいに いくつでも つくれる。「＋ あたらしく」「⧉ ふくせい」「🗑️」。ゲームでは、たてた ときの <code>v</code>（0〜1）で どれかが えらばれる。ダブルクリックで なまえを つけられる。</li>
+  <li><b>むき</b>：よこ長／たて長の たてもの（えき・ビル など）は、むきごとに デザインを つくる。ない むきは、ゲームでは いままでの え。</li>
+  <li><b>ゲームで つかう</b>：チェックを はずすと、その デザインは ゲームで つかわない（けさずに とっておける）。</li>
+</ul>
+
+<h2>4. かたちを かく</h2>
+<p class="note" style="margin-top:0"><b>てんの ついか・さくじょ</b>：たかっけい／せんを えらんで、へん（せん）を <b>ダブルクリック</b>で てんを ふやす、てんを ダブルクリックで けす。しかくも へんを ダブルクリックすると たかっけいに かわる。</p>
+<table>
+  <tr><th>どうぐ（キー）</th><th>つかいかた</th></tr>
+  <tr><td>↖ えらぶ・うごかす（<kbd>V</kbd>）</td><td>クリックで えらぶ。ドラッグで うごかす。かどを ドラッグして おおきさを かえる。Shift で ふくすう えらべる。</td></tr>
+  <tr><td>▭ しかく（<kbd>R</kbd>）</td><td>ドラッグで かく。かどの まるさ（r）は みぎで かえる。</td></tr>
+  <tr><td>◯ まる（<kbd>E</kbd>）</td><td>ドラッグで かく。</td></tr>
+  <tr><td>⬠ たかっけい（<kbd>P</kbd>）</td><td>クリックで てんを うつ。ダブルクリックか <kbd>Enter</kbd> で おわり（とじた かたち）。やね など。</td></tr>
+  <tr><td>╱ せん（<kbd>L</kbd>）</td><td>クリックで てんを うつ。ダブルクリックか <kbd>Enter</kbd> で おわり（おれせん）。</td></tr>
+  <tr><td>あ もじ（<kbd>T</kbd>）</td><td>クリックで おく。みせの かんばん など。</td></tr>
+  <tr><td>✋ がめん（<kbd>H</kbd>）</td><td>ドラッグで がめんを うごかす。<kbd>スペース</kbd> を おしながら ドラッグ でも よい。ホイールで かくだい／しゅくしょう。</td></tr>
+</table>
+<p>「🧲 すいつき」（<kbd>G</kbd>）が ONだと、1/16マスに すいつく。<kbd>矢印</kbd>で 1/16マス、<kbd>Shift</kbd>＋矢印で 1/4マス うごく。</p>
+
+<h2>5. ざひょう（だいじ）</h2>
+<ul>
+  <li>1マス ＝ 1。あしもとの マスの <b>ひだりうえが (0, 0)</b>。</li>
+  <li>たてものは、あしもとの <b>したの へん（y ＝ たてものの ふかさ）から うえへ</b> のばす。ゲームは ななめ みおろしなので、たかい たてものは y が マイナスに なる。</li>
+  <li>やねの おくゆきは ふかさ×0.55。「📐 ガイド」で たかさの めやす（ひくい いえ・2かい・マンション・ビル）と やねの せんが でる。</li>
+</ul>
+
+<h2>6. いろ と ひかり</h2>
+<ul>
+  <li>いろは <code>#rrggbb</code> か、<b>いろの わく</b> <code>@wall</code>（かべ）・<code>@roof</code>（やね）・<code>@accent</code>（アクセント）。</li>
+  <li>わくに すると、たてた たてものごとに わくの なかから いろが えらばれる（おなじ え で いろちがい の いえ が ならぶ）。わくの いろの いちらんは みぎの「いろの わく」で かえる。</li>
+  <li>「<b>よる ひかる</b>」に した かたちは、よるに あたたかい いろで ひかる（まど など）。「🌙 よる」で たしかめる。</li>
+</ul>
+
+<h2>6.5 もよう ぬり（れんが・いし・タイル など）</h2>
+<ul>
+  <li>しかく・まる・たかっけいを えらぶと、みぎの「ぬり」の したに <b>「もよう」</b>が ある。ぬりの いろを つちだいに、その うえに もようを かさねる（かたちの なかだけ）。</li>
+  <li>しゅるい（9つ）：<b>よこせん／しましま／いたばり／れんが／いし／タイル／チェック／てんてん／うろこ</b>。かわらの やねは うろこ、かべは れんが・いし、など。</li>
+  <li><b>もようの いろ</b>（<code>@wall</code> などの わくも つかえる）と <b>もようの おおきさ</b>（1つぶんの マス。ちいさい ほど こまかい）を かえられる。</li>
+  <li>ちいさな かたちを なんびゃくも ならべるより、<b>ようりょうも おもさも ぐっと かるい</b>（1つで やく 100バイト）。べたぬりを さけたい ときは まず もようを つかう。</li>
+  <li>「もよう」を「なし」に すると もとの べたぬり。もよう の ない むかしの データは そのまま うごく。</li>
+</ul>
+
+<h2>7. かさなり・したがき・プレビュー</h2>
+<ul>
+  <li><b>かさなり</b>：みぎの「かさなり」を <b>ドラッグ</b>で ならびかえる（うえほど てまえ）。<kbd>[</kbd> <kbd>]</kbd> で 1つずつ、「⤒ まえへ」「⤓ うしろへ」で いちばん てまえ／うしろへ。ふくすう えらんでいても まとめて うごく。グループは「かさなり」で 1行に まとまり、<b>▶</b>で ひらく／たたむ（はじめは たたんである）。</li>
+  <li><b>ふくすう えらぶ</b>：<kbd>Shift</kbd> か <kbd>Ctrl</kbd> を おしながら クリックで ついか／とりけし。なにも ない ところを ドラッグすると はんい せんたく（<b>ひだり→みぎ</b>＝すっぽり かこんだ ものだけ（青い てんせん）、<b>みぎ→ひだり</b>＝ふれた ものも（みどり）。<kbd>Ctrl</kbd> で いまの えらびに ついか）。</li>
+  <li><b>したがき</b>：「したがき画像」に しゃしんや スクリーンショットを えらぶと、うすく かさなって なぞれる。となりの つまみで こさを かえる。※ そのまま うつさず、なぞって じぶんの え に すること。</li>
+  <li><b>プレビュー</b>：したの ならびは、ゲームと おなじ おおきさ（1マス 56／34／22px）と いろちがい。<b>🌙 よる</b>で よるの みため。</li>
+</ul>
+
+<h2>8. ぶひん（まど・ドア・やね など）と くりかえし</h2>
+<p>ひだりの「🧩 ぶひん」タブ（<kbd>B</kbd>）。まど・ドア・やね・かべ・フェンス・とう・かんばん・かざり の プリセットが 70こ ほど ある。</p>
+<ul>
+  <li><b>おく</b>：カードを クリック＝まんなかに おく／キャンバスへ ドラッグ＝すきな ところへ おく。おくと「ふつうの かたちの グループ」が はいる（<b>コピー ほうしき</b>）。あとで ぶひんを かえても、もう たてた ものは かわらない。ゲームの <code>designs.js</code> の かたちは そのまま。</li>
+  <li><b>グループ</b>：クリックで ぜんぶ いっしょに えらばれて うごく。<kbd>Ctrl</kbd>+<kbd>G</kbd> で まとめる／<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> で ばらす。2つ いじょう えらぶと かこみの 4すみ（□）を ドラッグして ぜんたいを かくだい・しゅくしょう（<kbd>Shift</kbd> で たてよこ ひを そろえる）。</li>
+  <li><b>はんてん</b>：「⇋ ひだりみぎ」（<kbd>F</kbd>）「⇅ うえした」。</li>
+  <li><b>わくの いれかえ</b>：えらんだ かたちの <code>@wall</code> → <code>@roof</code> など いろの わくを まとめて いれかえる。</li>
+  <li><b>🔁 くりかえし</b>：えらんだ かたちを よこ○×たて○に ならべて ふやす（まど 3×2、フェンス 8 など）。あいだ＝すきま（1マス＝1）。</li>
+  <li><b>じぶんの ぶひん</b>：かたちを えらんで「🧩 ぶひんに ほぞん」→ なまえと カテゴリを えらぶ（✕で けす）。</li>
+  <li><b>まどに する</b>：「⧉ まどに する」で ぶひんを メインビューの うえの まど（ヘッダを ドラッグで いどう、すみで おおきさ）に できる。「↩ もどす」で ひだりへ。</li>
+  <li><b>ほかの パソコンへ</b>：「📤 parts.js を かきだす」→ リポジトリの <code>parts.js</code> と おきかえて コミット。ほかの パソコンでは 「📥 よむ」でも よみこめる（おなじ id は うわがき）。</li>
+</ul>
+
+<h2>9. ほぞん と ほかの パソコンへ</h2>
+<table>
+  <tr><th>さぎょうちゅうの データ</th><td>この ブラウザに じどうで のこる（<code>localStorage</code> の <code>densha-designer-v1</code>）。ブラウザの データを けすと なくなるので、かならず 💾 で かきだす。</td></tr>
+  <tr><th>💾 designs.js を かきだす</th><td>ダウンロード。リポジトリの <code>designs.js</code> と おきかえて コミット。</td></tr>
+  <tr><th>📋 テキスト</th><td><code>designs.js</code> の なかみを コピー／はりつけ。ほかの パソコンへ わたす ときに べんり。</td></tr>
+  <tr><th>📂 designs.js を よむ</th><td>いま つくっている データを <code>designs.js</code> の なかみで おきかえる（もどす で もどせる）。</td></tr>
+</table>
+
+<h2>10. キー いちらん</h2>
+<table>
+  <tr><th>えらぶ・かく</th><td><kbd>V</kbd> えらぶ　<kbd>R</kbd> しかく　<kbd>E</kbd> まる　<kbd>P</kbd> たかっけい　<kbd>L</kbd> せん　<kbd>T</kbd> もじ　<kbd>H</kbd> がめん</td></tr>
+  <tr><th>うごかす</th><td><kbd>矢印</kbd> 1/16マス（<kbd>Alt</kbd>＋矢印 1/128マス）　<kbd>Shift</kbd>＋矢印 1/4マス　<kbd>G</kbd> すいつき ON/OFF（うえの 1/8〜1/64 で こまかさ、<kbd>Alt</kbd> を おしながら で いっじてき に なし）</td></tr>
+  <tr><th>へんしゅう</th><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> もどす　<kbd>Ctrl</kbd>+<kbd>Y</kbd>（か <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>）やりなおす　<kbd>Ctrl</kbd>+<kbd>D</kbd> ふくせい　<kbd>Delete</kbd> けす　<kbd>[</kbd> <kbd>]</kbd> かさなり　<kbd>Ctrl</kbd>+<kbd>G</kbd> グループ　<kbd>F</kbd> ひだりみぎ はんてん　<kbd>B</kbd> ぶひんタブ　<kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>X</kbd>/<kbd>V</kbd> コピー・きりとり・はりつけ　<kbd>Ctrl</kbd>+<kbd>A</kbd> ぜんぶ えらぶ　<kbd>Ctrl</kbd>+<kbd>S</kbd> designs.js を かきだす　<kbd>Ctrl</kbd>+<kbd>0</kbd> ぜんたいを みる</td></tr>
+  <tr><th>そのほか</th><td><kbd>Enter</kbd> たかっけい／せんを おわる　<kbd>Esc</kbd> えらびを やめる　<kbd>スペース</kbd>＋ドラッグ がめんを うごかす　ホイール かくだい</td></tr>
+</table>
+
+<div class="note"><b>ゲームの なかでの きまり</b>：たてものの え は、とおく（1マスが 22px より ちいさい）で みる ときは、いままでの かんたんな え に なる（けいりょうか）。デザインは ちかくで みた ときの え。<br />
+<code>drawDesign</code> などの かきかたは <code>designer.html</code> と <code>index.html</code> に おなじ ものが ある。かえる ときは りょうほう そろえる。</div>
+</body>
+</html>

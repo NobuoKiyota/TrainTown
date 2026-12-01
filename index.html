@@ -5146,7 +5146,64 @@
         }
         return false;
       }
-      // d = { w, h, shapes, slots }。もどり値： いちばん うえの y（なまえの ふだ よう）
+              // もよう ぬり（s.pat = {k, c, s}： しゅるい・いろ・1つぶんの おおきさ（マス）。ぬりの うえに かさねて、かたちの なかだけに かく）
+        var DESIGN_PATS = ['hline', 'stripe', 'board', 'brick', 'stone', 'tile', 'check', 'dot', 'scale'];
+        function designPatBox(s) {
+          if (s.t === 'rect' || s.t === 'ellipse') return { x: Math.min(s.x, s.x + s.w), y: Math.min(s.y, s.y + s.h), w: Math.abs(s.w), h: Math.abs(s.h) };
+          if (!s.pts || !s.pts.length) return null;
+          var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+          s.pts.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+          return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+        }
+        function designPatRand(n) { var v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); }
+        function designPattern(g, s, sx, sy, ts, col) {
+          var p = s.pat, b = designPatBox(s); if (!p || !b || b.w <= 0 || b.h <= 0) return;
+          var x0 = sx + b.x * ts, y0 = sy + b.y * ts, w = b.w * ts, h = b.h * ts, x1 = x0 + w, y1 = y0 + h;
+          var st = Math.max(3, (p.s || 0.1) * ts);
+          if ((w / st) * (h / st) > 8000) st = Math.sqrt(w * h / 8000);
+          var lw = Math.max(1, st * 0.09), r, c, x, y;
+          g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw; g.lineCap = 'butt';
+          g.beginPath();
+          if (p.k === 'hline') { for (y = y0 + st; y < y1; y += st) { g.moveTo(x0, y); g.lineTo(x1, y); } }
+          else if (p.k === 'stripe') { for (x = x0 + st; x < x1; x += st) { g.moveTo(x, y0); g.lineTo(x, y1); } }
+          else if (p.k === 'tile') { for (y = y0 + st; y < y1; y += st) { g.moveTo(x0, y); g.lineTo(x1, y); } for (x = x0 + st; x < x1; x += st) { g.moveTo(x, y0); g.lineTo(x, y1); } }
+          else if (p.k === 'board') {
+            for (r = 0, y = y0; y < y1; r++, y += st) {
+              if (r) { g.moveTo(x0, y); g.lineTo(x1, y); }
+              for (x = x0 + (r % 2 ? st * 2.2 : st * 0.7); x < x1; x += st * 4) { g.moveTo(x, y); g.lineTo(x, Math.min(y + st, y1)); }
+            }
+          }
+          else if (p.k === 'brick') {
+            var rh = st * 0.5;
+            for (r = 0, y = y0; y < y1; r++, y += rh) {
+              if (r) { g.moveTo(x0, y); g.lineTo(x1, y); }
+              for (x = x0 + (r % 2 ? st * 0.5 : st); x < x1; x += st) { g.moveTo(x, y); g.lineTo(x, Math.min(y + rh, y1)); }
+            }
+          }
+          else if (p.k === 'stone') {
+            var sh = st * 0.6;
+            for (r = 0, y = y0; y < y1; r++, y += sh) {
+              if (r) { g.moveTo(x0, y); g.lineTo(x1, y); }
+              x = x0 - designPatRand(r + 1) * st;
+              for (c = 0; x < x1; c++) { x += st * (0.7 + 0.8 * designPatRand(r * 131 + c + 7)); if (x > x0 && x < x1) { g.moveTo(x, y); g.lineTo(x, Math.min(y + sh, y1)); } }
+            }
+          }
+          else if (p.k === 'check') {
+            for (r = 0, y = y0; y < y1; r++, y += st) for (c = 0, x = x0; x < x1; c++, x += st) if ((r + c) % 2 === 0) g.rect(x, y, st, st);
+            g.fill(); return;
+          }
+          else if (p.k === 'dot') {
+            var dr = st * 0.14;
+            for (r = 0, y = y0 + st / 2; y < y1; r++, y += st * 0.5) for (x = x0 + (r % 2 ? st : st / 2); x < x1; x += st) { g.moveTo(x + dr, y); g.arc(x, y, dr, 0, Math.PI * 2); }
+            g.fill(); return;
+          }
+          else if (p.k === 'scale') {
+            var sr = st * 0.5, srh = st * 0.5;
+            for (r = 0, y = y0 + sr; y < y1 + sr; r++, y += srh) for (x = x0 + (r % 2 ? 0 : sr); x < x1 + sr; x += st) { g.moveTo(x + sr, y); g.arc(x, y, sr, 0, Math.PI, false); }
+          }
+          g.stroke();
+        }
+// d = { w, h, shapes, slots }。もどり値： いちばん うえの y（なまえの ふだ よう）
       function drawDesign(g, sx, sy, ts, d, seed) {
         var top = sy + d.h * ts;
         (d.shapes || []).forEach(function (s) {
@@ -5162,6 +5219,7 @@
             if (fill) { g.fillStyle = fill; g.fillText(s.text || '', sx + s.x * ts, sy + s.y * ts); }
           } else if (designShapePath(g, s, sx, sy, ts)) {
             if (fill && s.t !== 'line') { g.fillStyle = fill; g.fill(); }
+            if (s.pat && s.t !== 'line' && DESIGN_PATS.indexOf(s.pat.k) >= 0) { g.save(); g.clip(); designPattern(g, s, sx, sy, ts, designSlotColor(s.pat.c || '#000000', d.slots, seed)); g.restore(); designShapePath(g, s, sx, sy, ts); }
             if (stroke && s.sw) { g.lineWidth = lw; g.strokeStyle = stroke; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); }
           }
           g.restore();
@@ -5198,7 +5256,7 @@
         seed = seed || 0;
         if (LOD) return drawBuildingLOD(g, sx, sy, ts, kind, w, h, seed);
         var dz = designFor(kind, w, h, seed);
-        if (dz) return drawDesign(g, sx, sy, ts, dz, seed);
+        if (dz) { var dtop = drawDesign(g, sx, sy, ts, dz, seed); if (kind === 'garage' && dz.bays) drawGarageBays(g, sx, sy, ts, dz.bays, curBldKey); return dtop; }
         var W = w * ts, H = h * ts, m = ts * 0.08, cx = sx + W / 2, top;
         var horiz = W >= H;
         if (kind === 'house') {
@@ -5462,6 +5520,21 @@
         g.restore();
         signBoard(g, horiz ? sx + W * 0.3 : sx + W / 2, horiz ? sy + H * 0.5 : sy + H * 0.3, 'しゃこ', '#5b6b7a', '#ffffff', ts, 0.15);
         return sy;
+      }
+      // デザインの しゃこ： あいた ベイ（d.bays）に、しまった でんしゃの かおを ならべる
+      function drawGarageBays(g, sx, sy, ts, bays, bkey) {
+        var inside = bkey ? garageTrains(bkey) : [];
+        for (var i = 0; i < bays.length && i < inside.length; i++) {
+          var b = bays[i], tr = inside[i], bx = sx + b.x * ts, by = sy + b.y * ts, bw = b.w * ts, bh = b.h * ts;
+          g.save();
+          designRoundRect(g, bx, by + bh * 0.2, bw, bh * 0.8, ts * 0.02); g.clip();
+          var sz = Math.min(bw * 0.86, bh * 0.7), fx = bx + (bw - sz) / 2, fy = by + bh - sz - bh * 0.1;
+          g.fillStyle = tr.color || '#cccccc'; roundRectPath(g, bx + bw * 0.04, fy + sz * 0.12, bw * 0.92, bh * 0.8 - sz * 0.12 + bh * 0.1, ts * 0.04); g.fill();
+          g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(bx + bw * 0.04, by + bh * 0.9, bw * 0.92, bh * 0.1);
+          try { g.drawImage(tr.faceCv, fx, fy, sz, sz); } catch (e) {}
+          g.fillStyle = '#fff6a8'; g.beginPath(); g.arc(bx + bw * 0.15, fy + sz * 0.92, Math.max(1.5, bw * 0.035), 0, 7); g.arc(bx + bw * 0.85, fy + sz * 0.92, Math.max(1.5, bw * 0.035), 0, 7); g.fill();
+          g.restore();
+        }
       }
       function awning(g, x, y, w, h, color, ts) {
         var n = Math.max(4, Math.round(w / ts * 5));
