@@ -214,6 +214,8 @@ var KINDS = [
   ['honya', '📚', 'ほんや', 1, 1], ['cake', '🍰', 'ケーキや', 1, 1], ['ramen', '🍜', 'ラーメンや', 1, 1], ['super', '🛒', 'スーパー', 2, 2],
   ['hospital', '🏥', 'びょういん', 2, 2], ['police', '🚓', 'けいさつしょ', 2, 2], ['school', '🏫', 'がっこう', 3, 2], ['fire', '🚒', 'しょうぼうしょ', 2, 2],
   ['post', '🏣', 'ゆうびんきょく', 1, 1], ['busstop', '🚏', 'バスてい', 1, 1], ['park', '🌳', 'こうえん', 2, 2], ['ferris', '🎡', 'かんらんしゃ', 3, 3],
+  ['car_fire', '🚒', 'しょうぼうしゃ（みぎむき）', 1, 1], ['car_police', '🚓', 'パトカー（みぎむき）', 1, 1], ['car_ambulance', '🚑', 'きゅうきゅうしゃ（みぎむき）', 1, 1], ['car_bus', '🚌', 'バス（みぎむき）', 1, 1],
+  ['car_roller', '🛞', 'ロードローラー（みぎむき）', 1, 1], ['car_plow', '❄️', 'じょせつしゃ（みぎむき）', 1, 1], ['car_crane', '🏗️', 'クレーンしゃ（みぎむき）', 1, 1], ['car_tow', '🛻', 'レッカーしゃ（みぎむき）', 1, 1],
   ['station', '🚉', 'えき', 2, 1], ['station_big', '🚉', 'おおきいえき', 3, 1], ['garage', '🚃', 'しゃこ', 3, 2]
 ];
 var DEFAULT_SLOTS = {
@@ -862,6 +864,9 @@ function refreshSide() {
     pe.appendChild(colorField('ふち', s.stroke, function (v) { set('stroke', v); }));
     pe.appendChild(numField('ふちの はば', s.sw || 0, 0.005, function (v) { set('sw', v); }));
     pe.appendChild(numField('こさ 0〜1', s.a === undefined ? 1 : s.a, 0.05, function (v) { set('a', v === 1 ? undefined : v); }));
+    var bl = document.createElement('label'); bl.innerHTML = '<span>ピカピカ（くるま）</span>'; var bs = document.createElement('select');
+    [['', 'なし'], ['1', 'A（こうごの ひとつめ）'], ['2', 'B（こうごの ふたつめ）']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if (String(s.bl || '') === o[0]) op.selected = true; bs.appendChild(op); });
+    bs.addEventListener('change', function () { set('bl', bs.value ? +bs.value : undefined); }); bl.appendChild(bs); pe.appendChild(bl);
     if (s.t !== 'line' && s.t !== 'text') {
       var ll = document.createElement('label'); ll.innerHTML = '<span>よる ひかる</span>'; var lc = document.createElement('input'); lc.type = 'checkbox'; lc.checked = !!s.lit;
       lc.addEventListener('change', function () { set('lit', lc.checked || undefined); }); ll.appendChild(lc); pe.appendChild(ll);
@@ -897,7 +902,7 @@ function refreshSide() {
     var s = d.shapes[i], it = document.createElement('div');
     it.className = 'it' + (sel.indexOf(i) >= 0 ? ' cur' : ''); if (indent) it.style.marginLeft = '16px';
     var col = s.fill ? designSlotColor(s.fill, d.slots, previewSeed) : (s.stroke || '#000');
-    it.innerHTML = '<span class="sw" style="background:' + col + '"></span><span>' + ICON[s.t] + ' ' + (s.t === 'text' ? s.text : (s.fill || s.stroke || '')) + (s.lit ? ' 💡' : '') + '</span><span class="n">' + i + '</span>';
+    it.innerHTML = '<span class="sw" style="background:' + col + '"></span><span>' + ICON[s.t] + ' ' + (s.t === 'text' ? s.text : (s.fill || s.stroke || '')) + (s.lit ? ' 💡' : '') + (s.bl ? ' ✨' + (s.bl === 1 ? 'A' : 'B') : '') + '</span><span class="n">' + i + '</span>';
     dragRow(it, i, i);
     it.addEventListener('click', function (e) { if (e.shiftKey || e.ctrlKey || e.metaKey) { var at = sel.indexOf(i); if (at >= 0) sel.splice(at, 1); else sel.push(i); } else sel = [i]; refreshSide(); draw(); });
     return it;

@@ -30,7 +30,7 @@ module.exports = function (add, H) {
   function stripesAwning(x, y, w, col, h) { h = h || 0.1; var n = Math.round(w / 0.1), sw = w / n, S = []; for (var i = 0; i < n; i++) S.push(rr(x + i * sw, y, sw, h, i % 2 ? '#ffffff' : col, 0, { stroke: 0 })); for (i = 0; i < n; i++) S.push(el(x + i * sw, y + h * 0.55, sw, h, i % 2 ? '#ffffff' : col)); S.push(ln([[x, y], [x + w, y]], K, 0.02)); return grp(S); }
   function tree(x, y, sc, col) { col = col || '#3fa34d'; return grp([rr(x + 0.17 * sc, y + 0.33 * sc, 0.06 * sc, 0.3 * sc, WD, 0.01), el(x, y + 0.1 * sc, 0.4 * sc, 0.34 * sc, col), el(x + 0.07 * sc, y, 0.28 * sc, 0.3 * sc, '#4cb85a'), el(x + 0.12 * sc, y + 0.06 * sc, 0.1 * sc, 0.1 * sc, '#8fdc7a', { stroke: 0, a: 0.8 })]); }
   function box2(x0, y0, w, h, wall, br) { var S = [rr(x0, y0, w, h, wall, 0.02)]; if (br) S.push(ov(x0, y0, w, h, br[0], K, br[1], br[2] || 0.22, 0.02)); return S; }
-  var add0 = add; add = function (kind, name, w, h, S) { var out = []; (function fl(a) { a.forEach(function (s) { if (Array.isArray(s)) fl(s); else out.push(s); }); })(S); add0(kind, name, w, h, out); };
+  var add0 = add; add = function (kind, name, w, h, S, extra) { var out = []; (function fl(a) { a.forEach(function (s) { if (Array.isArray(s)) fl(s); else out.push(s); }); })(S); add0(kind, name, w, h, out, extra); };
   function cat(a) { return Array.prototype.concat.apply([], a); }
 
   /* ================= ビル ================= */
@@ -483,5 +483,80 @@ module.exports = function (add, H) {
     S.push(rr(2.15, 2.3, 0.6, 0.5, '#ffffff', 0.02), po([[2.1, 2.34], [2.45, 2.1], [2.8, 2.34]], '#4361ee'), rr(2.32, 2.5, 0.26, 0.3, '#ffe08a', 0.02), tx(2.45, 2.42, 'きっぷ', 0.07, K));
     S.push.apply(S, shrub(0.45, 2.7, 0.7)); S.push.apply(S, lamp(0.35, 2.55)); S.push.apply(S, shrub(2.6, 2.7, 0.6));
     add('ferris', 'かんらんしゃ 2', 3, 3, S);
+  })();
+  /* ================= はたらく くるま（うえから みた 1×1・みぎむき。ゲームが むきに あわせて まわす） ================= */
+  var CK = '#1f2328';
+  function cso(o) { var q = { sw: 0.012 }; if (o) for (var k in o) q[k] = o[k]; return q; }
+  // かげ・タイヤ・からだ。L=ながさ W=はば。ちゅうしんは (0.5,0.5)
+  function carBase(L, W, body, o) {
+    o = o || {}; var x0 = 0.5 - L / 2, y0 = 0.5 - W / 2, S = [rr(x0 + 0.02, y0 + 0.04, L, W, '#000000', W * 0.32, { stroke: 0, a: 0.25 })];
+    (o.wheels || [-0.3, 0.3]).forEach(function (wx) { [-1, 1].forEach(function (sy) { S.push(rr(0.5 + wx * L - 0.07, 0.5 + sy * W / 2 - 0.035, 0.14, 0.07, '#26292d', 0.02, { stroke: 0 })); }); });
+    S.push(rr(x0, y0, L, W, body, o.r === undefined ? W * 0.3 : o.r, cso({ stroke: o.outline || CK })));
+    return S;
+  }
+  function windshield(x, W, len) { return grp([po([[x, 0.5 - W * 0.36], [x + (len || 0.09), 0.5 - W * 0.3], [x + (len || 0.09), 0.5 + W * 0.3], [x, 0.5 + W * 0.36]], '#35546e', cso({ stroke: 0 })), rr(x + 0.015, 0.5 - W * 0.22, 0.02, W * 0.18, '#ffffff', 0, { stroke: 0, a: 0.45 })]); }
+  function headlights(L, W) { var x = 0.5 + L / 2, S = []; [-1, 1].forEach(function (sy) { S.push(rr(x - 0.05, 0.5 + sy * W * 0.3 - 0.03, 0.04, 0.06, '#fff6c8', 0.015, { stroke: 0, lit: true }), rr(0.5 - L / 2 + 0.01, 0.5 + sy * W * 0.3 - 0.03, 0.035, 0.06, '#e63946', 0.015, { stroke: 0 })); }); return S; }
+  function lightBar(x, W, c1, c2) { return grp([rr(x - 0.045, 0.5 - W * 0.34, 0.09, W * 0.68, '#2b2f33', 0.03, cso({ stroke: 0 })), rr(x - 0.035, 0.5 - W * 0.3, 0.07, W * 0.26, c1, 0.02, { stroke: 0, bl: 1, lit: true }), rr(x - 0.035, 0.5 + W * 0.04, 0.07, W * 0.26, c2, 0.02, { stroke: 0, bl: 2, lit: true }), rr(x - 0.035, 0.5 - W * 0.3, 0.07, W * 0.26, '#ffffff', 0.02, { stroke: 0, a: 0.35 }), rr(x - 0.035, 0.5 + W * 0.04, 0.07, W * 0.26, '#ffffff', 0.02, { stroke: 0, a: 0.35 })]); }
+  function beacon(x, y, col) { return grp([el(x - 0.04, y - 0.04, 0.08, 0.08, '#2b2f33', { stroke: 0 }), el(x - 0.03, y - 0.03, 0.06, 0.06, col, { stroke: 0, bl: 1, lit: true }), el(x - 0.03, y - 0.03, 0.06, 0.06, '#ffffff', { stroke: 0, a: 0.3 })]); }
+  var CARSLOTS = function (wall, accent) { return { wall: wall, roof: ['#e4572e', '#4361ee', '#3fa34d', '#8a5a33'], accent: accent || ['#ffd23f', '#ff8a3d', '#4cc9f0'] }; };
+
+  (function () { // しょうぼうしゃ
+    var L = 0.94, W = 0.4, S = carBase(L, W, '@wall'), i;
+    S.push(rr(0.06, 0.5 - W / 2 + 0.01, L - 0.04, 0.022, '#ffffff', 0, { stroke: 0 }), rr(0.06, 0.5 + W / 2 - 0.032, L - 0.04, 0.022, '#ffffff', 0, { stroke: 0 }));
+    S.push(rr(0.66, 0.5 - W * 0.4, 0.2, W * 0.8, '@wall', 0.05, cso()), windshield(0.84, W, 0.07));
+    S.push(rr(0.1, 0.38, 0.5, 0.24, '#e8f1f7', 0.02, cso({ stroke: '#8a9097' })), ln([[0.12, 0.43], [0.58, 0.43]], '#8a9097', 0.012), ln([[0.12, 0.57], [0.58, 0.57]], '#8a9097', 0.012));
+    for (i = 0; i < 8; i++) S.push(ln([[0.14 + i * 0.058, 0.38], [0.14 + i * 0.058, 0.62]], '#8a9097', 0.01));
+    S.push(rr(0.08, 0.34, 0.08, 0.32, '#cfd8df', 0.02, cso()), lightBar(0.7, W, '#ff3b3b', '#ffb703'), el(0.17, 0.46, 0.08, 0.08, '#2b2f33', { stroke: 0 }), headlights(L, W));
+    add('car_fire', 'しょうぼうしゃ', 1, 1, S, { slots: CARSLOTS(['#e63946', '#d62828', '#f25c54', '#c1121f']) });
+  })();
+  (function () { // パトカー
+    var L = 0.84, W = 0.36, S = carBase(L, W, '#1f2328', { outline: '#0d0f11' });
+    S.push(rr(0.5 - L * 0.26, 0.5 - W / 2 + 0.012, L * 0.5, W - 0.024, '#ffffff', 0.04, cso({ stroke: 0 })), windshield(0.5 + L * 0.16, W, 0.08), po([[0.5 - L * 0.2, 0.5 - W * 0.34], [0.5 - L * 0.2 - 0.07, 0.5 - W * 0.28], [0.5 - L * 0.2 - 0.07, 0.5 + W * 0.28], [0.5 - L * 0.2, 0.5 + W * 0.34]], '#35546e', cso({ stroke: 0 })));
+    S.push(rr(0.5 - L * 0.2, 0.5 - W * 0.34, L * 0.36, W * 0.68, '@wall', 0.05, cso({ stroke: '#9aa5ae' })), lightBar(0.5, W, '#ff3b3b', '#3a86ff'), tx(0.43, 0.5, '★', 0.09, '#1f2328'), headlights(L, W));
+    add('car_police', 'パトカー', 1, 1, S, { slots: CARSLOTS(['#ffffff', '#f4f6f8', '#eef3f8']) });
+  })();
+  (function () { // きゅうきゅうしゃ
+    var L = 0.92, W = 0.4, S = carBase(L, W, '#ffffff', { outline: '#9aa5ae' });
+    S.push(rr(0.5 - L / 2 + 0.03, 0.5 - W / 2 + 0.01, L - 0.06, 0.04, '#e63946', 0, { stroke: 0 }), rr(0.5 - L / 2 + 0.03, 0.5 + W / 2 - 0.05, L - 0.06, 0.04, '#e63946', 0, { stroke: 0 }), windshield(0.5 + L * 0.33, W, 0.08));
+    S.push(rr(0.5 - L * 0.44, 0.5 - W * 0.38, L * 0.62, W * 0.76, '#f1f4f6', 0.04, cso({ stroke: '#cdd5dc' })), rr(0.5 - L * 0.17 - 0.03, 0.4, 0.06, 0.2, '@wall', 0, { stroke: 0 }), rr(0.5 - L * 0.17 - 0.1, 0.47, 0.2, 0.06, '@wall', 0, { stroke: 0 }), lightBar(0.5 + L * 0.24, W, '#ff3b3b', '#ff3b3b'), headlights(L, W));
+    add('car_ambulance', 'きゅうきゅうしゃ', 1, 1, S, { slots: CARSLOTS(['#e63946', '#d62828', '#ef476f']) });
+  })();
+  (function () { // バス（ながい）
+    var L = 1.0, W = 0.42, S = carBase(L, W, '@accent', { outline: '#33404d' });
+    [-1, 1].forEach(function (sy) { for (var i = 0; i < 6; i++) S.push(rr(0.5 - L * 0.4 + i * L * 0.13, sy > 0 ? 0.5 + W / 2 - 0.075 : 0.5 - W / 2 + 0.025, L * 0.11, 0.05, '#35546e', 0.01, { stroke: 0 })); });
+    S.push(rr(0.5 - L * 0.43, 0.5 - W * 0.3, L * 0.8, W * 0.6, '#f4f6f8', 0.05, cso({ stroke: '#cdd5dc' })), rr(0.5 - L * 0.3, 0.5 - W * 0.2, L * 0.18, W * 0.4, '#cdd5dc', 0.03, { stroke: 0 }), rr(0.5, 0.5 - W * 0.2, L * 0.14, W * 0.4, '#cdd5dc', 0.03, { stroke: 0 }), rr(0.5 + L * 0.39, 0.5 - W * 0.42, 0.08, W * 0.84, '#35546e', 0.03, { stroke: 0 }), rr(0.5 + L * 0.4, 0.5 - W * 0.3, 0.02, W * 0.22, '#ffffff', 0, { stroke: 0, a: 0.45 }), rr(0.5 + L * 0.32, 0.5 - W * 0.2, 0.04, W * 0.4, '#ffb703', 0, { stroke: 0 }), headlights(L, W));
+    add('car_bus', 'バス', 1, 1, S, { slots: CARSLOTS(['#fff4e0'], ['#ffd23f', '#4cc9f0', '#8ed081', '#ff9fb2']) });
+  })();
+  (function () { // ロードローラー
+    var S = [rr(0.12, 0.2, 0.8, 0.66, "#000000", 0.15, { stroke: 0, a: 0.22 })];
+    [-1, 1].forEach(function (sy) { S.push(rr(0.1, 0.5 + sy * 0.215 - 0.075, 0.24, 0.15, '#26292d', 0.04, { stroke: 0 })); });
+    S.push(rr(0.1, 0.27, 0.24, 0.46, '#2b2f33', 0.04, { stroke: 0 }), ov(0.1, 0.27, 0.24, 0.46, 'check', '#4a5058', 0.04, 0.6, 0.04));
+    S.push(rr(0.62, 0.2, 0.26, 0.6, '#9aa5ae', 0.05, cso()), ov(0.62, 0.2, 0.26, 0.6, 'hline', '#5c6670', 0.06, 0.5, 0.05), rr(0.66, 0.2, 0.04, 0.6, '#ffffff', 0, { stroke: 0, a: 0.35 }));
+    S.push(rr(0.3, 0.3, 0.38, 0.4, '@wall', 0.06, cso()), rr(0.2, 0.3, 0.16, 0.4, '@wall', 0.05, cso()), rr(0.62, 0.42, 0.1, 0.16, '@wall', 0.03, cso()));
+    S.push(rr(0.42, 0.36, 0.24, 0.28, '#35546e', 0.04, cso()), rr(0.4, 0.34, 0.28, 0.32, null, 0.05, cso({ stroke: '#14283c', sw: 0.02 })), rr(0.44, 0.38, 0.2, 0.2, '#ffffff', 0.03, { stroke: 0, a: 0.28 }), rr(0.22, 0.34, 0.03, 0.12, '#5c6670', 0.01, { stroke: 0 }), beacon(0.4, 0.34, '#ff9a1f'), el(0.85, 0.46, 0.04, 0.08, '#fff6c8', { stroke: 0, lit: true }));
+    add('car_roller', 'ロードローラー', 1, 1, S, { slots: CARSLOTS(['#ffc300', '#ff9f1c', '#f4d35e']) });
+  })();
+  (function () { // じょせつしゃ
+    var L = 0.92, W = 0.4, S = carBase(L, W, '@wall', { outline: '#8a3b00' });
+    S.push(rr(0.14, 0.5 - W * 0.4, 0.34, W * 0.8, '#f4f6f8', 0.04, cso({ stroke: '#9aa5ae' })), ov(0.14, 0.5 - W * 0.4, 0.34, W * 0.8, 'dot', '#cdd5dc', 0.05, 0.9, 0.04), rr(0.5, 0.5 - W * 0.4, 0.2, W * 0.8, '@wall', 0.05, cso({ stroke: '#8a3b00' })), windshield(0.66, W, 0.07), beacon(0.58, 0.5, '#ffb703'), headlights(L, W));
+    S.push(po([[0.9, 0.2], [1.0, 0.2], [0.9, 0.86], [0.8, 0.86]], '#e8f1f7', cso()), pov([[0.9, 0.2], [1.0, 0.2], [0.9, 0.86], [0.8, 0.86]], 'stripe', '#ef476f', 0.07, 0.8), rr(0.78, 0.4, 0.06, 0.2, MET, 0.01, cso()));
+    add('car_plow', 'じょせつしゃ', 1, 1, S, { slots: CARSLOTS(['#ff8a3d', '#ffa62b', '#ffb703']) });
+  })();
+  (function () { // クレーンしゃ
+    var L = 1.0, W = 0.42, S = carBase(L, W, '@wall', { wheels: [-0.3, 0.05, 0.32], outline: '#7a5a00' });
+    S.push(rr(0.5 + L * 0.28, 0.5 - W * 0.4, 0.17, W * 0.8, '@wall', 0.05, cso({ stroke: '#7a5a00' })), windshield(0.5 + L * 0.38, W, 0.07), rr(0.5 - L * 0.48, 0.5 - W * 0.36, 0.12, W * 0.72, '#5c6670', 0.03, cso()));
+    [-1, 1].forEach(function (sy) { S.push(rr(0.5 - L * 0.16, 0.5 + sy * (W / 2 + 0.02) - 0.02, 0.28, 0.04, '#33404d', 0.01, { stroke: 0 })); });
+    S.push(rr(0.5 - L * 0.18, 0.5 - W * 0.34, 0.34, W * 0.68, '@wall', 0.04, cso({ stroke: '#7a5a00' })), ov(0.5 - L * 0.18, 0.5 - W * 0.34, 0.34, W * 0.68, 'hline', '#14283c', 0.06, 0.25, 0.04));
+    S.push(rr(0.46, 0.45, 0.5, 0.1, '#ffd23f', 0.02, cso({ stroke: '#7a5a00' })), ov(0.46, 0.45, 0.5, 0.1, 'stripe', '#14283c', 0.09, 0.5, 0.02), rr(0.9, 0.455, 0.06, 0.09, '#ffb703', 0.01, cso({ stroke: '#7a5a00' })), ln([[0.96, 0.5], [0.99, 0.5]], K, 0.02), el(0.98, 0.48, 0.04, 0.04, '#ef476f', { stroke: 0 }));
+    S.push(el(0.46, 0.43, 0.14, 0.14, '#5c6670', cso()), el(0.5, 0.47, 0.06, 0.06, '#ffb703', { stroke: 0 }), beacon(0.62, 0.38, '#ff9a1f'));
+    add('car_crane', 'クレーンしゃ', 1, 1, S, { slots: CARSLOTS(['#ffc300', '#ff9f1c', '#f4d35e']) });
+  })();
+  (function () { // レッカーしゃ
+    var L = 0.96, W = 0.4, S = carBase(L, W, '@wall', { outline: '#14283c' });
+    S.push(rr(0.5 + L * 0.12, 0.5 - W * 0.4, 0.2, W * 0.8, '@wall', 0.05, cso({ stroke: '#14283c' })), windshield(0.5 + L * 0.26, W, 0.07), beacon(0.5 + L * 0.16, 0.5, '#ff9a1f'));
+    S.push(rr(0.07, 0.5 - W * 0.4, 0.5, W * 0.8, '#33404d', 0.03, cso()), ov(0.07, 0.5 - W * 0.4, 0.5, W * 0.8, 'hline', '#5c6670', 0.05, 0.5, 0.03));
+    S.push(rr(0.14, 0.4, 0.34, 0.2, '#4cc9f0', 0.06, cso()), rr(0.26, 0.43, 0.14, 0.14, '#ffffff', 0.04, { stroke: 0, a: 0.45 }), rr(0.4, 0.42, 0.05, 0.16, '#35546e', 0.02, { stroke: 0 }), rr(0.14, 0.42, 0.04, 0.16, '#35546e', 0.02, { stroke: 0 }));
+    S.push(ln([[0.07, 0.34], [0.55, 0.34]], '#ffd23f', 0.02), ln([[0.07, 0.66], [0.55, 0.66]], '#ffd23f', 0.02), ln([[0.03, 0.4], [0.07, 0.4]], MET, 0.03), ln([[0.03, 0.6], [0.07, 0.6]], MET, 0.03), headlights(L, W));
+    add('car_tow', 'レッカーしゃ', 1, 1, S, { slots: CARSLOTS(['#ef476f', '#ff8a3d', '#3fa34d', '#4361ee']) });
   })();
 };

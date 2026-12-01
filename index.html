@@ -5207,6 +5207,7 @@
       function drawDesign(g, sx, sy, ts, d, seed) {
         var top = sy + d.h * ts;
         (d.shapes || []).forEach(function (s) {
+          if (s.bl && Math.floor(performance.now() / 180) % 2 !== s.bl - 1) return; // ピカピカ（サイレンの ランプ。A/B が こうごに つく）
           g.save();
           g.globalAlpha = s.a === undefined ? 1 : s.a;
           var fill = s.fill ? designSlotColor(s.fill, d.slots, seed) : null, stroke = s.stroke ? designSlotColor(s.stroke, d.slots, seed) : null;
@@ -7661,6 +7662,8 @@
         updateDispatches(now);
         updateBuses(now);
         drawBuses(g, ts, now);
+        updateWorkCar(now);
+        drawWorkCar(g, ts, now);
         drawDispatches(g, ts, now, false);
         drawCrossingGates(g, ts, now, x0, y0, x1, y1);
         drawEnvironment(g, ts, now, x0, y0, x1, y1);
@@ -9767,7 +9770,7 @@
         var b = buildings[bkey];
         if (!b || !SERVICE[b.kind] || isUC(b) || dispatchActive(bkey)) return false;
         var p = bkey.split(','), sz = bSize(b);
-        var d0 = { bkey: bkey, kind: b.kind, x: +p[0], y: +p[1], w: sz.w, h: sz.h, t0: performance.now() };
+        var d0 = { bkey: bkey, kind: b.kind, x: +p[0], y: +p[1], w: sz.w, h: sz.h, t0: performance.now(), seed: Math.random() };
         // みちに めんして いれば、みちを はしって とおくまで いって もどる（なければ いままでどおり たてものの まわりを 1しゅう）
         var rp = roadRouteFrom(d0);
         if (rp) { d0.road = true; d0.path = rp; d0.pos = 0; d0.last = d0.t0; }
@@ -9896,7 +9899,7 @@
         if (!P || P.length < 2) return false;
         d.pos = clamp(d.pos, 0, end);
         // でる ときと もどる ときは ゆっくり
-        var sp = CAR_SPEED * (d.pos < 1 || d.pos > end - 1 ? 0.5 : 1), np = d.pos + sp * dt;
+        var sp = CAR_SPEED * (d.spd || 1) * (d.pos < 1 || d.pos > end - 1 ? 0.5 : 1), np = d.pos + sp * dt;
         // この さきの ふみきり： しゃだんきが おりて いたら てまえ（まんなかの 0.75マス まえ）で まつ
         var stopAt = null;
         for (var j = Math.ceil(d.pos); j <= Math.min(end, Math.ceil(np) + 1); j++) {
@@ -10014,8 +10017,9 @@
           roundRectPath(g, x - ts * 0.035, yy - Wd * 0.13, ts * 0.07, Wd * 0.26, ts * 0.02); g.fill();
         });
       }
-      function drawServiceCar(g, kind, ts, now) {
+      function drawServiceCar(g, kind, ts, now, seed) {
         var st = SERVICE[kind];
+        if (drawCarDesign(g, ts, kind === 'hospital' ? 'ambulance' : kind, seed)) return;
         if (kind === 'fire') {
           // しょうぼうしゃ： ながい あかい くるま。まえに うんてんせき、うしろに はしご
           var L = ts * 1.0, Wd = ts * 0.4;
@@ -10137,6 +10141,7 @@
       }
       // バス（うえから）： いろの からだ、よこに まどの ならび、しろい やねに エアコン、まえに おおきな まど
       function drawBus(g, col, ts) {
+        if (drawCarDesign(g, ts, 'bus', 0.1, col)) return;
         var L = ts * 1.18, Wd = ts * 0.42;
         topCarBase(g, ts, L, Wd, col, 'rgba(0,0,0,0.35)');
         g.fillStyle = '#35546e';
@@ -10177,6 +10182,112 @@
           g.fillStyle = '#2f6fd0'; g.fillRect(sx - ts * 0.06, sy - ts * 0.02, ts * 0.12, ts * 0.04);
         });
       }
+      /* ---------- 🚧 みちの おしごと くるま（2026-12-01〜） ----------
+         ロードローラー（みちが のびた あと）・じょせつしゃ（ゆきが つもった とき）・クレーンしゃ（こうじ ちゅうの たてもの）・
+         レッカーしゃ（ふみきりの そば。ときどき）。えきから みちを はしって げんばへ いき、すこし とまって もどる。
+         はしって いる あいだ、1だいずつ、90〜180びょうに 1かい だけ（ひんぱんに ならない ように）。保存しない。おかねは ふえない（えんしゅつ） */
+      var WORK = {
+        roller: { spd: 0.6, stay: 4, done: '🛞 みちが ぴかぴかに なったよ' },
+        plow: { spd: 0.85, stay: 2, done: '❄️ ゆきを どけたよ' },
+        crane: { spd: 0.8, stay: 4.5, done: '🏗️ たてものを てつだったよ' },
+        tow: { spd: 1, stay: 3, done: '🛻 だいじょうぶ！' }
+      };
+      var workCar = null, nextWork = 0, lastRoadAt = 0, lastRoadCell = null, WORK_MIN_MS = 90000, WORK_RAND_MS = 90000;
+      var carDesignCache = {};
+      // くるまの デザイン（designs.js の car_○○）。あれば それで かく。むき・かたむきは よびだし がわで まわして ある（みぎむき が まえ）
+      function drawCarDesign(g, ts, kind, seed, accent) {
+        var dz = designFor('car_' + kind, 1, 1, seed || 0.1);
+        if (!dz) return false;
+        if (accent) {
+          var ck = kind + accent;
+          dz = carDesignCache[ck] || (carDesignCache[ck] = Object.assign({}, dz, { slots: Object.assign({}, dz.slots, { accent: [accent] }) }));
+        }
+        drawDesign(g, -ts / 2, -ts / 2, ts, dz, seed || 0.1);
+        return true;
+      }
+      // えき（sRect）の となりの みちから、まとの たてもの（tRect）の となりの みちまで。いって とまって おなじ みちを もどる
+      function roadPathFromTo(sRect, tRect) {
+        var prev = {}, q = [], i, d;
+        for (var yy = sRect.y - 1; yy <= sRect.y + sRect.h; yy++) for (var xx = sRect.x - 1; xx <= sRect.x + sRect.w; xx++) {
+          var inX = xx >= sRect.x && xx < sRect.x + sRect.w, inY = yy >= sRect.y && yy < sRect.y + sRect.h, k0 = key(xx, yy);
+          if (inX !== inY && roads[k0] && !rails[k0] && prev[k0] === undefined) { prev[k0] = null; q.push([xx, yy]); }
+        }
+        var goal = null;
+        function nextTo(c) {
+          var inX = c[0] >= tRect.x && c[0] < tRect.x + tRect.w, inY = c[1] >= tRect.y && c[1] < tRect.y + tRect.h;
+          if (inX && inY) return false;
+          for (var dd = 0; dd < 4; dd++) { var ax = c[0] + DX[dd], ay = c[1] + DY[dd]; if (ax >= tRect.x && ax < tRect.x + tRect.w && ay >= tRect.y && ay < tRect.y + tRect.h) return true; }
+          return false;
+        }
+        for (i = 0; i < q.length && !goal; i++) {
+          if (nextTo(q[i])) { goal = q[i]; break; }
+          for (d = 0; d < 4; d++) {
+            var nx = q[i][0] + DX[d], ny = q[i][1] + DY[d], nk = key(nx, ny);
+            if (roads[nk] && !rails[nk] && prev[nk] === undefined) { prev[nk] = key(q[i][0], q[i][1]); q.push([nx, ny]); }
+          }
+        }
+        if (!goal) return null;
+        var go = [];
+        for (var c = key(goal[0], goal[1]); c; c = prev[c]) { var cp = c.split(','); go.unshift([+cp[0] + 0.5, +cp[1] + 0.5]); }
+        if (go.length > CAR_ROUTE_MAX + 12) return null;
+        var first = go[0], door = [clamp(first[0], sRect.x + 0.3, sRect.x + sRect.w - 0.3), clamp(first[1], sRect.y + 0.3, sRect.y + sRect.h - 0.3)];
+        var back = go.slice(0, -1).reverse();
+        return { path: [door].concat(go, back, [door]), mid: go.length };
+      }
+      function pickWorkTarget(now) {
+        var c = [];
+        if (snowCover > 0.35) { c.push({ kind: 'plow' }); c.push({ kind: 'plow' }); }
+        if (lastRoadCell && now - lastRoadAt < 150000 && roads[key(lastRoadCell[0], lastRoadCell[1])]) c.push({ kind: 'roller', t: { x: lastRoadCell[0], y: lastRoadCell[1], w: 1, h: 1 } });
+        var ucs = Object.keys(buildings).filter(function (k) { return isUC(buildings[k]); });
+        if (ucs.length) { var uk = ucs[Math.floor(Math.random() * ucs.length)], up = uk.split(','), us = bSize(buildings[uk]); c.push({ kind: 'crane', t: { x: +up[0], y: +up[1], w: us.w, h: us.h } }); }
+        if (crossings.length && Math.random() < 0.5) { var cr = crossings[Math.floor(Math.random() * crossings.length)], cq = cr.k.split(','); c.push({ kind: 'tow', t: { x: +cq[0], y: +cq[1], w: 1, h: 1 } }); }
+        return c.length ? c[Math.floor(Math.random() * c.length)] : null;
+      }
+      function startWorkCar(now) {
+        var pick = pickWorkTarget(now);
+        if (!pick) return false;
+        var sts = roadStations(), best = null;
+        sts.forEach(function (s) {
+          var r;
+          if (pick.t) r = roadPathFromTo(s, pick.t);
+          else { var rr0 = roadRouteFrom(s); r = rr0 && { path: rr0, mid: Math.floor((rr0.length - 1) / 2) }; }
+          if (r && (!best || r.path.length < best.r.path.length)) best = { r: r, s: s };
+        });
+        if (!best) return false;
+        workCar = { kind: pick.kind, path: best.r.path, mid: best.r.mid, midDone: false, midWait: 0, pos: 0, t0: now, last: now, spd: WORK[pick.kind].spd, seed: 0.1 + Math.random() * 0.8, sx: best.s.x, sy: best.s.y, waiting: false, waitT: 0 };
+        var wi = soundPos(best.s.x, best.s.y); wi.kind = pick.kind; notifySound('work-car', wi);
+        return true;
+      }
+      function updateWorkCar(now) {
+        if (!running || buildMode) { if (workCar) workCar.last = now; if (nextWork) nextWork += 0; return; }
+        if (!workCar) {
+          if (!nextWork) nextWork = now + 30000 + Math.random() * 40000;
+          if (now < nextWork) return;
+          nextWork = now + WORK_MIN_MS + Math.random() * WORK_RAND_MS;
+          startWorkCar(now);
+          return;
+        }
+        var w = workCar;
+        if (w.midWait > 0) {
+          w.midWait -= Math.min(0.1, (now - w.last) / 1000); w.last = now;
+          if (w.midWait <= 0) w.midDone = true;
+          return;
+        }
+        var before = w.pos, ok = updateRoadCar(w, now);
+        if (w.pos - before > 1.5) w.midDone = true; // ふみきりで ひきかえした
+        if (ok && !w.midDone && w.pos >= w.mid) { w.pos = w.mid; w.midWait = WORK[w.kind].stay; return; }
+        if (!ok) { showAdvice(w.sx, w.sy, WORK[w.kind].done, 'info'); workCar = null; }
+      }
+      function drawWorkCar(g, ts, now) {
+        var w = workCar; if (!w) return;
+        var pos = roadCarPos(w);
+        var px = (pos.x - cam.x) * ts, py = (pos.y - cam.y) * ts;
+        if (px < -ts * 2 || py < -ts * 2 || px > viewW + ts * 2 || py > viewH + ts * 2) return;
+        g.save(); g.translate(px, py); g.rotate(pos.ang);
+        if (Math.cos(pos.ang) < -1e-6) g.scale(1, -1);
+        if (!drawCarDesign(g, ts, w.kind, w.seed)) { topCarBase(g, ts, ts * 0.9, ts * 0.42, '#ffc300', 'rgba(0,0,0,0.35)'); topCarLights(g, ts, ts * 0.9, ts * 0.42); }
+        g.restore();
+      }
       // えきに となりあう みちの マス（バスてい）
       function busStopCell(sk) {
         var b = buildings[sk]; if (!b) return null;
@@ -10205,7 +10316,7 @@
           if (pos.out) g.globalAlpha = 0.85;
           g.rotate(pos.ang);
           if (Math.cos(pos.ang) < -1e-6) g.scale(1, -1);
-          drawServiceCar(g, d.kind, ts, now);
+          drawServiceCar(g, d.kind, ts, now, d.seed);
           g.restore();
         });
       }
@@ -11748,7 +11859,7 @@
         return false;
       }
       function placeRoad(x, y) {
-        roads[key(x, y)] = 1;
+        roads[key(x, y)] = 1; lastRoadAt = performance.now(); lastRoadCell = [x, y];
         notifySound('road-grow', soundPos(x, y));
       }
       // こどもが かつ： みちの うえに せんろ（ふみきりに ならない もの）・たてもの・かざり・なかま などが きたら その マスの みちを けす
