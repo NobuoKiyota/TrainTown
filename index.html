@@ -1086,6 +1086,9 @@
           <button class="tbtn tool" data-tool="b:busstop" data-page="2"><span class="big-emoji">🚏</span><span class="lb">バスてい</span><span class="cost">💰60</span></button>
           <button class="tbtn tool" data-tool="b:park" data-page="3"><span class="big-emoji">🌳</span><span class="lb">こうえん</span><span class="cost">💰100</span></button>
           <button class="tbtn tool" data-tool="b:ferris" data-page="3"><span class="big-emoji">🎡</span><span class="lb">かんらんしゃ</span><span class="cost">💰600</span></button>
+          <button class="tbtn tool" data-tool="b:merry" data-page="3"><span class="big-emoji">🎠</span><span class="lb">メリーゴーランド</span><span class="cost">💰500</span></button>
+          <button class="tbtn tool" data-tool="b:swing" data-page="3"><span class="big-emoji">🎪</span><span class="lb">そらブランコ</span><span class="cost">💰700</span></button>
+          <button class="tbtn tool" data-tool="b:coaster" data-page="3"><span class="big-emoji">🎢</span><span class="lb">ジェットコースター</span><span class="cost">💰900</span></button>
           <button class="tbtn tool tool-fixed" data-tool="move"><span class="big-emoji">✋</span><span class="lb">うごかす</span></button>
           <button class="tbtn tool tool-fixed" data-tool="e"><svg viewBox="0 0 40 24" aria-hidden="true"><rect x="7" y="6" width="22" height="13" rx="3" fill="#ff9fb2" stroke="#d63d5c" stroke-width="2" transform="rotate(-8 18 12)"/><rect x="22" y="5" width="9" height="13" rx="2" fill="#cfe3f2" transform="rotate(-8 18 12)"/></svg><span class="lb">けす</span></button>
         </div>
@@ -2648,7 +2651,7 @@
       /* ---------- ねだん ---------- */
       var COSTS = {
         rail: { m: 5, w: 1, i: 1 },
-        mansion: { m: 350 }, school: { m: 400 }, fire: { m: 300 }, post: { m: 140 }, busstop: { m: 60 }, park: { m: 100 }, ferris: { m: 600 },
+        mansion: { m: 350 }, school: { m: 400 }, fire: { m: 300 }, post: { m: 140 }, busstop: { m: 60 }, park: { m: 100 }, ferris: { m: 600 }, merry: { m: 500 }, swing: { m: 700 }, coaster: { m: 900 },
         station: { m: 150, w: 10 }, station_big: { m: 400, w: 25 }, garage: { m: 250, w: 20, i: 10 },
         house: { m: 80 }, house_big: { m: 180 },
         building: { m: 250 }, building_big: { m: 500 },
@@ -2666,7 +2669,8 @@
         pan: 2, konbini: 2, hanaya: 2, honya: 2, cake: 2, ramen: 2, super: 4
       };
       // おみせの こうえき： 一定時間ごとに 入る 小さな しゅうにゅう（えきの しゅうにゅうとは べつ）
-      var SHOP_INCOME = { pan: 4, konbini: 6, hanaya: 4, honya: 4, cake: 5, ramen: 6, super: 10, ferris: 12 };
+      var RIDES = ['ferris', 'merry', 'swing', 'coaster'];
+      var SHOP_INCOME = { pan: 4, konbini: 6, hanaya: 4, honya: 4, cake: 5, ramen: 6, super: 10, ferris: 12, merry: 9, swing: 11, coaster: 16 };
       var SHOP_STYLE = {
         pan: { emoji: '🥐', label: 'パンや', awning: '#f4842b' },
         konbini: { emoji: '🏪', label: 'コンビニ', awning: '#2fbf71' },
@@ -2881,7 +2885,7 @@
         house: [1, 1], house_big: [2, 2],
         building: [1, 2], building_big: [2, 3],
         super: [2, 2], hospital: [2, 2], police: [2, 2],
-        mansion: [2, 2], school: [3, 2], fire: [2, 2], post: [1, 1], park: [2, 2], ferris: [3, 3]
+        mansion: [2, 2], school: [3, 2], fire: [2, 2], post: [1, 1], park: [2, 2], ferris: [3, 3], merry: [3, 3], swing: [3, 3], coaster: [4, 4]
       };
       function baseSize(kind) { var s = BSIZE[kind] || [1, 1]; return { w: s[0], h: s[1] }; }
       function bSize(b) { return b && b.w > 0 && b.h > 0 ? { w: b.w, h: b.h } : { w: 1, h: 1 }; }
@@ -3541,7 +3545,7 @@
         notifySound('station-stop', { kind: info.kind, gain: info.gain });
         tr.cellsSinceStop = 0;
         var sGain = isIdle() ? Math.max(1, Math.round(info.gain * 0.25)) : info.gain;
-        money += sGain; bump('stops'); bump('earned', sGain);
+        money += sGain; statBump('stops'); statBump('earned', sGain);
         addFloat(info.sx, info.sy, '💰+' + sGain + (info.houses ? ' 🏠×' + info.houses : ''), '#e8a100');
         bump('resMoney');
         sndCoin();
@@ -4491,7 +4495,7 @@
          つみあげ（しゅつどう・かせいだ おかね など）は localStorage `densha-stats-v1`。スタンプは `densha-stamps-v1` に `m_<id>`。れんしゅう中は かぞえない */
       var STATS_KEY = 'densha-stats-v1', pstats = {}, statsDirty = false, statsTick = 0;
       try { pstats = JSON.parse(localStorage.getItem(STATS_KEY)) || {}; } catch (e) { pstats = {}; }
-      function bump(k, n) { if (tut) return; pstats[k] = (pstats[k] || 0) + (n === undefined ? 1 : n); statsDirty = true; }
+      function statBump(k, n) { if (tut) return; pstats[k] = (pstats[k] || 0) + (n === undefined ? 1 : n); statsDirty = true; }
       function townStats() {
         var t = { house: 0, tower: 0, shop: 0, station: 0, garage: 0, ferris: 0, park: 0, school: 0, service: 0, busstop: 0, bridge: 0 }, k;
         var SHOPS = ['pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen', 'super'];
@@ -4503,7 +4507,7 @@
           else if (SHOPS.indexOf(kd) >= 0) t.shop++;
           else if (isStationKind(kd)) t.station++;
           else if (kd === 'garage') t.garage++;
-          else if (kd === 'ferris') t.ferris++;
+          else if (RIDES.indexOf(kd) >= 0) t.ferris++;
           else if (kd === 'park') t.park++;
           else if (kd === 'school') t.school++;
           else if (SERVICE[kd]) t.service++;
@@ -4521,7 +4525,7 @@
         ['pop100', '👥', 'すむひと 100にん', function (t) { return t.pop >= 100; }], ['pop500', '🌆', 'すむひと 500にん', function (t) { return t.pop >= 500; }],
         ['st3', '🚉', 'えき 3つ', function (t) { return t.station >= 3; }], ['tr3', '🚃', 'でんしゃ 3だい', function (t) { return t.trains >= 3; }],
         ['tr6', '🚄', 'でんしゃ 6だい', function (t) { return t.trains >= 6; }], ['garage', '🏭', 'しゃこを つくった', function (t) { return t.garage >= 1; }],
-        ['ferris', '🎡', 'かんらんしゃ', function (t) { return t.ferris >= 1; }], ['bridge', '🌉', 'はしを かけた', function (t) { return t.bridge >= 1; }],
+        ['ferris', '🎡', 'のりものを たてた', function (t) { return t.ferris >= 1; }], ['rides4', '🎢', 'のりもの 4しゅ ぜんぶ', function () { var n = 0; RIDES.forEach(function (r) { if ((pstats.seen || {})[r]) n++; }); return n >= 4; }], ['bridge', '🌉', 'はしを かけた', function (t) { return t.bridge >= 1; }],
         ['road50', '🛣️', 'みち 50マス', function (t) { return t.roads >= 50; }], ['road200', '🗺️', 'みち 200マス', function (t) { return t.roads >= 200; }],
         ['cross', '🚧', 'ふみきり', function (t) { return t.cross >= 1; }], ['bus', '🚌', 'バスが とまった', function () { return (pstats.busStops || 0) >= 1; }],
         ['fire', '🚒', 'しょうぼうしゃ しゅつどう', function () { return (pstats.d_fire || 0) >= 1; }], ['police', '🚓', 'パトカー しゅつどう', function () { return (pstats.d_police || 0) >= 1; }],
@@ -4543,7 +4547,7 @@
       function markCar(k) { if (tut) return; var sc = pstats.seenCar = pstats.seenCar || {}; if (!sc[k]) { sc[k] = 1; statsDirty = true; } }
       function statsFlush() { if (!statsDirty) return; statsDirty = false; try { localStorage.setItem(STATS_KEY, JSON.stringify(pstats)); } catch (e) {} }
       function statsStep() {
-        if (!tut) bump('sec', 1);
+        if (!tut) statBump('sec', 1);
         if (++statsTick % 5 === 0) { if (!tut) albumSeen(); stampCheck(); statsFlush(); }
       }
       var albumTab = 'num';
@@ -5348,6 +5352,15 @@
           if (an.k === 'rot') { g.translate(px, py); g.rotate(ph); g.translate(-px, -py); }
           else if (an.k === 'sway') { g.translate(px, py); g.rotate(Math.sin(ph) * a); g.translate(-px, -py); }
           else if (an.k === 'orbit') { g.translate(px, py); g.rotate(ph); g.translate(-px, -py); var ox = sx + (an.cx || 0) * ts, oy = sy + (an.cy || 0) * ts; g.translate(ox, oy); g.rotate(-ph); g.translate(-ox, -oy); }
+          else if (an.k === 'path' && an.pts && an.pts.length > 1) {
+            var PP = an.pts, PL = an._L;
+            if (!PL) { PL = [0]; for (var pi = 1; pi <= PP.length; pi++) { var pa = PP[pi - 1], pb = PP[pi % PP.length]; PL.push(PL[pi - 1] + Math.hypot(pb[0] - pa[0], pb[1] - pa[1])); } Object.defineProperty(an, '_L', { value: PL, enumerable: false }); }
+            var pu = (((A.t / 1000 * (an.sp || 0.1) + (an.ph || 0)) % 1) + 1) % 1 * PL[PL.length - 1], pk = 1;
+            while (pk < PL.length - 1 && PL[pk] < pu) pk++;
+            var q0 = PP[pk - 1], q1 = PP[pk % PP.length], pf = (pu - PL[pk - 1]) / ((PL[pk] - PL[pk - 1]) || 1), qx = q0[0] + (q1[0] - q0[0]) * pf, qy = q0[1] + (q1[1] - q0[1]) * pf;
+            g.translate((qx - (an.cx || 0)) * ts, (qy - (an.cy || 0)) * ts);
+            if (an.rot) { var rx0 = sx + (an.cx || 0) * ts, ry0 = sy + (an.cy || 0) * ts; g.translate(rx0, ry0); g.rotate(Math.atan2(q1[1] - q0[1], q1[0] - q0[0])); g.translate(-rx0, -ry0); }
+          }
           else if (an.k === 'bob') g.translate(0, Math.sin(ph) * a * ts);
           else if (an.k === 'slide') g.translate(Math.sin(ph) * a * ts, 0);
         }
@@ -5581,6 +5594,10 @@
           drawTree(g, sx + W * 0.85, sy + H * 0.86, ts * 0.5, 'tree');
           drawTree(g, sx + W * 0.12, sy + H * 0.62, ts * 0.45, 'sakura');
           top = sy;
+        } else if (kind === 'merry' || kind === 'swing' || kind === 'coaster') {
+          g.fillStyle = '#e9dcc0'; roundRectPath(g, sx + m, sy + H * 0.2, W - m * 2, H * 0.76, ts * 0.12); g.fill();
+          g.font = Math.round(Math.min(W, H) * 0.6) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
+          g.fillText(kind === 'merry' ? '🎠' : kind === 'swing' ? '🎪' : '🎢', sx + W / 2, sy + H * 0.58); top = sy + H * 0.2;
         } else if (kind === 'ferris') {
           // かんらんしゃ： まわる おおきな わ と ゴンドラ
           var fcx = sx + W / 2, fcy = sy + H * 0.36, R = Math.min(W, H) * 0.46, rot = performance.now() / 6000;
@@ -7060,7 +7077,7 @@
       var LOD_COL = {
         station: ['#d9dde1', '#4361ee'], station_big: ['#d9dde1', '#c8553d'], garage: ['#c9ced3', '#5b6b7a'], building: ['#bcd8ea', '#8fa9bf'],
         building_big: ['#8fb8d8', '#5f80a0'], hospital: ['#ffffff', '#e63946'], police: ['#e3edf7', '#2f4a8a'], super: ['#fffaf0', '#8338ec'],
-        mansion: ['#f3ead8', '#9aa5ad'], school: ['#fff4e0', '#c8553d'], fire: ['#e63946', '#b8323d'], post: ['#ffffff', '#e8452f'], busstop: ['#e8f0f8', '#2f6fd0'], park: ['#8fd884', '#5fae55'], ferris: ['#e9dcc0', '#4361ee']
+        mansion: ['#f3ead8', '#9aa5ad'], school: ['#fff4e0', '#c8553d'], fire: ['#e63946', '#b8323d'], post: ['#ffffff', '#e8452f'], busstop: ['#e8f0f8', '#2f6fd0'], park: ['#8fd884', '#5fae55'], ferris: ['#e9dcc0', '#4361ee'], merry: ['#e9dcc0', '#ef476f'], swing: ['#d8d2c8', '#ffd23f'], coaster: ['#e9dcc0', '#ef476f']
       };
       function drawBuildingLOD(g, sx, sy, ts, kind, w, h, seed) {
         var W = w * ts, H = h * ts, m = ts * 0.1, col = LOD_COL[kind] || ['#fffaf0', '#e4572e'];
@@ -10005,7 +10022,7 @@
         var rp = roadRouteFrom(d0);
         if (rp) { d0.road = true; d0.path = rp; d0.pos = 0; d0.last = d0.t0; }
         else if (ringHasRail(d0)) d0.peek = peekSide(d0);
-        dispatches.push(d0); bump('d_' + b.kind); markCar(b.kind === 'hospital' ? 'ambulance' : b.kind);
+        dispatches.push(d0); statBump('d_' + b.kind); markCar(b.kind === 'hospital' ? 'ambulance' : b.kind);
         var dc = soundPos(+p[0] + sz.w / 2, +p[1] + sz.h / 2);
         if (!auto || dc.visible) sirenSound(b.kind);
         dc.kind = b.kind; dc.auto = !!auto;
@@ -10363,7 +10380,7 @@
           if (bs.pos - before > 1.5) bs.midDone = true; // ふみきりで ひきかえした
           if (ok && bs.mid !== undefined && !bs.midDone && bs.pos >= bs.mid) {
             bs.pos = bs.mid; bs.midWait = BUS_STOP_DWELL;
-            var mp = bs.path[bs.mid], si = soundPos(mp[0] - 0.5, mp[1] - 0.5); si.kind = 'bus'; notifySound('bus-stop', si); bump('busStops'); markCar('bus');
+            var mp = bs.path[bs.mid], si = soundPos(mp[0] - 0.5, mp[1] - 0.5); si.kind = 'bus'; notifySound('bus-stop', si); statBump('busStops'); markCar('bus');
             return;
           }
           if (!ok) { bs.stop = bs.path[bs.path.length - 1]; bs.path = null; bs.dwell = BUS_DWELL; }
@@ -10581,7 +10598,7 @@
         if (!best) return false;
         var tgx = pick.t ? pick.t.x : best.s.x, tgy = pick.t ? pick.t.y : best.s.y;
         workCars.push({ tx: tgx, ty: tgy, kind: pick.kind, path: best.r.path, mid: best.r.mid, midDone: false, midWait: 0, pos: 0, t0: now, last: now, spd: WORK[pick.kind].spd, seed: 0.1 + Math.random() * 0.8, sx: best.s.x, sy: best.s.y, waiting: false, waitT: 0 });
-        bump('workCars'); markCar(pick.kind); var wi = soundPos(best.s.x, best.s.y); wi.kind = pick.kind; notifySound('work-car', wi);
+        statBump('workCars'); markCar(pick.kind); var wi = soundPos(best.s.x, best.s.y); wi.kind = pick.kind; notifySound('work-car', wi);
         return true;
       }
       function updateWorkCar(now) {
@@ -12570,7 +12587,7 @@
             if (!sAmt) continue;
             if (im < 1) sAmt = Math.max(1, Math.round(sAmt * im));
             var sp = sk.split(','), ssz = bSize(buildings[sk]);
-            money += sAmt; shopGain += sAmt; bump('earned', sAmt);
+            money += sAmt; shopGain += sAmt; statBump('earned', sAmt);
             addFloat(+sp[0] + (ssz.w - 1) / 2, +sp[1] + (ssz.h - 1) / 2, '💰+' + sAmt, '#2fbf71');
           }
           if (shopGain > 0) sndCoin();
@@ -12720,7 +12737,7 @@
           else if (SERVICE[b.kind]) info = '👥 ' + (POP[b.kind] || 0) + 'にん はたらいてるよ　👆 ' + (b.kind === 'fire' ? '🚒' : b.kind === 'police' ? '🚓' : '🚑');
           // いえ（いえ・おおきいいえ・マンション）は すんでる、それ いがいは はたらいてる
           else if (POP[b.kind]) info = '👥 ' + POP[b.kind] + (RESIDENT_KINDS[b.kind] ? 'にん すんでるよ' : 'にん はたらいてるよ');
-          else if (SHOP_STYLE[b.kind] || b.kind === 'super' || b.kind === 'ferris') info = '💰 ときどき ふえるよ';
+          else if (SHOP_STYLE[b.kind] || b.kind === 'super' || RIDES.indexOf(b.kind) >= 0) info = '💰 ときどき ふえるよ';
           else info = '😊';
         } else if (ob.type === 'w') {
           var wk = ob.w.kind, wp = paletteInfo('w:' + wk), yv = workerYieldAt(wk, ob.w.x, ob.w.y);

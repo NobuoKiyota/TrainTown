@@ -72,6 +72,7 @@ add('fire', 'しょうぼうしょ', 2, 2, box({ w: 2, h: 2, floors: 2, fh: 0.55
 add('busstop', 'バスてい', 1, 1, [el(0.1, 0.8, 0.8, 0.19, '#000000', { stroke: 0, a: 0.18 }), rr(0.15, 0.55, 0.05, 0.4, '#8a9097', 0.01), rr(0.8, 0.55, 0.05, 0.4, '#8a9097', 0.01), po([[0.08, 0.58], [0.2, 0.42], [0.8, 0.42], [0.92, 0.58]], '#4361ee'), rr(0.22, 0.74, 0.56, 0.05, WD, 0.01), el(0.4, 0.18, 0.2, 0.2, '#ffffff'), tx(0.5, 0.28, 'バス', 0.08, '#4361ee'), ln([[0.5, 0.38], [0.5, 0.45]], '#5c6670', 0.02)]);
 
 require('./samples_v2.js')(add, { rr: rr, el: el, po: po, ln: ln, tx: tx, K: K, GL: GL, WD: WD, knob: knob, archPts: archPts });
+require('./samples_rides.js')(add, { rr: rr, el: el, po: po, ln: ln, tx: tx, K: K, GL: GL, WD: WD, knob: knob, archPts: archPts });
 function designTop(d) { var m = d.h; d.shapes.forEach(function (s) { if (s.t === 'rect' || s.t === 'ellipse') m = Math.min(m, s.y, s.y + s.h); else if (s.pts) s.pts.forEach(function (p) { m = Math.min(m, p[1]); }); else if (s.t === 'text') m = Math.min(m, s.y - (s.size || 0.2) / 2); }); return Math.round(m * 1000) / 1000; }
 var SLOTS = { wall: ['#fff4e0', '#f6e1d8', '#e6eef5', '#e4efe2'], roof: ['#e4572e', '#4361ee', '#3fa34d', '#8a5a33'], accent: ['#ffd23f', '#ff8a3d', '#4cc9f0'] };
 Object.keys(D).forEach(function (k) { D[k].forEach(function (d) { d.on = true; d.slots = d.slots || JSON.parse(JSON.stringify(SLOTS)); d.top = designTop(d); }); });

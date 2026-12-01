@@ -265,6 +265,15 @@ function designShapePath(g, s, sx, sy, ts) {
     if (an.k === 'rot') { g.translate(px, py); g.rotate(ph); g.translate(-px, -py); }
     else if (an.k === 'sway') { g.translate(px, py); g.rotate(Math.sin(ph) * a); g.translate(-px, -py); }
     else if (an.k === 'orbit') { g.translate(px, py); g.rotate(ph); g.translate(-px, -py); var ox = sx + (an.cx || 0) * ts, oy = sy + (an.cy || 0) * ts; g.translate(ox, oy); g.rotate(-ph); g.translate(-ox, -oy); }
+          else if (an.k === 'path' && an.pts && an.pts.length > 1) {
+            var PP = an.pts, PL = an._L;
+            if (!PL) { PL = [0]; for (var pi = 1; pi <= PP.length; pi++) { var pa = PP[pi - 1], pb = PP[pi % PP.length]; PL.push(PL[pi - 1] + Math.hypot(pb[0] - pa[0], pb[1] - pa[1])); } Object.defineProperty(an, '_L', { value: PL, enumerable: false }); }
+            var pu = (((A.t / 1000 * (an.sp || 0.1) + (an.ph || 0)) % 1) + 1) % 1 * PL[PL.length - 1], pk = 1;
+            while (pk < PL.length - 1 && PL[pk] < pu) pk++;
+            var q0 = PP[pk - 1], q1 = PP[pk % PP.length], pf = (pu - PL[pk - 1]) / ((PL[pk] - PL[pk - 1]) || 1), qx = q0[0] + (q1[0] - q0[0]) * pf, qy = q0[1] + (q1[1] - q0[1]) * pf;
+            g.translate((qx - (an.cx || 0)) * ts, (qy - (an.cy || 0)) * ts);
+            if (an.rot) { var rx0 = sx + (an.cx || 0) * ts, ry0 = sy + (an.cy || 0) * ts; g.translate(rx0, ry0); g.rotate(Math.atan2(q1[1] - q0[1], q1[0] - q0[0])); g.translate(-rx0, -ry0); }
+          }
           else if (an.k === 'bob') g.translate(0, Math.sin(ph) * a * ts);
     else if (an.k === 'slide') g.translate(Math.sin(ph) * a * ts, 0);
   }
@@ -889,7 +898,7 @@ function refreshSide() {
     pe.appendChild(numField('こさ 0〜1', s.a === undefined ? 1 : s.a, 0.05, function (v) { set('a', v === 1 ? undefined : v); }));
     // うごき（くるま）： まわる・ふる・うえした・よこ。いつ うごくか（はしる／しごと／いつも）
     var ak = document.createElement('label'); ak.innerHTML = '<span>うごき（くるま）</span>'; var aks = document.createElement('select');
-    [['', 'なし'], ['rot', 'まわる（タイヤ・ドラム）'], ['sway', 'ふる（うで・ブレード）'], ['bob', 'うえした'], ['slide', 'よこに ゆれる'], ['orbit', 'まわりを まわる（ゴンドラ。まっすぐのまま）']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if ((s.an ? s.an.k : '') === o[0]) op.selected = true; aks.appendChild(op); });
+    [['', 'なし'], ['rot', 'まわる（タイヤ・ドラム）'], ['sway', 'ふる（うで・ブレード）'], ['bob', 'うえした'], ['slide', 'よこに ゆれる'], ['orbit', 'まわりを まわる（ゴンドラ。まっすぐのまま）'], ['path', 'コースを はしる（おてほんで つかう。ここでは かえない）']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if ((s.an ? s.an.k : '') === o[0]) op.selected = true; aks.appendChild(op); });
     aks.addEventListener('change', function () {
       pushUndo();
       if (!aks.value) delete s.an;
