@@ -70,7 +70,7 @@ kinds.forEach(k => {
   const w = [];
   if (!pal[k]) w.push('パレットに ない（たてられない）');
   if (!costs[k]) w.push('ねだん（COSTS）が ない');
-  if (!bsize[k] && !['house', 'pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen', 'restaurant', 'busstop', 'post'].includes(k)) w.push('おおきさ（BSIZE）が ない（1×1）');
+  if (!bsize[k] && !['house', 'pan', 'konbini', 'hanaya', 'honya', 'cake', 'ramen', 'busstop', 'post'].includes(k)) w.push('おおきさ（BSIZE）が ない（1×1）');
   if (!ds2.length) w.push('デザインが ない（えもじ・むかしの え）');
   const okSize = ds2.filter(d => (d.w === bs[0] && d.h === bs[1]) || (d.w === bs[1] && d.h === bs[0]));
   if (ds2.length && okSize.length !== ds2.length) w.push('おおきさが あわない デザインが ある');
