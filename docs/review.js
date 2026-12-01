@@ -54,29 +54,134 @@ kinds.forEach(k => {
 });
 
 let html = `<!doctype html><meta charset="utf-8"><title>たてもの とうろく かくにん</title><style>
-body{font:14px/1.5 sans-serif;margin:0;background:#1d2a38;color:#e8eef5}h1{margin:0;padding:12px 16px;background:#0f1923;font-size:18px;position:sticky;top:0;z-index:5}
+body{font:14px/1.5 sans-serif;margin:0;background:#1d2a38;color:#e8eef5}
+h1{margin:0;padding:12px 16px;background:#0f1923;font-size:18px;position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.hctl{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:13px;font-weight:400}
+.hctl button{background:#26384a;color:#e8eef5;border:1px solid #4a627a;border-radius:6px;padding:3px 10px;cursor:pointer}
+.hctl button.on{background:#4361ee;border-color:#4361ee;color:#fff}
 .sum{padding:8px 16px;background:#16222e}.ok{color:#7fe08a}.ng{color:#ffb454}.card{margin:10px 14px;padding:10px 12px;background:#26384a;border-radius:10px}
-.card h2{margin:0 0 4px;font-size:16px}.meta{color:#aebdcc;font-size:13px}.vs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.v{background:#1d2a38;padding:6px;border-radius:8px;text-align:center;font-size:12px}
+.card h2{margin:0 0 4px;font-size:16px}.meta{color:#aebdcc;font-size:13px}.vs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.v{background:#1d2a38;padding:6px;border-radius:8px;text-align:center;font-size:12px;cursor:pointer;border:2px solid transparent;transition:transform 0.1s,border-color 0.1s}
+.v:hover{border-color:#4cc9f0;transform:translateY(-2px)}
+body.sz-m .v svg{transform:scale(1.35);margin:14px 16px}
+body.sz-l .v svg{transform:scale(1.85);margin:32px 38px}
 .w{color:#ffb454;font-size:13px;margin-top:4px}.tag{display:inline-block;border-radius:6px;padding:0 6px;font-size:12px;background:#35506a;margin-right:4px}.bad{background:#7a3b2e}
-table{border-collapse:collapse;margin:8px 16px}td,th{border:1px solid #3a4f63;padding:3px 8px;font-size:13px}th{background:#16222e}</style>
-<h1>🏠 たてもの とうろく かくにん <small style="font-weight:400;color:#aebdcc">（node docs/review.js で つくりなおし）</small></h1>
+table{border-collapse:collapse;margin:8px 16px}td,th{border:1px solid #3a4f63;padding:3px 8px;font-size:13px}th{background:#16222e}
+#zModal{position:fixed;inset:0;background:rgba(10,16,24,0.86);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+#zModal[hidden]{display:none}
+.zbox{background:#1b2836;border:1px solid #4a627a;border-radius:14px;padding:16px;max-width:94vw;max-height:92vh;display:flex;flex-direction:column;gap:10px;min-width:340px}
+.zhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.zhead b{font-size:17px}
+.zhead .zmeta{color:#aebdcc;font-size:13px}
+.zstage{background:#9bd88b;border-radius:12px;overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px;min-width:320px;min-height:280px;max-height:66vh;transition:background 0.2s}
+.zstage.night{background:#1c2b45}
+.zstage svg{width:auto;height:auto;max-width:none;transform-origin:center center;transition:transform 0.12s}
+.zfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.zfoot button{background:#26384a;color:#e8eef5;border:1px solid #4a627a;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+.zfoot button:hover{border-color:#4cc9f0}
+.zfoot button.on{background:#4361ee;border-color:#4361ee;color:#fff}
+</style>
+<h1>🏠 たてもの とうろく かくにん <small style="font-weight:400;color:#aebdcc">（クリックで拡大 / node docs/review.js で つくりなおし）</small>
+  <span class="hctl">一覧サイズ:
+    <button id="szS" class="on" onclick="setListSz('s')">小</button>
+    <button id="szM" onclick="setListSz('m')">中</button>
+    <button id="szL" onclick="setListSz('l')">大</button>
+  </span>
+</h1>
 <div class="sum">しゅるい ${rows.length}／パレット ${palOrder.length}／デザイン ごうけい ${rows.reduce((a, r) => a + r.ds.length, 0)}／ようちゅうい ${warn.length}</div>
 <table><tr><th>しゅるい</th><th>パレット</th><th>ねだん</th><th>おおきさ</th><th>しゅうにゅう</th><th>デザイン</th><th>ちゅうい</th></tr>`;
 rows.forEach(r => {
   html += `<tr><td>${esc(r.k)}</td><td>${r.p ? esc(r.p.emoji + ' ' + r.p.name) + ' <small>(' + (PAGES[r.p.page] || 'どうぐ') + ')</small>' : '<span class="ng">なし</span>'}</td><td>${r.cost ? esc(r.cost) : '<span class="ng">なし</span>'}</td><td>${r.bs.join('×')}</td><td>${r.inc ? '💰+' + r.inc : r.svc ? '🚒しゅつどう' : '-'}</td><td>${r.ds.length || '<span class="ng">0</span>'}</td><td>${r.w.length ? '<span class="ng">' + r.w.length + '</span>' : '<span class="ok">OK</span>'}</td></tr>`;
 });
 html += '</table>';
+let cardIdx = 0;
 rows.forEach(r => {
   html += `<div class="card"><h2>${esc(r.p ? r.p.emoji + ' ' + r.p.name : r.k)} <small class="meta">${esc(r.k)} ／ ${r.bs.join('×')}${r.cost ? ' ／ ' + esc(r.cost) : ''}${r.inc ? ' ／ 💰+' + r.inc : ''}</small></h2>`;
   r.w.forEach(x => html += `<div class="w">⚠️ ${esc(x)}</div>`);
   html += '<div class="vs">';
   r.ds.forEach(d => {
     const an = (d.shapes || []).filter(s => s.an).length, lit = (d.shapes || []).filter(s => s.lit).length;
-    html += `<div class="v">${svgOf(d, 44)}<br>${esc(d.name)}<br>${d.w}×${d.h}・かたち${d.shapes.length}${lit ? '・ひかる' + lit : ''}${an ? '・うごき' + an : ''}${d.on === false ? '・<span class="ng">OFF</span>' : ''}</div>`;
+    const title = (r.p ? r.p.emoji + ' ' + r.p.name : r.k) + ' / ' + d.name;
+    const info = d.w + '×' + d.h + '・かたち' + d.shapes.length + (lit ? '・ひかる' + lit : '') + (an ? '・うごき' + an : '');
+    html += `<div class="v" data-idx="${cardIdx++}" data-title="${esc(title)}" data-info="${esc(info)}">${svgOf(d, 44)}<br>${esc(d.name)}<br>${d.w}×${d.h}・かたち${d.shapes.length}${lit ? '・ひかる' + lit : ''}${an ? '・うごき' + an : ''}${d.on === false ? '・<span class="ng">OFF</span>' : ''}</div>`;
   });
   if (!r.ds.length) html += '<div class="meta">（デザインなし）</div>';
   html += '</div></div>';
 });
+html += `
+<div id="zModal" hidden>
+  <div class="zbox">
+    <div class="zhead"><b id="zTitle"></b><span class="zmeta" id="zInfo"></span><span style="flex:1"></span><button onclick="closeZoom()" style="background:#35506a;color:#fff;border:none;border-radius:8px;padding:5px 12px;cursor:pointer">✕ とじる (Esc)</button></div>
+    <div class="zstage" id="zStage"></div>
+    <div class="zfoot">
+      <button onclick="stepZoom(-1)">◀ まえ (←)</button>
+      <button onclick="stepZoom(1)">つぎ ▶ (→)</button>
+      <span style="margin-left:8px;font-size:13px;color:#aebdcc">ばいりつ:</span>
+      <button class="zmag" data-z="2" onclick="setZMag(2)">2x</button>
+      <button class="zmag on" data-z="3.5" onclick="setZMag(3.5)">3.5x</button>
+      <button class="zmag" data-z="5" onclick="setZMag(5)">5x</button>
+      <button class="zmag" data-z="7" onclick="setZMag(7)">7x</button>
+      <button id="zNightBtn" onclick="toggleZNight()" style="margin-left:auto">🌙 よるプレビュー</button>
+    </div>
+  </div>
+</div>
+<script>
+const cards = Array.from(document.querySelectorAll('.v[data-idx]'));
+let curIdx = -1, zMag = 3.5, zNight = false;
+function setListSz(s) {
+  document.body.classList.remove('sz-m','sz-l');
+  if (s !== 's') document.body.classList.add('sz-' + s);
+  ['szS','szM','szL'].forEach(id => document.getElementById(id).classList.remove('on'));
+  document.getElementById('sz' + s.toUpperCase()).classList.add('on');
+}
+function openZoom(idx) {
+  curIdx = idx;
+  const el = cards[idx]; if (!el) return;
+  document.getElementById('zTitle').textContent = el.dataset.title;
+  document.getElementById('zInfo').textContent = el.dataset.info;
+  const st = document.getElementById('zStage');
+  st.innerHTML = '';
+  const svg = el.querySelector('svg').cloneNode(true);
+  const w = parseFloat(svg.getAttribute('width') || 80);
+  const h = parseFloat(svg.getAttribute('height') || 80);
+  svg.setAttribute('width', Math.round(w * zMag));
+  svg.setAttribute('height', Math.round(h * zMag));
+  st.appendChild(svg);
+  document.getElementById('zModal').hidden = false;
+}
+function closeZoom() { document.getElementById('zModal').hidden = true; }
+function stepZoom(d) {
+  if (!cards.length) return;
+  openZoom((curIdx + d + cards.length) % cards.length);
+}
+function setZMag(z) {
+  zMag = z;
+  document.querySelectorAll('.zmag').forEach(b => b.classList.toggle('on', +b.dataset.z === z));
+  if (curIdx >= 0) openZoom(curIdx);
+}
+function toggleZNight() {
+  zNight = !zNight;
+  document.getElementById('zStage').classList.toggle('night', zNight);
+  document.getElementById('zNightBtn').classList.toggle('on', zNight);
+}
+cards.forEach((c, i) => c.addEventListener('click', () => openZoom(i)));
+document.getElementById('zModal').addEventListener('click', e => { if (e.target.id === 'zModal') closeZoom(); });
+document.getElementById('zStage').addEventListener('wheel', e => {
+  if (!e.ctrlKey && Math.abs(e.deltaY) > 0) {
+    e.preventDefault();
+    const mags = [2, 3.5, 5, 7];
+    let i = mags.indexOf(zMag); if (i < 0) i = 1;
+    setZMag(mags[Math.max(0, Math.min(mags.length - 1, i + (e.deltaY < 0 ? 1 : -1)))]);
+  }
+}, { passive: false });
+document.addEventListener('keydown', e => {
+  if (document.getElementById('zModal').hidden) return;
+  if (e.key === 'Escape') closeZoom();
+  else if (e.key === 'ArrowLeft') stepZoom(-1);
+  else if (e.key === 'ArrowRight') stepZoom(1);
+});
+</script>
+`;
 fs.writeFileSync('docs/review.html', html);
 console.log('docs/review.html', rows.length, 'しゅるい／ちゅうい', warn.length);
 warn.forEach(w => console.log(' -', w[0], w[1].join(' / ')));
