@@ -30,7 +30,7 @@ module.exports = function (add, H) {
     for (q = wb; q < S.length; q++) S[q].an = { k: 'bob', sp: 0.6, a: -0.19, w: 'all' };
     [[0.78, 0.78, -1], [1.22, 0.78, 1]].forEach(function (j, ji) {
       var n0 = S.length;
-      S.push(po([[j[0] - 0.05, 0.8], [j[0] + 0.05, 0.8], [j[0] + j[2] * 0.2 + 0.03, 0.42], [j[0] + j[2] * 0.2 - 0.03, 0.42]], '#a8e4fb', { stroke: '#ffffff', sw: 0.01, a: 0.9 }));
+      S.push(po([[j[0] - 0.045, 0.8], [j[0] + 0.045, 0.8], [j[0] + 0.02, 0.5], [j[0] - 0.02, 0.5]], '#a8e4fb', { stroke: '#ffffff', sw: 0.01, a: 0.92 }));
       for (var q2 = n0; q2 < S.length; q2++) S[q2].an = { k: 'pulse', m: 'y', sp: 0.8 + ji * 0.17, a: 0.3, w: 'all', px: j[0], py: 0.8 };
     });
     S.push.apply(S, lamp(0.1, 1.1)); S.push.apply(S, lamp(1.86, 1.1));
