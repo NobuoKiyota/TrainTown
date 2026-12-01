@@ -47181,7 +47181,14 @@ window.DENSHA_DESIGNS = {
       "w": 2.52,
       "h": 2.52,
       "stroke": "#5c6670",
-      "sw": 0.06
+      "sw": 0.06,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -47190,7 +47197,14 @@ window.DENSHA_DESIGNS = {
       "w": 1.463,
       "h": 1.463,
       "stroke": "#8a9097",
-      "sw": 0.04
+      "sw": 0.04,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47205,7 +47219,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#8a9097",
-      "sw": 0.03
+      "sw": 0.03,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47220,7 +47241,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#8a9097",
-      "sw": 0.03
+      "sw": 0.03,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47235,7 +47263,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#8a9097",
-      "sw": 0.03
+      "sw": 0.03,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47250,7 +47285,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#8a9097",
-      "sw": 0.03
+      "sw": 0.03,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47265,7 +47307,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#8a9097",
-      "sw": 0.03
+      "sw": 0.03,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47280,7 +47329,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#8a9097",
-      "sw": 0.03
+      "sw": 0.03,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47295,7 +47351,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#8a9097",
-      "sw": 0.03
+      "sw": 0.03,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47310,7 +47373,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#8a9097",
-      "sw": 0.03
+      "sw": 0.03,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47325,7 +47395,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#8a9097",
-      "sw": 0.03
+      "sw": 0.03,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47340,7 +47417,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#8a9097",
-      "sw": 0.03
+      "sw": 0.03,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47355,7 +47439,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#8a9097",
-      "sw": 0.03
+      "sw": 0.03,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47370,7 +47461,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#8a9097",
-      "sw": 0.03
+      "sw": 0.03,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -47379,7 +47477,14 @@ window.DENSHA_DESIGNS = {
       "w": 0.05,
       "h": 0.05,
       "fill": "#ffd23f",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -47388,7 +47493,14 @@ window.DENSHA_DESIGNS = {
       "w": 0.05,
       "h": 0.05,
       "fill": "#ffd23f",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -47397,7 +47509,14 @@ window.DENSHA_DESIGNS = {
       "w": 0.05,
       "h": 0.05,
       "fill": "#ffd23f",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -47406,7 +47525,14 @@ window.DENSHA_DESIGNS = {
       "w": 0.05,
       "h": 0.05,
       "fill": "#ffd23f",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -47415,7 +47541,14 @@ window.DENSHA_DESIGNS = {
       "w": 0.05,
       "h": 0.05,
       "fill": "#ffd23f",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -47424,7 +47557,14 @@ window.DENSHA_DESIGNS = {
       "w": 0.05,
       "h": 0.05,
       "fill": "#ffd23f",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -47433,7 +47573,14 @@ window.DENSHA_DESIGNS = {
       "w": 0.05,
       "h": 0.05,
       "fill": "#ffd23f",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -47442,7 +47589,14 @@ window.DENSHA_DESIGNS = {
       "w": 0.05,
       "h": 0.05,
       "fill": "#ffd23f",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -47451,7 +47605,14 @@ window.DENSHA_DESIGNS = {
       "w": 0.05,
       "h": 0.05,
       "fill": "#ffd23f",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -47460,7 +47621,14 @@ window.DENSHA_DESIGNS = {
       "w": 0.05,
       "h": 0.05,
       "fill": "#ffd23f",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -47469,7 +47637,14 @@ window.DENSHA_DESIGNS = {
       "w": 0.05,
       "h": 0.05,
       "fill": "#ffd23f",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -47478,7 +47653,14 @@ window.DENSHA_DESIGNS = {
       "w": 0.05,
       "h": 0.05,
       "fill": "#ffd23f",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47493,7 +47675,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.6799999999999997,
+       "cy": 1.4000000000000001,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47505,7 +47696,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#ef476f",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.6799999999999997,
+       "cy": 1.4000000000000001,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47515,7 +47715,16 @@ window.DENSHA_DESIGNS = {
       "h": 0.08,
       "r": 0.02,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.6799999999999997,
+       "cy": 1.4000000000000001,
+       "w": "all"
+      }
      },
      {
       "t": "poly",
@@ -47535,7 +47744,16 @@ window.DENSHA_DESIGNS = {
       ],
       "fill": "#ffffff",
       "stroke": "#14283c",
-      "sw": 0.012
+      "sw": 0.012,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.6799999999999997,
+       "cy": 1.4000000000000001,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47550,7 +47768,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.5219099764656376,
+       "cy": 1.99,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47562,7 +47789,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#ffd23f",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.5219099764656376,
+       "cy": 1.99,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47572,7 +47808,16 @@ window.DENSHA_DESIGNS = {
       "h": 0.08,
       "r": 0.02,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.5219099764656376,
+       "cy": 1.99,
+       "w": "all"
+      }
      },
      {
       "t": "poly",
@@ -47592,7 +47837,16 @@ window.DENSHA_DESIGNS = {
       ],
       "fill": "#ffffff",
       "stroke": "#14283c",
-      "sw": 0.012
+      "sw": 0.012,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.5219099764656376,
+       "cy": 1.99,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47607,7 +47861,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.09,
+       "cy": 2.4219099764656375,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47619,7 +47882,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#4cc9f0",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.09,
+       "cy": 2.4219099764656375,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47629,7 +47901,16 @@ window.DENSHA_DESIGNS = {
       "h": 0.08,
       "r": 0.02,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.09,
+       "cy": 2.4219099764656375,
+       "w": "all"
+      }
      },
      {
       "t": "poly",
@@ -47649,7 +47930,16 @@ window.DENSHA_DESIGNS = {
       ],
       "fill": "#ffffff",
       "stroke": "#14283c",
-      "sw": 0.012
+      "sw": 0.012,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.09,
+       "cy": 2.4219099764656375,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47664,7 +47954,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 1.5,
+       "cy": 2.58,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47676,7 +47975,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#3fa34d",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 1.5,
+       "cy": 2.58,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47686,7 +47994,16 @@ window.DENSHA_DESIGNS = {
       "h": 0.08,
       "r": 0.02,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 1.5,
+       "cy": 2.58,
+       "w": "all"
+      }
      },
      {
       "t": "poly",
@@ -47706,7 +48023,16 @@ window.DENSHA_DESIGNS = {
       ],
       "fill": "#ffffff",
       "stroke": "#14283c",
-      "sw": 0.012
+      "sw": 0.012,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 1.5,
+       "cy": 2.58,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47721,7 +48047,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.9100000000000003,
+       "cy": 2.421909976465638,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47733,7 +48068,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#ff8a3d",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.9100000000000003,
+       "cy": 2.421909976465638,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47743,7 +48087,16 @@ window.DENSHA_DESIGNS = {
       "h": 0.08,
       "r": 0.02,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.9100000000000003,
+       "cy": 2.421909976465638,
+       "w": "all"
+      }
      },
      {
       "t": "poly",
@@ -47763,7 +48116,16 @@ window.DENSHA_DESIGNS = {
       ],
       "fill": "#ffffff",
       "stroke": "#14283c",
-      "sw": 0.012
+      "sw": 0.012,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.9100000000000003,
+       "cy": 2.421909976465638,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47778,7 +48140,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.47809002353436236,
+       "cy": 1.99,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47790,7 +48161,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#c77dff",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.47809002353436236,
+       "cy": 1.99,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47800,7 +48180,16 @@ window.DENSHA_DESIGNS = {
       "h": 0.08,
       "r": 0.02,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.47809002353436236,
+       "cy": 1.99,
+       "w": "all"
+      }
      },
      {
       "t": "poly",
@@ -47820,7 +48209,16 @@ window.DENSHA_DESIGNS = {
       ],
       "fill": "#ffffff",
       "stroke": "#14283c",
-      "sw": 0.012
+      "sw": 0.012,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.47809002353436236,
+       "cy": 1.99,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47835,7 +48233,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.32000000000000006,
+       "cy": 1.4000000000000004,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47847,7 +48254,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#ef476f",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.32000000000000006,
+       "cy": 1.4000000000000004,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47857,7 +48273,16 @@ window.DENSHA_DESIGNS = {
       "h": 0.08,
       "r": 0.02,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.32000000000000006,
+       "cy": 1.4000000000000004,
+       "w": "all"
+      }
      },
      {
       "t": "poly",
@@ -47877,7 +48302,16 @@ window.DENSHA_DESIGNS = {
       ],
       "fill": "#ffffff",
       "stroke": "#14283c",
-      "sw": 0.012
+      "sw": 0.012,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.32000000000000006,
+       "cy": 1.4000000000000004,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47892,7 +48326,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.47809002353436214,
+       "cy": 0.8100000000000004,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47904,7 +48347,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#ffd23f",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.47809002353436214,
+       "cy": 0.8100000000000004,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47914,7 +48366,16 @@ window.DENSHA_DESIGNS = {
       "h": 0.08,
       "r": 0.02,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.47809002353436214,
+       "cy": 0.8100000000000004,
+       "w": "all"
+      }
      },
      {
       "t": "poly",
@@ -47934,7 +48395,16 @@ window.DENSHA_DESIGNS = {
       ],
       "fill": "#ffffff",
       "stroke": "#14283c",
-      "sw": 0.012
+      "sw": 0.012,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.47809002353436214,
+       "cy": 0.8100000000000004,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -47949,7 +48419,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.9099999999999995,
+       "cy": 0.3780900235343626,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47961,7 +48440,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#4cc9f0",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.9099999999999995,
+       "cy": 0.3780900235343626,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -47971,7 +48459,16 @@ window.DENSHA_DESIGNS = {
       "h": 0.08,
       "r": 0.02,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.9099999999999995,
+       "cy": 0.3780900235343626,
+       "w": "all"
+      }
      },
      {
       "t": "poly",
@@ -47991,7 +48488,16 @@ window.DENSHA_DESIGNS = {
       ],
       "fill": "#ffffff",
       "stroke": "#14283c",
-      "sw": 0.012
+      "sw": 0.012,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 0.9099999999999995,
+       "cy": 0.3780900235343626,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48006,7 +48512,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 1.4999999999999998,
+       "cy": 0.2200000000000001,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -48018,7 +48533,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#3fa34d",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 1.4999999999999998,
+       "cy": 0.2200000000000001,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -48028,7 +48552,16 @@ window.DENSHA_DESIGNS = {
       "h": 0.08,
       "r": 0.02,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 1.4999999999999998,
+       "cy": 0.2200000000000001,
+       "w": "all"
+      }
      },
      {
       "t": "poly",
@@ -48048,7 +48581,16 @@ window.DENSHA_DESIGNS = {
       ],
       "fill": "#ffffff",
       "stroke": "#14283c",
-      "sw": 0.012
+      "sw": 0.012,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 1.4999999999999998,
+       "cy": 0.2200000000000001,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48063,7 +48605,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.09,
+       "cy": 0.3780900235343626,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -48075,7 +48626,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#ff8a3d",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.09,
+       "cy": 0.3780900235343626,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -48085,7 +48645,16 @@ window.DENSHA_DESIGNS = {
       "h": 0.08,
       "r": 0.02,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.09,
+       "cy": 0.3780900235343626,
+       "w": "all"
+      }
      },
      {
       "t": "poly",
@@ -48105,7 +48674,16 @@ window.DENSHA_DESIGNS = {
       ],
       "fill": "#ffffff",
       "stroke": "#14283c",
-      "sw": 0.012
+      "sw": 0.012,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.09,
+       "cy": 0.3780900235343626,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48120,7 +48698,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.521909976465637,
+       "cy": 0.8099999999999995,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -48132,7 +48719,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#c77dff",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.521909976465637,
+       "cy": 0.8099999999999995,
+       "w": "all"
+      }
      },
      {
       "t": "rect",
@@ -48142,7 +48738,16 @@ window.DENSHA_DESIGNS = {
       "h": 0.08,
       "r": 0.02,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.521909976465637,
+       "cy": 0.8099999999999995,
+       "w": "all"
+      }
      },
      {
       "t": "poly",
@@ -48162,7 +48767,16 @@ window.DENSHA_DESIGNS = {
       ],
       "fill": "#ffffff",
       "stroke": "#14283c",
-      "sw": 0.012
+      "sw": 0.012,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.3,
+       "cx": 2.521909976465637,
+       "cy": 0.8099999999999995,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -48551,7 +49165,14 @@ window.DENSHA_DESIGNS = {
       "w": 2.1,
       "h": 2.1,
       "stroke": "#ef476f",
-      "sw": 0.07
+      "sw": 0.07,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -48560,7 +49181,14 @@ window.DENSHA_DESIGNS = {
       "w": 1.155,
       "h": 1.155,
       "stroke": "#ffd23f",
-      "sw": 0.05
+      "sw": 0.05,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48575,7 +49203,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#cfd8df",
-      "sw": 0.035
+      "sw": 0.035,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48590,7 +49225,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#cfd8df",
-      "sw": 0.035
+      "sw": 0.035,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48605,7 +49247,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#cfd8df",
-      "sw": 0.035
+      "sw": 0.035,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48620,7 +49269,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#cfd8df",
-      "sw": 0.035
+      "sw": 0.035,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48635,7 +49291,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#cfd8df",
-      "sw": 0.035
+      "sw": 0.035,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48650,7 +49313,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#cfd8df",
-      "sw": 0.035
+      "sw": 0.035,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48665,7 +49335,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#cfd8df",
-      "sw": 0.035
+      "sw": 0.035,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48680,7 +49357,14 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#cfd8df",
-      "sw": 0.035
+      "sw": 0.035,
+      "an": {
+       "k": "rot",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48695,7 +49379,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 2.470073509136851,
+       "cy": 1.8218176039833442,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -48706,7 +49399,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#ffb3c6",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 2.470073509136851,
+       "cy": 1.8218176039833442,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -48715,7 +49417,16 @@ window.DENSHA_DESIGNS = {
       "w": 0.18,
       "h": 0.1,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 2.470073509136851,
+       "cy": 1.8218176039833442,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48730,7 +49441,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#ffffff",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 2.470073509136851,
+       "cy": 1.8218176039833442,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48745,7 +49465,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.9018176039833443,
+       "cy": 2.390073509136851,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -48756,7 +49485,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#ffe08a",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.9018176039833443,
+       "cy": 2.390073509136851,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -48765,7 +49503,16 @@ window.DENSHA_DESIGNS = {
       "w": 0.18,
       "h": 0.1,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.9018176039833443,
+       "cy": 2.390073509136851,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48780,7 +49527,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#ffffff",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.9018176039833443,
+       "cy": 2.390073509136851,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48795,7 +49551,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.098182396016656,
+       "cy": 2.390073509136851,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -48806,7 +49571,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#a8e6cf",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.098182396016656,
+       "cy": 2.390073509136851,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -48815,7 +49589,16 @@ window.DENSHA_DESIGNS = {
       "w": 0.18,
       "h": 0.1,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.098182396016656,
+       "cy": 2.390073509136851,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48830,7 +49613,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#ffffff",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.098182396016656,
+       "cy": 2.390073509136851,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48845,7 +49637,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 0.5299264908631489,
+       "cy": 1.8218176039833445,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -48856,7 +49657,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#a0c4ff",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 0.5299264908631489,
+       "cy": 1.8218176039833445,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -48865,7 +49675,16 @@ window.DENSHA_DESIGNS = {
       "w": 0.18,
       "h": 0.1,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 0.5299264908631489,
+       "cy": 1.8218176039833445,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48880,7 +49699,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#ffffff",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 0.5299264908631489,
+       "cy": 1.8218176039833445,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48895,7 +49723,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 0.5299264908631488,
+       "cy": 1.0181823960166558,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -48906,7 +49743,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#ffc8a2",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 0.5299264908631488,
+       "cy": 1.0181823960166558,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -48915,7 +49761,16 @@ window.DENSHA_DESIGNS = {
       "w": 0.18,
       "h": 0.1,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 0.5299264908631488,
+       "cy": 1.0181823960166558,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48930,7 +49785,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#ffffff",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 0.5299264908631488,
+       "cy": 1.0181823960166558,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48945,7 +49809,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.098182396016655,
+       "cy": 0.4499264908631492,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -48956,7 +49829,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#d0b3ff",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.098182396016655,
+       "cy": 0.4499264908631492,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -48965,7 +49847,16 @@ window.DENSHA_DESIGNS = {
       "w": 0.18,
       "h": 0.1,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.098182396016655,
+       "cy": 0.4499264908631492,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48980,7 +49871,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#ffffff",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.098182396016655,
+       "cy": 0.4499264908631492,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -48995,7 +49895,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.9018176039833445,
+       "cy": 0.44992649086314906,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -49006,7 +49915,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#ffb3c6",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.9018176039833445,
+       "cy": 0.44992649086314906,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -49015,7 +49933,16 @@ window.DENSHA_DESIGNS = {
       "w": 0.18,
       "h": 0.1,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.9018176039833445,
+       "cy": 0.44992649086314906,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -49030,7 +49957,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#ffffff",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 1.9018176039833445,
+       "cy": 0.44992649086314906,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -49045,7 +49981,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#5c6670",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 2.470073509136851,
+       "cy": 1.018182396016655,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -49056,7 +50001,16 @@ window.DENSHA_DESIGNS = {
       "fill": "#ffe08a",
       "stroke": "#14283c",
       "sw": 0.02,
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 2.470073509136851,
+       "cy": 1.018182396016655,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",
@@ -49065,7 +50019,16 @@ window.DENSHA_DESIGNS = {
       "w": 0.18,
       "h": 0.1,
       "fill": "#8fd0f5",
-      "lit": true
+      "lit": true,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 2.470073509136851,
+       "cy": 1.018182396016655,
+       "w": "all"
+      }
      },
      {
       "t": "line",
@@ -49080,7 +50043,16 @@ window.DENSHA_DESIGNS = {
        ]
       ],
       "stroke": "#ffffff",
-      "sw": 0.015
+      "sw": 0.015,
+      "an": {
+       "k": "orbit",
+       "sp": 0.05,
+       "px": 1.5,
+       "py": 1.25,
+       "cx": 2.470073509136851,
+       "cy": 1.018182396016655,
+       "w": "all"
+      }
      },
      {
       "t": "ellipse",

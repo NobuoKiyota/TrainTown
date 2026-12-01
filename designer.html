@@ -264,7 +264,8 @@ function designShapePath(g, s, sx, sy, ts) {
     var ph = A.t / 1000 * (an.sp || 1) * Math.PI * 2, px = sx + (an.px || 0) * ts, py = sy + (an.py || 0) * ts, a = an.a === undefined ? 0.3 : an.a;
     if (an.k === 'rot') { g.translate(px, py); g.rotate(ph); g.translate(-px, -py); }
     else if (an.k === 'sway') { g.translate(px, py); g.rotate(Math.sin(ph) * a); g.translate(-px, -py); }
-    else if (an.k === 'bob') g.translate(0, Math.sin(ph) * a * ts);
+    else if (an.k === 'orbit') { g.translate(px, py); g.rotate(ph); g.translate(-px, -py); var ox = sx + (an.cx || 0) * ts, oy = sy + (an.cy || 0) * ts; g.translate(ox, oy); g.rotate(-ph); g.translate(-ox, -oy); }
+          else if (an.k === 'bob') g.translate(0, Math.sin(ph) * a * ts);
     else if (an.k === 'slide') g.translate(Math.sin(ph) * a * ts, 0);
   }
   var DESIGN_PATS = ['hline', 'stripe', 'board', 'brick', 'stone', 'tile', 'check', 'dot', 'scale'];
@@ -352,8 +353,9 @@ function drawDesign(g, sx, sy, ts, d, seed) {
 function drawDesignLights(g, sx, sy, ts, d, amt) {
   (d.shapes || []).forEach(function (s) {
     if (!s.lit || s.t === 'text' || s.t === 'line') return;
-    if (!designShapePath(g, s, sx, sy, ts)) return;
-    g.fillStyle = 'rgba(255,214,120,' + (0.85 * amt).toFixed(3) + ')'; g.fill();
+    g.save(); if (s.an) designAnimApply(g, s.an, sx, sy, ts);
+    if (designShapePath(g, s, sx, sy, ts)) { g.fillStyle = 'rgba(255,214,120,' + (0.85 * amt).toFixed(3) + ')'; g.fill(); }
+    g.restore();
   });
 }
 function designTop(d) {
@@ -887,7 +889,7 @@ function refreshSide() {
     pe.appendChild(numField('こさ 0〜1', s.a === undefined ? 1 : s.a, 0.05, function (v) { set('a', v === 1 ? undefined : v); }));
     // うごき（くるま）： まわる・ふる・うえした・よこ。いつ うごくか（はしる／しごと／いつも）
     var ak = document.createElement('label'); ak.innerHTML = '<span>うごき（くるま）</span>'; var aks = document.createElement('select');
-    [['', 'なし'], ['rot', 'まわる（タイヤ・ドラム）'], ['sway', 'ふる（うで・ブレード）'], ['bob', 'うえした'], ['slide', 'よこに ゆれる']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if ((s.an ? s.an.k : '') === o[0]) op.selected = true; aks.appendChild(op); });
+    [['', 'なし'], ['rot', 'まわる（タイヤ・ドラム）'], ['sway', 'ふる（うで・ブレード）'], ['bob', 'うえした'], ['slide', 'よこに ゆれる'], ['orbit', 'まわりを まわる（ゴンドラ。まっすぐのまま）']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if ((s.an ? s.an.k : '') === o[0]) op.selected = true; aks.appendChild(op); });
     aks.addEventListener('change', function () {
       pushUndo();
       if (!aks.value) delete s.an;
@@ -901,6 +903,7 @@ function refreshSide() {
       pe.appendChild(numField(s.an.k === 'sway' ? 'ふれはば（ラジアン）' : 'いどう はば（マス）', s.an.a === undefined ? 0.3 : s.an.a, 0.01, function (v) { setAn('a', v); }));
       pe.appendChild(numField('ちゅうしん x', s.an.px || 0, 0.01, function (v) { setAn('px', v); }));
       pe.appendChild(numField('ちゅうしん y', s.an.py || 0, 0.01, function (v) { setAn('py', v); }));
+      if (s.an.k === 'orbit') { pe.appendChild(numField('この ゴンドラの まんなか x', s.an.cx || 0, 0.01, function (v) { setAn('cx', v); })); pe.appendChild(numField('この ゴンドラの まんなか y', s.an.cy || 0, 0.01, function (v) { setAn('cy', v); })); }
       var aw = document.createElement('label'); aw.innerHTML = '<span>いつ うごく</span>'; var aws = document.createElement('select');
       [['move', 'はしって いる とき'], ['work', 'しごと ちゅう（とまった とき）'], ['all', 'いつも']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if ((s.an.w || 'move') === o[0]) op.selected = true; aws.appendChild(op); });
       aws.addEventListener('change', function () { setAn('w', aws.value); }); aw.appendChild(aws); pe.appendChild(aw);

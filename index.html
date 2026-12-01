@@ -5186,6 +5186,7 @@
           var ph = A.t / 1000 * (an.sp || 1) * Math.PI * 2, px = sx + (an.px || 0) * ts, py = sy + (an.py || 0) * ts, a = an.a === undefined ? 0.3 : an.a;
           if (an.k === 'rot') { g.translate(px, py); g.rotate(ph); g.translate(-px, -py); }
           else if (an.k === 'sway') { g.translate(px, py); g.rotate(Math.sin(ph) * a); g.translate(-px, -py); }
+          else if (an.k === 'orbit') { g.translate(px, py); g.rotate(ph); g.translate(-px, -py); var ox = sx + (an.cx || 0) * ts, oy = sy + (an.cy || 0) * ts; g.translate(ox, oy); g.rotate(-ph); g.translate(-ox, -oy); }
           else if (an.k === 'bob') g.translate(0, Math.sin(ph) * a * ts);
           else if (an.k === 'slide') g.translate(Math.sin(ph) * a * ts, 0);
         }
@@ -5273,11 +5274,14 @@
       }
       // よるの あかり（lit の かたちを あたたかい いろで かさねる。ゲームでは くらく した あとの 'screen' で よぶ）
       function drawDesignLights(g, sx, sy, ts, d, amt) {
+        var dan = designAnimated(d); if (dan) DESIGN_ANIM = { t: performance.now(), move: true, work: true };
         (d.shapes || []).forEach(function (s) {
           if (!s.lit || s.t === 'text' || s.t === 'line') return;
-          if (!designShapePath(g, s, sx, sy, ts)) return;
-          g.fillStyle = 'rgba(255,214,120,' + (0.85 * amt).toFixed(3) + ')'; g.fill();
+          if (dan && s.an) { g.save(); designAnimApply(g, s.an, sx, sy, ts); }
+          if (designShapePath(g, s, sx, sy, ts)) { g.fillStyle = 'rgba(255,214,120,' + (0.85 * amt).toFixed(3) + ')'; g.fill(); }
+          if (dan && s.an) g.restore();
         });
+        if (dan) DESIGN_ANIM = null;
       }
       function designTop(d) {
         var m = d.h;
@@ -5295,12 +5299,14 @@
         if (!ok.length) return null;
         return ok[Math.min(ok.length - 1, Math.floor((seed || 0) * ok.length))];
       }
+      // うごきの ある デザイン（かんらんしゃ など）か。はじめに 1かい しらべて おぼえる
+      function designAnimated(d) { if (d._an === undefined) d._an = (d.shapes || []).some(function (s) { return !!s.an; }); return d._an; }
       function drawBuilding(g, sx, sy, ts, kind, w, h, seed) {
         w = w || baseSize(kind).w; h = h || baseSize(kind).h;
         seed = seed || 0;
         if (LOD) return drawBuildingLOD(g, sx, sy, ts, kind, w, h, seed);
         var dz = designFor(kind, w, h, seed);
-        if (dz) { var dtop = drawDesign(g, sx, sy, ts, dz, seed); if (kind === 'garage' && dz.bays) drawGarageBays(g, sx, sy, ts, dz.bays, curBldKey); return dtop; }
+        if (dz) { var dan = designAnimated(dz); if (dan) DESIGN_ANIM = { t: performance.now(), move: true, work: true }; var dtop = drawDesign(g, sx, sy, ts, dz, seed); if (dan) DESIGN_ANIM = null; if (kind === 'garage' && dz.bays) drawGarageBays(g, sx, sy, ts, dz.bays, curBldKey); return dtop; }
         var W = w * ts, H = h * ts, m = ts * 0.08, cx = sx + W / 2, top;
         var horiz = W >= H;
         if (kind === 'house') {

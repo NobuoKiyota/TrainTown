@@ -213,17 +213,23 @@ module.exports = function (add, H) {
     add('park', 'こうえん', 2, 2, S);
   })();
 
+  // かんらんしゃの うごき： わく・ほね・でんきゅうは まわり（rot）、ゴンドラは まわりを まわって いつも まっすぐ（orbit）
+  function wheelRot(S, from, to, px, py, sp) { for (var q = from; q < to; q++) S[q].an = { k: 'rot', sp: sp, px: px, py: py, w: 'all' }; }
+  function gondolaOrbit(S, from, to, px, py, gx, gy, sp) { for (var q = from; q < to; q++) S[q].an = { k: 'orbit', sp: sp, px: px, py: py, cx: gx, cy: gy, w: 'all' }; }
+
   /* ================= かんらんしゃ 3×3 ================= */
   (function () {
     var S = [el(0.15, 2.72, 2.7, 0.28, '#000000', { stroke: 0, a: 0.18 })], cx = 1.5, cy = 1.3, R = 1.18, i, a, cols = ['#ef476f', '#ffd23f', '#4cc9f0', '#3fa34d', '#ff8a3d', '#c77dff'];
     S.push(rr(0.5, 2.78, 2.0, 0.12, STONE, 0.02), ov(0.5, 2.78, 2.0, 0.12, 'tile', K, 0.2, 0.2, 0.02));
     S.push(po([[0.7, 2.8], [1.5, 1.3], [1.58, 1.3], [0.82, 2.8]], '#8a9097', { sw: 0.02 }), po([[2.3, 2.8], [1.5, 1.3], [1.42, 1.3], [2.18, 2.8]], '#8a9097', { sw: 0.02 }), ln([[0.9, 2.45], [2.1, 2.45]], MET, 0.04), ln([[1.15, 1.95], [1.85, 1.95]], MET, 0.04), ln([[1.0, 2.7], [1.9, 1.9]], MET, 0.025, { a: 0.7 }), ln([[2.0, 2.7], [1.1, 1.9]], MET, 0.025, { a: 0.7 }));
-    S.push(el(cx - R - 0.08, cy - R - 0.08, 2 * R + 0.16, 2 * R + 0.16, null, { stroke: '#5c6670', sw: 0.06 }), el(cx - R * 0.62, cy - R * 0.62, R * 1.24, R * 1.24, null, { stroke: '#8a9097', sw: 0.04 }));
+    var w0 = S.length; S.push(el(cx - R - 0.08, cy - R - 0.08, 2 * R + 0.16, 2 * R + 0.16, null, { stroke: '#5c6670', sw: 0.06 }), el(cx - R * 0.62, cy - R * 0.62, R * 1.24, R * 1.24, null, { stroke: '#8a9097', sw: 0.04 }));
     for (i = 0; i < 12; i++) { a = i * Math.PI / 6; S.push(ln([[cx, cy], [cx + Math.cos(a) * R, cy + Math.sin(a) * R]], '#8a9097', 0.03)); }
     for (i = 0; i < 12; i++) { a = i * Math.PI / 6 + Math.PI / 12; S.push(el(cx + Math.cos(a) * (R + 0.08) - 0.025, cy + Math.sin(a) * (R + 0.08) - 0.025, 0.05, 0.05, '#ffd23f', { lit: true, stroke: 0 })); }
+    wheelRot(S, w0, S.length, cx, cy, 0.05);
     for (i = 0; i < 12; i++) {
-      a = i * Math.PI / 6; var gx = cx + Math.cos(a) * R, gy = cy + Math.sin(a) * R;
+      var g0 = S.length; a = i * Math.PI / 6; var gx = cx + Math.cos(a) * R, gy = cy + Math.sin(a) * R;
       S.push(ln([[gx, gy - 0.02], [gx, gy + 0.06]], MET, 0.015), rr(gx - 0.12, gy + 0.05, 0.24, 0.2, cols[i % 6], 0.05, { lit: true }), rr(gx - 0.09, gy + 0.09, 0.18, 0.08, GL, 0.02, { lit: true, stroke: 0 }), po([[gx - 0.14, gy + 0.06], [gx, gy - 0.02], [gx + 0.14, gy + 0.06]], '#ffffff', { sw: 0.012 }));
+      gondolaOrbit(S, g0, S.length, cx, cy, gx, gy + 0.1, 0.05);
     }
     S.push(el(cx - 0.12, cy - 0.12, 0.24, 0.24, '#ffffff'), el(cx - 0.05, cy - 0.05, 0.1, 0.1, '#ef476f', { stroke: 0 }));
     S.push(rr(0.1, 2.35, 0.45, 0.45, '#fff4e0', 0.02), po([[0.05, 2.38], [0.32, 2.12], [0.6, 2.38]], '#ef476f'), rr(0.22, 2.55, 0.2, 0.25, WD, 0.02), rr(0.12, 2.48, 0.08, 0.1, GL, 0.01, { lit: true }), rr(0.45, 2.48, 0.08, 0.1, GL, 0.01, { lit: true }), tx(0.32, 2.3, '★', 0.1, '#ffd23f'));
@@ -473,11 +479,13 @@ module.exports = function (add, H) {
     var S = [el(0.15, 2.72, 2.7, 0.28, '#000000', { stroke: 0, a: 0.18 })], cx = 1.5, cy = 1.25, R = 1.05, i, a, cols = ['#ffb3c6', '#ffe08a', '#a8e6cf', '#a0c4ff', '#ffc8a2', '#d0b3ff'];
     S.push(rr(0.55, 2.78, 1.9, 0.12, STONE, 0.02), ov(0.55, 2.78, 1.9, 0.12, 'tile', K, 0.2, 0.2, 0.02));
     S.push(po([[1.0, 2.8], [1.46, 1.25], [1.54, 1.25], [2.0, 2.8]], '#e8f1f7', { sw: 0.02 }), ln([[1.15, 2.3], [1.85, 2.3]], MET, 0.04), ln([[1.3, 1.8], [1.7, 1.8]], MET, 0.04), ln([[1.1, 2.7], [1.5, 1.3]], '#8a9097', 0.02), ln([[1.9, 2.7], [1.5, 1.3]], '#8a9097', 0.02));
-    S.push(el(cx - R, cy - R, 2 * R, 2 * R, null, { stroke: '#ef476f', sw: 0.07 }), el(cx - R * 0.55, cy - R * 0.55, R * 1.1, R * 1.1, null, { stroke: '#ffd23f', sw: 0.05 }));
+    var w1 = S.length; S.push(el(cx - R, cy - R, 2 * R, 2 * R, null, { stroke: '#ef476f', sw: 0.07 }), el(cx - R * 0.55, cy - R * 0.55, R * 1.1, R * 1.1, null, { stroke: '#ffd23f', sw: 0.05 }));
     for (i = 0; i < 8; i++) { a = i * Math.PI / 4; S.push(ln([[cx, cy], [cx + Math.cos(a) * R, cy + Math.sin(a) * R]], '#cfd8df', 0.035)); }
+    wheelRot(S, w1, S.length, cx, cy, 0.05);
     for (i = 0; i < 8; i++) {
-      a = i * Math.PI / 4 + Math.PI / 8; var gx = cx + Math.cos(a) * R, gy = cy + Math.sin(a) * R;
+      var g1 = S.length; a = i * Math.PI / 4 + Math.PI / 8; var gx = cx + Math.cos(a) * R, gy = cy + Math.sin(a) * R;
       S.push(ln([[gx, gy - 0.02], [gx, gy + 0.07]], MET, 0.015), el(gx - 0.14, gy + 0.05, 0.28, 0.24, cols[i % 6], { lit: true }), el(gx - 0.09, gy + 0.1, 0.18, 0.1, GL, { lit: true, stroke: 0 }), ln([[gx - 0.14, gy + 0.17], [gx + 0.14, gy + 0.17]], '#ffffff', 0.015));
+      gondolaOrbit(S, g1, S.length, cx, cy, gx, gy + 0.17, 0.05);
     }
     S.push(el(cx - 0.14, cy - 0.14, 0.28, 0.28, '#ffffff'), el(cx - 0.06, cy - 0.06, 0.12, 0.12, '#4361ee', { stroke: 0 }), tx(cx, cy - 1.24, '★', 0.1, '#ffd23f'));
     S.push(rr(2.15, 2.3, 0.6, 0.5, '#ffffff', 0.02), po([[2.1, 2.34], [2.45, 2.1], [2.8, 2.34]], '#4361ee'), rr(2.32, 2.5, 0.26, 0.3, '#ffe08a', 0.02), tx(2.45, 2.42, 'きっぷ', 0.07, K));
