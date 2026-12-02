@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>たてもの デザイナー（でんしゃコース作り・おとな用）</title>
 <style>
+@font-face { font-family: "Mochiy Pop One"; src: url("fonts/MochiyPopOne-subset.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }
   :root { --bg:#eef2f5; --panel:#ffffff; --line:#d3dbe2; --ink:#23405a; --soft:#6b8196; --acc:#4361ee; --sel:#ff8a3d; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; font: 13px/1.4 system-ui, "Hiragino Sans", "Yu Gothic UI", sans-serif; color: var(--ink); background: var(--bg); }
@@ -379,7 +380,7 @@ function drawDesign(g, sx, sy, ts, d, seed) {
     var lw = Math.max(1, (s.sw || 0) * ts);
     if (s.t === 'text') {
       var fs = Math.max(6, (s.size || 0.2) * ts);
-      g.font = (s.bold === false ? '600 ' : '800 ') + fs + 'px "M PLUS Rounded 1c", sans-serif';
+      g.font = (s.bold === false ? '600 ' : '800 ') + fs + 'px "Mochiy Pop One", sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
       if (stroke && s.sw) { g.lineWidth = lw; g.strokeStyle = stroke; g.lineJoin = 'round'; g.strokeText(s.text || '', sx + s.x * ts, sy + s.y * ts); }
       if (fill) { g.fillStyle = fill; g.fillText(s.text || '', sx + s.x * ts, sy + s.y * ts); }
