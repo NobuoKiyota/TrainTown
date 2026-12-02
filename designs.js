@@ -93559,7 +93559,8 @@ window.DENSHA_DESIGNS = {
       "#4cc9f0"
      ]
     },
-    "top": 0.3
+    "top": 0.3,
+    "shade": 1
    },
    {
     "name": "こうえん2",
@@ -95419,7 +95420,8 @@ window.DENSHA_DESIGNS = {
       }
      }
     ],
-    "top": 0
+    "top": 0,
+    "shade": 1
    },
    {
     "name": "おてほん こうえん 2",
@@ -96384,7 +96386,8 @@ window.DENSHA_DESIGNS = {
       "#4cc9f0"
      ]
     },
-    "top": 0.3
+    "top": 0.3,
+    "shade": 1
    }
   ],
   "ferris": [
@@ -98396,7 +98399,8 @@ window.DENSHA_DESIGNS = {
       "#4cc9f0"
      ]
     },
-    "top": 0.04
+    "top": 0.04,
+    "shade": 1
    },
    {
     "name": "おてほん かんらんしゃ 2",
@@ -99656,7 +99660,8 @@ window.DENSHA_DESIGNS = {
       "#4cc9f0"
      ]
     },
-    "top": -0.04
+    "top": -0.04,
+    "shade": 1
    }
   ],
   "garage": [
@@ -134489,7 +134494,8 @@ window.DENSHA_DESIGNS = {
       "#4cc9f0"
      ]
     },
-    "top": 0
+    "top": 0,
+    "shade": 1
    }
   ],
   "swing": [
@@ -145111,7 +145117,8 @@ window.DENSHA_DESIGNS = {
       "#4cc9f0"
      ]
     },
-    "top": 0.02
+    "top": 0.02,
+    "shade": 1
    }
   ],
   "coaster": [
@@ -151215,7 +151222,8 @@ window.DENSHA_DESIGNS = {
       "#4cc9f0"
      ]
     },
-    "top": 0.1
+    "top": 0.1,
+    "shade": 1
    }
   ],
   "fountain": [
@@ -151667,7 +151675,8 @@ window.DENSHA_DESIGNS = {
       "#4cc9f0"
      ]
     },
-    "top": -0.2
+    "top": -0.2,
+    "shade": 1
    },
    {
     "name": "ふんすい2（おほしさま）",
@@ -151953,7 +151962,8 @@ window.DENSHA_DESIGNS = {
       "sw": 0.012,
       "g": "g_deco"
      }
-    ]
+    ],
+    "shade": 1
    }
   ],
   "circus": [
@@ -153802,7 +153812,8 @@ window.DENSHA_DESIGNS = {
        "py": -0.95
       }
      }
-    ]
+    ],
+    "shade": 1
    },
    {
     "name": "サーカス2（カラフル 3こや）",
@@ -155649,7 +155660,8 @@ window.DENSHA_DESIGNS = {
        "py": -0.95
       }
      }
-    ]
+    ],
+    "shade": 1
    }
   ],
   "minitrain": [
@@ -161282,7 +161294,8 @@ window.DENSHA_DESIGNS = {
       "#4cc9f0"
      ]
     },
-    "top": 0.38
+    "top": 0.38,
+    "shade": 1
    }
   ],
   "radiotower": [
@@ -162098,7 +162111,8 @@ window.DENSHA_DESIGNS = {
       "#4cc9f0"
      ]
     },
-    "top": -1.82
+    "top": -1.82,
+    "shade": 1
    }
   ],
   "windmill": [
@@ -163006,7 +163020,8 @@ window.DENSHA_DESIGNS = {
       "#4cc9f0"
      ]
     },
-    "top": -0.222
+    "top": -0.222,
+    "shade": 1
    }
   ],
   "cake": [
@@ -174458,7 +174473,8 @@ window.DENSHA_DESIGNS = {
        ]
       }
      }
-    ]
+    ],
+    "shade": 1
    },
    {
     "name": "テニスコート2（ブルー）",
@@ -174893,7 +174909,8 @@ window.DENSHA_DESIGNS = {
        ]
       }
      }
-    ]
+    ],
+    "shade": 1
    }
   ],
   "sports": [
@@ -175535,7 +175552,8 @@ window.DENSHA_DESIGNS = {
        ]
       }
      }
-    ]
+    ],
+    "shade": 1
    },
    {
     "name": "うんどうじょう2（サッカー・たて）",
@@ -176175,7 +176193,8 @@ window.DENSHA_DESIGNS = {
        ]
       }
      }
-    ]
+    ],
+    "shade": 1
    }
   ],
   "clocktower": [
