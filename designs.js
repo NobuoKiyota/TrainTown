@@ -168405,7 +168405,7 @@ window.DENSHA_DESIGNS = {
     "w": 1,
     "h": 2,
     "top": 0.21,
-    "on": false,
+    "on": true,
     "slots": {
      "wall": [
       "#fff4e0",
@@ -169057,7 +169057,7 @@ window.DENSHA_DESIGNS = {
     "w": 1,
     "h": 2,
     "top": 0.21,
-    "on": false,
+    "on": true,
     "slots": {
      "wall": [
       "#fff4e0",
@@ -169644,7 +169644,7 @@ window.DENSHA_DESIGNS = {
     "w": 2,
     "h": 1,
     "top": -0.05,
-    "on": false,
+    "on": true,
     "slots": {
      "wall": [
       "#fff4e0",
@@ -170248,7 +170248,7 @@ window.DENSHA_DESIGNS = {
     "w": 2,
     "h": 1,
     "top": -0.05,
-    "on": false,
+    "on": true,
     "slots": {
      "wall": [
       "#fff4e0",

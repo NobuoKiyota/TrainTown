@@ -49,7 +49,9 @@ const cars2 = (by, H) => [[0.55, by + 0.42, '#2f6fd0'], [1.2, by + 0.42, '#ff8a3
 const restSrc = D.buildings.restaurant.filter(d => d.w === 2 && d.h === 1);
 const superSrc = D.buildings.super.filter(d => d.w === 2 && d.h === 2);
 const out = { restaurant: restSrc.map((d, i) => compose(d, 2, 1, i ? cars2 : cars1)), super: superSrc.map((d, i) => compose(d, 2, 0.62, i ? cars2 : cars1)) };
-['restaurant', 'super'].forEach(k => { D.buildings[k].forEach(d => { d.on = false; }); D.buildings[k] = D.buildings[k].concat(out[k]); });
+// レストランの ふるい（1×2／2×1）は 保存ずみの まち用に on のまま（おおきさが ちがうので 2×2 とは まざらない）。スーパーは おなじ 2×2 なので off
+D.buildings.super.forEach(d => { d.on = false; });
+['restaurant', 'super'].forEach(k => { D.buildings[k] = D.buildings[k].concat(out[k]); });
 let s = JSON.stringify(D, null, 1); if (crlf) s = s.replace(/\n/g, '\r\n');
 fs.writeFileSync('designs.js', raw.slice(0, a) + s + raw.slice(b + 1));
 console.log('restaurant', out.restaurant.length, 'super', out.super.length);
