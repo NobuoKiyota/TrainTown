@@ -5629,6 +5629,27 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         if (!ok.length) return null;
         return ok[Math.min(ok.length - 1, Math.floor((seed || 0) * ok.length))];
       }
+      /* ---------- たてものの 絵の キャッシュ ----------
+         うごかない デザインは 1まいの 絵（オフスクリーン）に いちど かいて つかいまわす（かたちが 100こ いじょうの つやつや たてものを まいフレーム かかない）。
+         おおきさは 約6%きざみに まるめて つくり、drawImage で ちょうど よい おおきさに のばす。うごく デザイン・よるの あかり・ガレージの ベイは ふつうに かく。 */
+      var DESIGN_CACHE = new WeakMap(), designCacheN = 0;
+      function drawDesignCached(g, sx, sy, ts, d, seed) {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2), q = Math.round(Math.log(ts) / 0.0583), tq = Math.exp(q * 0.0583);
+        var m = DESIGN_CACHE.get(d);
+        if (!m) { m = {}; DESIGN_CACHE.set(d, m); }
+        var kk = q + '|' + Math.round((seed || 0) * 1000) + '|' + dpr, e = m[kk];
+        if (!e) {
+          if (designCacheN > 600) { DESIGN_CACHE = new WeakMap(); designCacheN = 0; m = {}; DESIGN_CACHE.set(d, m); }
+          var top = designTop(d), x0 = -0.3, y0 = Math.min(0, top - 0.06), ww = d.w + 0.6, hh = d.h - y0 + 0.08;
+          var cv = document.createElement('canvas'); cv.width = Math.max(1, Math.ceil(ww * tq * dpr)); cv.height = Math.max(1, Math.ceil(hh * tq * dpr));
+          var cg = cv.getContext('2d'); cg.scale(dpr, dpr);
+          var oldAnim = DESIGN_ANIM; DESIGN_ANIM = null;
+          try { drawDesign(cg, -x0 * tq, -y0 * tq, tq, d, seed); } finally { DESIGN_ANIM = oldAnim; }
+          e = m[kk] = { cv: cv, x0: x0, y0: y0, ww: ww, hh: hh }; designCacheN++;
+        }
+        g.drawImage(e.cv, sx + e.x0 * ts, sy + e.y0 * ts, e.ww * ts, e.hh * ts);
+        return typeof d.top === 'number' ? sy + d.top * ts : sy + d.h * ts;
+      }
       // うごきの ある デザイン（かんらんしゃ など）か。はじめに 1かい しらべて おぼえる
       function designAnimated(d) { if (d._an === undefined) d._an = (d.shapes || []).some(function (s) { return !!s.an; }); return d._an; }
       function drawBuilding(g, sx, sy, ts, kind, w, h, seed) {
@@ -5636,7 +5657,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         seed = seed || 0;
         if (LOD) return drawBuildingLOD(g, sx, sy, ts, kind, w, h, seed);
         var dz = designFor(kind, w, h, seed);
-        if (dz) { var dan = designAnimated(dz); if (dan) DESIGN_ANIM = { t: performance.now(), move: true, work: true }; var dtop = drawDesign(g, sx, sy, ts, dz, seed); if (dan) DESIGN_ANIM = null; if (kind === 'garage' && dz.bays) drawGarageBays(g, sx, sy, ts, dz.bays, curBldKey); return dtop; }
+        if (dz) { var dan = designAnimated(dz); if (dan) DESIGN_ANIM = { t: performance.now(), move: true, work: true }; var dtop = dan ? drawDesign(g, sx, sy, ts, dz, seed) : drawDesignCached(g, sx, sy, ts, dz, seed); if (dan) DESIGN_ANIM = null; if (kind === 'garage' && dz.bays) drawGarageBays(g, sx, sy, ts, dz.bays, curBldKey); return dtop; }
         var W = w * ts, H = h * ts, m = ts * 0.08, cx = sx + W / 2, top;
         var horiz = W >= H;
         if (kind === 'house') {
