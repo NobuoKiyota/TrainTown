@@ -280,7 +280,8 @@
         flex: 1 1 0; min-width: 0; min-height: 58px; padding: 3px 2px;
         border-width: 2px; border-radius: 12px; overflow: hidden;
       }
-      .build-panel .tbtn .lb { font-size: 11px; line-height: 1.05; text-align: center; }
+      .build-panel .tbtn .lb { font-size: 11px; line-height: 1.05; text-align: center; min-height: 2.1em; display: flex; align-items: center; justify-content: center; }
+      .build-panel .tbtn:not(.big-rail) { height: 66px; }
       .build-panel .tbtn .cost { font-size: 9px; white-space: nowrap; }
       .build-panel .tbtn .big-emoji { font-size: 19px; }
       .build-panel .tbtn svg { width: 24px; height: 17px; }
@@ -5499,6 +5500,26 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           else if (an.k === 'slide') g.translate(Math.sin(ph) * a * ts, 0);
         }
         var DESIGN_PATS = ['hline', 'stripe', 'board', 'brick', 'stone', 'tile', 'check', 'dot', 'scale'];
+
+        // つやつや（陰影）： デザインに shade:1 を つけると、ぬりに うえから ひかりの グラデーションと ハイライトを かさねる
+        function designShadeRgb(c) { var m = /^#([0-9a-f]{6})$/i.exec(c || ''); if (!m) return null; var n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+        function designShadeMix(rgb, t) { var k = Math.abs(t), to = t > 0 ? [255, 250, 235] : [78, 62, 118]; return 'rgb(' + Math.round(rgb[0] + (to[0] - rgb[0]) * k) + ',' + Math.round(rgb[1] + (to[1] - rgb[1]) * k) + ',' + Math.round(rgb[2] + (to[2] - rgb[2]) * k) + ')'; } // かげは くろでなく あおむらさきへ（にごらない）
+        function designShadeOk(s, rgb) { return rgb && (s.t === 'rect' || s.t === 'ellipse' || s.t === 'poly') && !s.ns && !s.lit && (s.a === undefined || s.a >= 0.9) && (rgb[0] + rgb[1] + rgb[2] > 90); }
+        function designShadeFill(g, s, sx, sy, ts, fill) {
+          var rgb = designShadeRgb(fill), b = designPatBox(s); if (!designShadeOk(s, rgb) || !b || b.w <= 0 || b.h <= 0) return fill;
+          var y0 = sy + b.y * ts, gr = g.createLinearGradient(0, y0, 0, y0 + b.h * ts);
+          gr.addColorStop(0, designShadeMix(rgb, 0.22)); gr.addColorStop(0.5, fill); gr.addColorStop(1, designShadeMix(rgb, -0.15));
+          return gr;
+        }
+        function designShadeGloss(g, s, sx, sy, ts, fill) {
+          var rgb = designShadeRgb(fill), b = designPatBox(s); if (!designShadeOk(s, rgb) || !b || b.w * b.h < 0.012) return;
+          var x0 = sx + b.x * ts, y0 = sy + b.y * ts, w = b.w * ts, h = b.h * ts, r = Math.max(w, h) * 0.8;
+          g.save(); g.clip();
+          var rg = g.createRadialGradient(x0 + w * 0.28, y0 + h * 0.18, 0, x0 + w * 0.28, y0 + h * 0.18, r);
+          rg.addColorStop(0, 'rgba(255,255,255,0.55)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = rg; g.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
+          g.restore();
+        }
         function designPatBox(s) {
           if (s.t === 'rect' || s.t === 'ellipse') return { x: Math.min(s.x, s.x + s.w), y: Math.min(s.y, s.y + s.h), w: Math.abs(s.w), h: Math.abs(s.h) };
           if (!s.pts || !s.pts.length) return null;
@@ -5572,7 +5593,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
             if (stroke && s.sw) { g.lineWidth = lw; g.strokeStyle = stroke; g.lineJoin = 'round'; g.strokeText(s.text || '', sx + s.x * ts, sy + s.y * ts); }
             if (fill) { g.fillStyle = fill; g.fillText(s.text || '', sx + s.x * ts, sy + s.y * ts); }
           } else if (designShapePath(g, s, sx, sy, ts)) {
-            if (fill && s.t !== 'line') { g.fillStyle = fill; g.fill(); }
+            if (fill && s.t !== 'line') { g.fillStyle = d.shade ? designShadeFill(g, s, sx, sy, ts, fill) : fill; g.fill(); if (d.shade) designShadeGloss(g, s, sx, sy, ts, fill); }
             if (s.pat && s.t !== 'line' && DESIGN_PATS.indexOf(s.pat.k) >= 0) { g.save(); g.clip(); designPattern(g, s, sx, sy, ts, designSlotColor(s.pat.c || '#000000', d.slots, seed)); g.restore(); designShapePath(g, s, sx, sy, ts); }
             if (stroke && s.sw) { g.lineWidth = lw; g.strokeStyle = stroke; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); }
           }
@@ -6436,7 +6457,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         g.beginPath();
         g.moveTo(gx0 + bw * 0.03, gy1); g.lineTo(gx0 + bw * 0.115, gy0); g.lineTo(gx0 + bw * 0.165, gy0); g.lineTo(gx0 + bw * 0.08, gy1);
         g.closePath(); g.fill();
-        g.fillStyle = 'rgba(255,255,255,0.34)';
+        g.fillStyle = 'rgba(255,255,255,0.55)';
         g.beginPath();
         g.moveTo(gx0 + bw * 0.19, gy1); g.lineTo(gx0 + bw * 0.26, gy0 + bh * 0.10); g.lineTo(gx1, gy0 + bh * 0.16); g.lineTo(gx1, gy1 - bh * 0.14); g.lineTo(gx0 + bw * 0.235, gy1);
         g.closePath(); g.fill();

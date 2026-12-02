@@ -160824,7 +160824,8 @@ window.DENSHA_DESIGNS = {
       "#4cc9f0"
      ]
     },
-    "top": -0.04
+    "top": -0.04,
+    "shade": 1
    },
    {
     "name": "おてほん パンや ロールパン 2",
@@ -161225,7 +161226,8 @@ window.DENSHA_DESIGNS = {
       "#4cc9f0"
      ]
     },
-    "top": -0.04
+    "top": -0.04,
+    "shade": 1
    }
   ],
   "konbini": [
