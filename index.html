@@ -1088,10 +1088,14 @@
 
         <div class="toolbar" id="toolsBuild" role="group" aria-label="たてものの どうぐ" hidden>
           <button class="tbtn tool" data-tool="b:house" data-page="0"><span class="big-emoji">🏠</span><span class="lb">いえ</span><span class="cost">💰80</span></button>
+          <button class="tbtn tool" data-tool="b:cottage" data-page="0"><span class="big-emoji">🏘️</span><span class="lb">おうち</span><span class="cost">💰100</span></button>
           <button class="tbtn tool" data-tool="b:house_big" data-page="0"><span class="big-emoji">🏡</span><span class="lb">おおきいいえ</span><span class="cost">💰180</span></button>
+          <button class="tbtn tool" data-tool="b:manor" data-page="0"><span class="big-emoji">🏛️</span><span class="lb">おやしき</span><span class="cost">💰300</span></button>
+          <button class="tbtn tool" data-tool="b:apartment" data-page="0"><span class="big-emoji">🏚️</span><span class="lb">アパート</span><span class="cost">💰250</span></button>
           <button class="tbtn tool" data-tool="b:mansion" data-page="0"><span class="big-emoji">🏨</span><span class="lb">マンション</span><span class="cost">💰350</span></button>
           <button class="tbtn tool" data-tool="b:building" data-page="0"><span class="big-emoji">🏬</span><span class="lb">ビル</span><span class="cost">💰250</span></button>
           <button class="tbtn tool" data-tool="b:building_big" data-page="0"><span class="big-emoji">🏙️</span><span class="lb">おおきいビル</span><span class="cost">💰500</span></button>
+          <button class="tbtn tool" data-tool="b:towerm" data-page="0"><span class="big-emoji">🌆</span><span class="lb">タワー</span><span class="cost">💰800</span></button>
           <button class="tbtn tool" data-tool="b:pan" data-page="1"><span class="big-emoji">🥐</span><span class="lb">パンや</span><span class="cost">💰120</span></button>
           <button class="tbtn tool" data-tool="b:konbini" data-page="1"><span class="big-emoji">🏪</span><span class="lb">コンビニ</span><span class="cost">💰200</span></button>
           <button class="tbtn tool" data-tool="b:hanaya" data-page="1"><span class="big-emoji">💐</span><span class="lb">はなや</span><span class="cost">💰120</span></button>
@@ -2694,7 +2698,7 @@
         rail: { m: 5, w: 1, i: 1 },
         mansion: { m: 350 }, school: { m: 400 }, fire: { m: 300 }, post: { m: 140 }, busstop: { m: 60 }, park: { m: 100 }, ferris: { m: 600 }, merry: { m: 500 }, swing: { m: 700 }, coaster: { m: 900 }, fountain: { m: 300 }, tennis: { m: 280 }, sports: { m: 420 }, circus: { m: 650 }, minitrain: { m: 800 }, radiotower: { m: 700 }, windmill: { m: 500 }, clocktower: { m: 400 }, balloon: { m: 600 }, rocket: { m: 900 }, dino: { m: 800 }, rainbow: { m: 1000 },
         station: { m: 150, w: 10 }, station_big: { m: 400, w: 25 }, garage: { m: 250, w: 20, i: 10 },
-        house: { m: 80 }, house_big: { m: 180 },
+        house: { m: 80 }, house_big: { m: 180 }, cottage: { m: 100 }, manor: { m: 300 }, apartment: { m: 250 }, towerm: { m: 800 },
         building: { m: 250 }, building_big: { m: 500 },
         hospital: { m: 300 }, police: { m: 300 },
         pan: { m: 120 }, konbini: { m: 200 }, hanaya: { m: 120 }, honya: { m: 130 },
@@ -2705,7 +2709,7 @@
       };
       // じゅうにん： たてものを おくと ふえる 人のかず（びょういん・けいさつしょも 町の しせつとして じゅうにんが ふえる）
       var POP = {
-        house: 3, house_big: 6, building: 10, building_big: 20,
+        house: 3, house_big: 6, building: 10, building_big: 20, cottage: 4, manor: 9, apartment: 10, towerm: 30,
         hospital: 8, police: 8, mansion: 15, school: 10, fire: 8, post: 2,
         pan: 2, konbini: 2, hanaya: 2, honya: 2, cake: 2, ramen: 2, restaurant: 2, super: 4
       };
@@ -2925,7 +2929,7 @@
          えき・ビルなど 長い たてものは たて／よこ どちらの むきにも おける */
       var BSIZE = {
         station: [2, 1], station_big: [3, 1], garage: [3, 2],
-        house: [1, 1], house_big: [2, 2],
+        house: [1, 1], house_big: [2, 2], cottage: [1, 1], manor: [2, 2], apartment: [2, 2], towerm: [2, 3],
         building: [1, 2], building_big: [2, 3], restaurant: [2, 2],
         super: [2, 2], hospital: [2, 2], police: [2, 2],
         mansion: [2, 2], school: [3, 2], fire: [2, 2], post: [1, 1], park: [2, 2], ferris: [3, 3], merry: [3, 3], swing: [3, 3], coaster: [4, 4], fountain: [2, 2], tennis: [2, 2], sports: [3, 2], circus: [3, 3], minitrain: [3, 3], radiotower: [2, 2], windmill: [2, 2], clocktower: [2, 2], balloon: [2, 2], rocket: [2, 2], dino: [3, 3], rainbow: [3, 3]
@@ -3535,7 +3539,7 @@
         // えきから 4マス いないの いえ（たてものの どこかが 入っていれば OK）
         var pop = 0, houses = 0;
         for (var hk in buildings) {
-          var hb = buildings[hk], hv = hb.kind === 'house' ? 1 : hb.kind === 'house_big' ? 2 : hb.kind === 'building' ? 2 : hb.kind === 'building_big' ? 4 : hb.kind === 'mansion' ? 3 : 0;
+          var hb = buildings[hk], hv = hb.kind === 'house' ? 1 : hb.kind === 'house_big' ? 2 : hb.kind === 'building' ? 2 : hb.kind === 'building_big' ? 4 : hb.kind === 'mansion' ? 3 : hb.kind === 'cottage' ? 1 : hb.kind === 'manor' ? 3 : hb.kind === 'apartment' ? 3 : hb.kind === 'towerm' ? 6 : 0;
           if (!hv || isUC(hb)) continue;
           var hp = hk.split(','), hs = bSize(hb);
           if (rectDist(ax, ay, s.w, s.h, +hp[0], +hp[1], hs.w, hs.h) <= STATION_AREA) { pop += hv; houses++; }
@@ -4546,7 +4550,7 @@
         for (k in buildings) {
           var b = buildings[k]; if (!b || isUC(b)) continue;
           var kd = b.kind;
-          if (kd === 'house' || kd === 'house_big' || kd === 'mansion') t.house++;
+          if (kd === 'house' || kd === 'house_big' || kd === 'mansion' || kd === 'cottage' || kd === 'manor' || kd === 'apartment' || kd === 'towerm') t.house++;
           else if (kd === 'building' || kd === 'building_big') t.tower++;
           else if (SHOPS.indexOf(kd) >= 0) t.shop++;
           else if (isStationKind(kd)) t.station++;
@@ -5664,6 +5668,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         var dz = designFor(kind, w, h, seed);
         if (dz) { var dan = designAnimated(dz); if (dan) DESIGN_ANIM = { t: performance.now(), move: true, work: true }; var dtop = dan ? drawDesign(g, sx, sy, ts, dz, seed) : drawDesignCached(g, sx, sy, ts, dz, seed); if (dan) DESIGN_ANIM = null; if (kind === 'garage' && dz.bays) drawGarageBays(g, sx, sy, ts, dz.bays, curBldKey); return dtop; }
         var W = w * ts, H = h * ts, m = ts * 0.08, cx = sx + W / 2, top;
+        kind = KIND_ALIAS[kind] || kind;
         var horiz = W >= H;
         if (kind === 'house') {
           top = drawHouseSmall(g, sx, sy, W, H, ts, seed);
@@ -7262,7 +7267,9 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         restaurant: ['#fff4e0', '#b83b5e'],
         mansion: ['#f3ead8', '#9aa5ad'], school: ['#fff4e0', '#c8553d'], fire: ['#e63946', '#b8323d'], post: ['#ffffff', '#e8452f'], busstop: ['#e8f0f8', '#2f6fd0'], park: ['#8fd884', '#5fae55'], ferris: ['#e9dcc0', '#4361ee'], merry: ['#e9dcc0', '#ef476f'], swing: ['#d8d2c8', '#ffd23f'], coaster: ['#e9dcc0', '#ef476f'], fountain: ['#cfd8df', '#5ec3f0'], tennis: ['#52b788', '#ffffff'], sports: ['#74c69d', '#ffffff'], circus: ['#ffffff', '#ef476f'], minitrain: ['#cfe8c0', '#2f6fd0'], radiotower: ['#f1f5f9', '#e63946'], windmill: ['#f3ead8', '#c7513d'], clocktower: ['#e9d8b8', '#c9302c'], balloon: ['#a8d98f', '#e63946'], rocket: ['#ffffff', '#e63946'], dino: ['#a8d98f', '#6cc36a'], rainbow: ['#8fd884', '#ffd23f']
       };
+      var KIND_ALIAS = { cottage: 'house', manor: 'house_big', apartment: 'mansion', towerm: 'building_big' };
       function drawBuildingLOD(g, sx, sy, ts, kind, w, h, seed) {
+        kind = KIND_ALIAS[kind] || kind;
         var W = w * ts, H = h * ts, m = ts * 0.1, col = LOD_COL[kind] || ['#fffaf0', '#e4572e'];
         if (kind === 'house' || kind === 'house_big') col = [pick(HOUSE_WALLS, frac(seed * 7.31)), pick(HOUSE_ROOFS, frac(seed * 13.7))];
         else if (SHOP_STYLE[kind] && kind !== 'super') col = ['#fffaf0', SHOP_STYLE[kind].awning];
@@ -12625,7 +12632,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
          たてものの データに uc（0〜1＝工事の すすみぐあい）と auto（じどうで たった しるし）を つける。
          自動の たてものは むりょう（けしても お金は もどらない）。工事は でんしゃが はしっている 間だけ すすむ */
       var autoGrow = false, growTick = 0, GROW_EVERY = 14, GROW_MAX_SITES = 2;
-      var UC_SECONDS = { house: 18, house_big: 30, building: 36, building_big: 55, super: 40 };
+      var UC_SECONDS = { house: 18, house_big: 30, building: 36, building_big: 55, super: 40, cottage: 18, manor: 36, apartment: 40, towerm: 60 };
       function isUC(b) { return b && typeof b.uc === 'number'; }
       function ucSeconds(kind) { return UC_SECONDS[kind] || 24; }
       // 線路の すぐ となりには たてない（あとから せんろを ひく じゃまに ならない ように）
@@ -12995,7 +13002,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         if (ob.type === 'w') return workers.indexOf(ob.w) >= 0;
         return true;
       }
-      var RESIDENT_KINDS = { house: 1, house_big: 1, mansion: 1 };
+      var RESIDENT_KINDS = { house: 1, house_big: 1, mansion: 1, cottage: 1, manor: 1, apartment: 1, towerm: 1 };
       function inspectContent(ob) {
         var emoji, name, info = '', can = { move: false, name: false, erase: false };
         if (ob.type === 'b') {
