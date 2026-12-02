@@ -6,10 +6,45 @@ const H3 = new Function('require', src.slice(0, src.indexOf('function removeOld'
 const { rect, ell, poly, line, ol, ol2, K, GL, finish, sideQuad, windowFront, windowSide, D, raw, a, b, crlf, r3 } = H3;
 const txt = (x, y, text, size, fill) => ({ t: 'text', x: r3(x), y: r3(y), text, size: r3(size), fill });
 
+function veh(S, x, yb, w, kind) {
+  const r = w * 0.09, bh = w * 0.2, by = yb - r * 1.7 - bh, col = { fire: '#e63946', police: '#f4f4f0', amb: '#ffffff' }[kind];
+  S.push(ell(x - 0.02, yb - r * 0.9, w + 0.04, r * 1.2, '#000000', { a: 0.22 }));
+  S.push(rect(x, by, w, bh, col, ol2));
+  if (kind === 'fire') {
+    S.push(rect(x, by + bh * 0.45, w, bh * 0.18, '#ffffff')); S.push(rect(x + w * 0.62, by - bh * 0.55, w * 0.38, bh * 0.6, '#e63946', ol2)); S.push(rect(x + w * 0.67, by - bh * 0.45, w * 0.27, bh * 0.3, GL, { lit: true, r: 0.003 }));
+    S.push(line([[x + w * 0.05, by - 0.03], [x + w * 0.55, by - 0.03]], '#cfd5db', 0.018)); S.push(line([[x + w * 0.05, by - 0.065], [x + w * 0.55, by - 0.065]], '#cfd5db', 0.018));
+    for (let i = 0; i < 5; i++) S.push(line([[x + w * (0.1 + i * 0.1), by - 0.065], [x + w * (0.1 + i * 0.1), by - 0.03]], '#cfd5db', 0.01));
+    S.push(ell(x + w * 0.75, by - bh * 0.72, w * 0.12, bh * 0.2, '#ffd23f', { lit: true, bl: 1, stroke: K, sw: 0.006 }));
+  } else {
+    S.push(poly([[x + w * 0.22, by], [x + w * 0.32, by - bh * 0.7], [x + w * 0.72, by - bh * 0.7], [x + w * 0.85, by]], col, ol2));
+    S.push(poly([[x + w * 0.27, by - 0.01], [x + w * 0.34, by - bh * 0.6], [x + w * 0.5, by - bh * 0.6], [x + w * 0.5, by - 0.01]], GL, { lit: true }));
+    S.push(poly([[x + w * 0.54, by - 0.01], [x + w * 0.54, by - bh * 0.6], [x + w * 0.7, by - bh * 0.6], [x + w * 0.8, by - 0.01]], GL, { lit: true }));
+    if (kind === 'police') {
+      S.push(rect(x, by + bh * 0.5, w, bh * 0.25, '#2f4a8a')); S.push(rect(x + w * 0.38, by - bh * 0.9, w * 0.12, bh * 0.2, '#e63946', { lit: true, bl: 1, r: 0.003 })); S.push(rect(x + w * 0.5, by - bh * 0.9, w * 0.12, bh * 0.2, '#2f6fd0', { lit: true, bl: 2, r: 0.003 }));
+    } else {
+      S.push(rect(x, by + bh * 0.55, w, bh * 0.15, '#e63946')); S.push(rect(x + w * 0.1, by + bh * 0.05, w * 0.05, bh * 0.35, '#e63946')); S.push(rect(x + w * 0.07, by + bh * 0.15, w * 0.11, bh * 0.15, '#e63946')); S.push(rect(x + w * 0.4, by - bh * 0.9, w * 0.2, bh * 0.2, '#e63946', { lit: true, bl: 1, r: 0.003 }));
+    }
+  }
+  [0.2, 0.75].forEach(f => { S.push(ell(x + w * f - r, yb - r * 2.2, r * 2, r * 2, '#2b2f36', ol2)); S.push(ell(x + w * f - r * 0.45, yb - r * 1.65, r * 0.9, r * 0.9, '#cfd5db')); });
+}
+function cone(S, x, yb) { S.push(poly([[x, yb], [x + 0.07, yb], [x + 0.035, yb - 0.11]], '#f4842b', ol2)); S.push(rect(x + 0.015, yb - 0.06, 0.04, 0.02, '#ffffff')); }
+function tree(S, x, yb, sc) { S.push(rect(x + 0.04 * sc, yb - 0.12 * sc, 0.03 * sc, 0.12 * sc, '#8a5a33', ol2)); S.push(ell(x, yb - 0.3 * sc, 0.11 * sc, 0.2 * sc, '#3fa34d', ol2)); S.push(ell(x + 0.02 * sc, yb - 0.27 * sc, 0.04 * sc, 0.07 * sc, '#7fd48a', { a: 0.7 })); }
+function schoolYard(S, c) {
+  const { W, H, g } = c, y0 = g.yb + 0.06, yw = H - 0.1;
+  S.push(poly([[0.35, yw - 0.02], [W - 0.5, yw - 0.02], [W - 0.4, y0 + 0.02], [0.45, y0 + 0.02]], '#e0b988', { a: 0.9 }));
+  S.push(line([[0.5, yw - 0.03], [W - 0.55, yw - 0.03], [W - 0.45, y0 + 0.03], [0.55, y0 + 0.03], [0.5, yw - 0.03]], '#ffffff', 0.012));
+  S.push(line([[W / 2 - 0.05, yw - 0.03], [W / 2 + 0.05, y0 + 0.03]], '#ffffff', 0.012));
+  S.push(rect(0.08, yw - 0.2, 0.014, 0.2, '#ffffff', ol2)); S.push(rect(0.08, yw - 0.2, 0.2, 0.014, '#ffffff', ol2)); S.push(rect(0.27, yw - 0.2, 0.014, 0.2, '#ffffff', ol2)); S.push(rect(0.08, yw - 0.19, 0.2, 0.19, '#ffffff', { a: 0.18 }));
+  tree(S, W - 0.35, yw + 0.02, 1.1);
+  const sx = W - 0.85; S.push(rect(sx, yw - 0.2, 0.025, 0.2, '#e63946', ol2)); S.push(rect(sx + 0.15, yw - 0.2, 0.025, 0.2, '#e63946', ol2)); S.push(rect(sx - 0.01, yw - 0.22, 0.2, 0.03, '#ffd23f', ol2)); S.push(poly([[sx + 0.17, yw - 0.2], [sx + 0.3, yw - 0.02], [sx + 0.25, yw - 0.02], [sx + 0.15, yw - 0.17]], '#2f6fd0', ol2));
+  const bx = W / 2 - 0.05; S.push(ell(bx, yw - 0.08, 0.1, 0.1, '#ffffff', ol2)); S.push(ell(bx + 0.025, yw - 0.06, 0.05, 0.05, '#2b2f36', { a: 0.3 }));
+}
+
 function civic(W, H, P) {
-  const S = [], dx = 0.14 * Math.min(W, 2), dy = -0.065 * Math.min(W, 2), g = { dx, dy, x0: 0.07 * Math.min(W, 2), yb: H - 0.05 };
-  g.x1 = W - 0.06 * Math.min(W, 2) - dx; g.hw = Math.min(P.hw(W, H), H - 0.2); g.y0 = g.yb - g.hw; const ww = g.x1 - g.x0;
-  S.push(ell(0.0, H - 0.14, W, 0.16, '#000000', { a: 0.2 }));
+  const S = [], dx = 0.14 * Math.min(W, 2), dy = -0.065 * Math.min(W, 2), g = { dx, dy, x0: 0.07 * Math.min(W, 2), yb: H - 0.05 - (P.yardH || 0) };
+  g.x1 = W - 0.06 * Math.min(W, 2) - dx; g.hw = Math.min(P.hw(W, H), g.yb - 0.2); g.y0 = g.yb - g.hw; const ww = g.x1 - g.x0;
+  if (P.yardH) { S.push(poly([[0.03, H - 0.02], [W - 0.03 - dx * 1.5, H - 0.02], [W - 0.03, g.yb + 0.02], [0.03 + dx * 1.5, g.yb + 0.02]], P.yardC || '#9ea3aa', ol2)); P.yard(S, { W, H, g, dx, dy }); }
+  S.push(ell(0.0, g.yb - 0.09, W, 0.16, '#000000', { a: 0.2 }));
   S.push(rect(g.x0 - 0.015, g.yb - 0.045, ww + 0.03, 0.055, P.base || '#a9a398', ol2));
   S.push(poly([[g.x1 + 0.015, g.yb - 0.045], [g.x1 + dx, g.yb + dy - 0.045], [g.x1 + dx, g.yb + dy + 0.01], [g.x1 + 0.015, g.yb + 0.01]], '#8a847a', ol2));
   S.push(rect(g.x0, g.y0, ww, g.hw - 0.04, P.wall, ol));
@@ -55,8 +90,8 @@ function civic(W, H, P) {
     S.push(line([[g.x1 - 0.1, ry - 0.01], [g.x1 - 0.1, ry - 0.36]], '#7b8791', 0.02)); S.push(line([[g.x1 - 0.18, ry - 0.24], [g.x1 - 0.02, ry - 0.24]], '#9aa5ad', 0.012));
     S.push(ell(cx - 0.07, g.y0 + 0.14, 0.14, 0.14, '#ffd23f', { stroke: K, sw: 0.01 })); S.push(txt(cx, g.y0 + 0.213, '★', 0.1, '#33415c'));
   } else if (kind === 'hose') { // しょうぼう: ホースとう ＋ あかいランプ
-    const tx = g.x1 - 0.22; box(tx, ry, 0.17, 0.5, P.wall, P.side); S.push(rect(tx + 0.03, ry - 0.42, 0.11, 0.1, GL, { lit: true, r: 0.003, stroke: K, sw: 0.008 })); S.push(rect(tx + 0.03, ry - 0.26, 0.11, 0.1, GL, { lit: true, r: 0.003, stroke: K, sw: 0.008 }));
-    S.push(rect(tx - 0.02, ry - 0.55, 0.21, 0.05, P.trim, ol2)); S.push(ell(tx + 0.06, ry - 0.62, 0.06, 0.06, '#e63946', { lit: true, stroke: K, sw: 0.008, bl: 1 }));
+    const tx = g.x1 - 0.22; box(tx, ry, 0.17, 0.36, P.wall, P.side); S.push(rect(tx + 0.03, ry - 0.3, 0.11, 0.1, GL, { lit: true, r: 0.003, stroke: K, sw: 0.008 })); S.push(rect(tx + 0.03, ry - 0.17, 0.11, 0.1, GL, { lit: true, r: 0.003, stroke: K, sw: 0.008 }));
+    S.push(rect(tx - 0.02, ry - 0.41, 0.21, 0.05, P.trim, ol2)); S.push(ell(tx + 0.06, ry - 0.48, 0.06, 0.06, '#e63946', { lit: true, stroke: K, sw: 0.008, bl: 1 }));
     S.push(rect(g.x0 + ww * 0.2, ry - 0.07, 0.2, 0.07, '#cfd5db', ol2));
   } else if (kind === 'clock') { // がっこう: とけいとう
     const tw = 0.34 * Math.min(1, ww / 1.2), tx = cx - tw / 2; S.push(rect(tx, ry - 0.38, tw, 0.4, P.wall, ol)); S.push(poly([[tx + tw, ry - 0.38], [tx + tw + 0.06, ry - 0.38 + dy * 0.5], [tx + tw + 0.06, ry + 0.02 + dy * 0.5], [tx + tw, ry + 0.02]], P.side, ol));
@@ -105,19 +140,19 @@ function busstop(P) {
 const hw = f => (W, H) => H * f;
 const PALS = {
   hospital: [
-    { name: 'びょういん しろ', W: 2, H: 2, hw: hw(0.62), rows: 2, cols: 3, wall: '#f5f7fa', side: '#d3d9e0', trim: '#ffffff', roofTop: '#aeb8c2', canopy: '#e63946', roof: 'cross', skipMid: 1 },
-    { name: 'びょういん みずいろ', W: 2, H: 2, hw: hw(0.62), rows: 2, cols: 3, wall: '#dff1fb', side: '#b2d3e6', trim: '#ffffff', roofTop: '#aeb8c2', canopy: '#27a0a0', roof: 'cross', skipMid: 1 }],
+    { name: 'びょういん しろ', W: 2, H: 2, hw: hw(0.5), yardH: 0.5, yard: (S, c) => { veh(S, 0.35, c.H - 0.08, 0.62, 'amb'); tree(S, c.W - 0.45, c.H - 0.08, 1.1); }, rows: 2, cols: 3, wall: '#f5f7fa', side: '#d3d9e0', trim: '#ffffff', roofTop: '#aeb8c2', canopy: '#e63946', roof: 'cross', skipMid: 1 },
+    { name: 'びょういん みずいろ', W: 2, H: 2, hw: hw(0.5), yardH: 0.5, yard: (S, c) => { veh(S, 0.3, c.H - 0.08, 0.62, 'amb'); tree(S, c.W - 0.45, c.H - 0.08, 1.1); tree(S, 0.1, c.H - 0.2, 0.8); }, rows: 2, cols: 3, wall: '#dff1fb', side: '#b2d3e6', trim: '#ffffff', roofTop: '#aeb8c2', canopy: '#27a0a0', roof: 'cross', skipMid: 1 }],
   police: [
-    { name: 'けいさつしょ あお', W: 2, H: 2, hw: hw(0.56), rows: 1, cols: 3, band: '#2f4a8a', wall: '#e6ecf5', side: '#b9c5d8', trim: '#ffffff', roofTop: '#8d99a8', canopy: '#2f4a8a', roof: 'siren' },
-    { name: 'けいさつしょ しろくろ', W: 2, H: 2, hw: hw(0.58), rows: 2, cols: 3, band: '#33415c', wall: '#f4f4f0', side: '#cfcfc6', trim: '#ffffff', roofTop: '#8d99a8', canopy: '#e63946', roof: 'siren', skipMid: 1 }],
+    { name: 'けいさつしょ あお', W: 2, H: 2, hw: hw(0.42), yardH: 0.5, yard: (S, c) => { veh(S, 0.2, c.H - 0.08, 0.6, 'police'); cone(S, 0.9, c.H - 0.1); veh(S, 1.05, c.H - 0.2, 0.55, 'police'); }, rows: 1, cols: 3, band: '#2f4a8a', wall: '#e6ecf5', side: '#b9c5d8', trim: '#ffffff', roofTop: '#8d99a8', canopy: '#2f4a8a', roof: 'siren' },
+    { name: 'けいさつしょ しろくろ', W: 2, H: 2, hw: hw(0.46), yardH: 0.5, yard: (S, c) => { veh(S, 0.5, c.H - 0.08, 0.65, 'police'); cone(S, 0.3, c.H - 0.1); cone(S, 1.3, c.H - 0.1); }, rows: 1, cols: 3, band: '#33415c', wall: '#f4f4f0', side: '#cfcfc6', trim: '#ffffff', roofTop: '#8d99a8', canopy: '#e63946', roof: 'siren', skipMid: 1 }],
   fire: [
-    { name: 'しょうぼうしょ あか', W: 2, H: 2, hw: hw(0.56), rows: 1, cols: 3, wall: '#e8644f', side: '#b8402e', trim: '#ffffff', roofTop: '#8d99a8', door: '#f4f1ea', roof: 'hose', garage: 2, label: 'しょうぼう', signBg: '#ffffff', signFg: '#c9302c' },
-    { name: 'しょうぼうしょ しろ', W: 2, H: 2, hw: hw(0.56), rows: 1, cols: 3, wall: '#f4f1ea', side: '#d0cbbf', trim: '#e63946', roofTop: '#8d99a8', door: '#e63946', roof: 'hose', garage: 2, label: 'しょうぼう', signBg: '#e63946', signFg: '#ffffff' }],
+    { name: 'しょうぼうしょ あか', W: 2, H: 2, hw: hw(0.42), yardH: 0.5, yard: (S, c) => { veh(S, 0.25, c.H - 0.08, 0.9, 'fire'); cone(S, 1.35, c.H - 0.1); }, rows: 1, cols: 3, wall: '#e8644f', side: '#b8402e', trim: '#ffffff', roofTop: '#8d99a8', door: '#f4f1ea', roof: 'hose', garage: 2, label: 'しょうぼう', signBg: '#ffffff', signFg: '#c9302c' },
+    { name: 'しょうぼうしょ しろ', W: 2, H: 2, hw: hw(0.42), yardH: 0.5, yard: (S, c) => { veh(S, 0.5, c.H - 0.08, 0.9, 'fire'); cone(S, 0.3, c.H - 0.1); }, rows: 1, cols: 3, wall: '#f4f1ea', side: '#d0cbbf', trim: '#e63946', roofTop: '#8d99a8', door: '#e63946', roof: 'hose', garage: 2, label: 'しょうぼう', signBg: '#e63946', signFg: '#ffffff' }],
   school: [
-    { name: 'がっこう レンガ', W: 3, H: 2, hw: hw(0.5), rows: 2, cols: 6, cross: 1, wall: '#e9c9a0', side: '#c19f78', trim: '#ffffff', roofTop: '#9aa5ad', canopy: '#2f6fd0', roof: 'clock' },
-    { name: 'がっこう しろ', W: 3, H: 2, hw: hw(0.5), rows: 2, cols: 6, wall: '#f4f2e8', side: '#d2cfbf', trim: '#ffffff', roofTop: '#9aa5ad', canopy: '#e63946', roof: 'clock' },
-    { name: 'がっこう レンガ', W: 2, H: 3, hw: hw(0.42), rows: 2, cols: 4, cross: 1, wall: '#e9c9a0', side: '#c19f78', trim: '#ffffff', roofTop: '#9aa5ad', canopy: '#2f6fd0', roof: 'clock' },
-    { name: 'がっこう しろ', W: 2, H: 3, hw: hw(0.42), rows: 2, cols: 4, wall: '#f4f2e8', side: '#d2cfbf', trim: '#ffffff', roofTop: '#9aa5ad', canopy: '#e63946', roof: 'clock' }],
+    { name: 'がっこう レンガ', W: 3, H: 2, hw: hw(0.42), yardH: 0.6, yardC: '#cdbd9b', yard: schoolYard, rows: 2, cols: 6, cross: 1, wall: '#e9c9a0', side: '#c19f78', trim: '#ffffff', roofTop: '#9aa5ad', canopy: '#2f6fd0', roof: 'clock' },
+    { name: 'がっこう しろ', W: 3, H: 2, hw: hw(0.42), yardH: 0.6, yardC: '#cdbd9b', yard: schoolYard, rows: 2, cols: 6, wall: '#f4f2e8', side: '#d2cfbf', trim: '#ffffff', roofTop: '#9aa5ad', canopy: '#e63946', roof: 'clock' },
+    { name: 'がっこう レンガ', W: 2, H: 3, hw: hw(0.36), yardH: 0.7, yardC: '#cdbd9b', yard: schoolYard, rows: 2, cols: 4, cross: 1, wall: '#e9c9a0', side: '#c19f78', trim: '#ffffff', roofTop: '#9aa5ad', canopy: '#2f6fd0', roof: 'clock' },
+    { name: 'がっこう しろ', W: 2, H: 3, hw: hw(0.36), yardH: 0.7, yardC: '#cdbd9b', yard: schoolYard, rows: 2, cols: 4, wall: '#f4f2e8', side: '#d2cfbf', trim: '#ffffff', roofTop: '#9aa5ad', canopy: '#e63946', roof: 'clock' }],
   super: [
     { name: 'スーパー あか', W: 2, H: 2, hw: hw(0.5), rows: 1, cols: 3, wall: '#fff3d6', side: '#e0c997', trim: '#ffffff', roofTop: '#b0a58a', awning: '#e63946', roof: 'supersign' },
     { name: 'スーパー みどり', W: 2, H: 2, hw: hw(0.5), rows: 1, cols: 3, wall: '#e6f4dc', side: '#bfd7ad', trim: '#ffffff', roofTop: '#a8b59a', awning: '#2fbf71', roof: 'supersign' }],
