@@ -1546,18 +1546,102 @@
         } catch (e) {}
       }
 
-      function sndPlace() { tone(520, 0.1, 'triangle', 0.09, 0, 880); }
-      function sndRotate() { tone(340, 0.06, 'square', 0.035); tone(520, 0.06, 'square', 0.03, 0.05); }
-      function sndErase() { tone(240, 0.13, 'triangle', 0.07, 0, 130); }
-      function sndToggle() { tone(700, 0.07, 'sine', 0.07); tone(990, 0.09, 'sine', 0.07, 0.07); }
-      function sndCoin() { tone(990, 0.08, 'square', 0.035); tone(1320, 0.14, 'square', 0.035, 0.07); }
-      function sndBuy() { tone(660, 0.09, 'triangle', 0.065); tone(880, 0.09, 'triangle', 0.065, 0.09); tone(1100, 0.14, 'triangle', 0.065, 0.18); }
+      /* ---------- 効果音（なまえつき。SE/wav/なまえ.wav が あれば それ、なければ 下の かりの 合成音） ----------
+         さしかえ: SE/wav/ の 同じ なまえの wav を おきかえる だけ。ゲームは wav を SFX_WAV_VOL（0.2）× SFX_LOUD[なまえ] の 音量で ならす。
+         かりの wav は 合成音の 5ばいの 大きさで つくって ある（node docs/render_sfx.js）。おおきさが あわない ときは SFX_LOUD に 1行 たす。 */
+      var SFX = /*SFX-BEGIN*/{
+ "place": [[520,0.1,"triangle",0.09,0,880]],
+ "rotate": [[340,0.06,"square",0.035],[520,0.06,"square",0.03,0.05]],
+ "erase": [[240,0.13,"triangle",0.07,0,130]],
+ "toggle": [[700,0.07,"sine",0.07],[990,0.09,"sine",0.07,0.07]],
+ "coin": [[990,0.08,"square",0.035],[1320,0.14,"square",0.035,0.07]],
+ "buy": [[660,0.09,"triangle",0.065],[880,0.09,"triangle",0.065,0.09],[1100,0.14,"triangle",0.065,0.18]],
+ "chug1": [[150,0.07,"triangle",0.018]],
+ "chug2": [[185,0.07,"triangle",0.018]],
+ "tap": [[660,0.06,"sine",0.1]],
+ "pick": [[760,0.07,"sine",0.12]],
+ "ok": [[880,0.07,"sine",0.12]],
+ "back": [[500,0.06,"sine",0.1]],
+ "ng": [[300,0.12,"sine",0.1]],
+ "on": [[800,0.07,"sine",0.1]],
+ "off": [[450,0.08,"sine",0.1]],
+ "up": [[880,0.06,"sine",0.1]],
+ "down": [[620,0.06,"sine",0.1]],
+ "zoom_in": [[700,0.06,"sine",0.1]],
+ "zoom_out": [[500,0.06,"sine",0.1]],
+ "speed0": [[500,0.07,"sine",0.1]],
+ "speed1": [[700,0.07,"sine",0.1]],
+ "speed2": [[900,0.07,"sine",0.1]],
+ "cars": [[680,0.07,"triangle",0.12]],
+ "sure": [[520,0.08,"triangle",0.08]],
+ "build_enter": [[660,0.09,"triangle",0.15]],
+ "undo": [[520,0.07,"triangle",0.12],[390,0.09,"triangle",0.1,0.07]],
+ "redo": [[390,0.07,"triangle",0.12],[520,0.09,"triangle",0.1,0.07]],
+ "trace_choice": [[660,0.07,"sine",0.1],[880,0.07,"sine",0.1,0.08]],
+ "route_done": [[784,0.08,"sine",0.12],[1047,0.12,"sine",0.12,0.09]],
+ "station_chime": [[523,0.16,"sine",0.1],[784,0.22,"sine",0.1,0.14]],
+ "station_near": [[440,0.1,"triangle",0.08],[370,0.14,"triangle",0.08,0.12]],
+ "evict_move": [[392,0.08,"triangle",0.08],[523,0.1,"triangle",0.08,0.1]],
+ "road_link": [[440,0.06,"triangle",0.08],[587,0.08,"triangle",0.08,0.08]],
+ "train_store": [[660,0.07,"triangle",0.12],[440,0.1,"triangle",0.1,0.08]],
+ "hint_ok": [[660,0.1,"triangle",0.12],[990,0.16,"triangle",0.12,0.1]],
+ "tut_ok": [[784,0.1,"triangle",0.1],[1046,0.16,"triangle",0.1,0.1]],
+ "stamp": [[784,0.1,"triangle",0.1],[988,0.1,"triangle",0.1,0.1],[1319,0.18,"triangle",0.1,0.2]],
+ "grow_start": [[330,0.08,"square",0.04],[392,0.08,"square",0.04,0.1]],
+ "grow_done": [[523,0.1,"triangle",0.1],[659,0.1,"triangle",0.1,0.1],[784,0.16,"triangle",0.1,0.2]],
+ "shutter": [[1400,0.04,"square",0.12],[700,0.07,"square",0.12,0.05]],
+ "siren_hospital": [[960,0.42,"triangle",0.05],[770,0.42,"triangle",0.05,0.45],[960,0.42,"triangle",0.05,0.9],[770,0.42,"triangle",0.05,1.35]],
+ "siren_police": [[620,0.7,"triangle",0.045,0,900],[900,0.7,"triangle",0.045,0.7,620]],
+ "siren_fire": [[620,0.7,"triangle",0.045,0,900],[900,0.7,"triangle",0.045,0.7,620],[1560,0.07,"square",0.025,1.5],[1560,0.07,"square",0.025,1.72],[1560,0.07,"square",0.025,1.94],[1560,0.07,"square",0.025,2.16]]
+}/*SFX-END*/;
+      var SFX_DIR = 'SE/wav/', SFX_WAV_VOL = 0.2, SFX_LOUD = {};
+      var sfxBuf = {}, sfxRaw = {}, sfxEl = {}, sfxProbed = false, sfxHttp = /^https?:/.test(location.protocol);
+      function sfxProbe() {
+        if (sfxProbed) return; sfxProbed = true;
+        Object.keys(SFX).forEach(function (n) {
+          var src = SFX_DIR + n + '.wav';
+          if (sfxHttp && window.fetch) {
+            fetch(src).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) { if (b) sfxRaw[n] = b; }).catch(function () {});
+          } else {
+            try { var a = new Audio(); a.preload = 'auto'; a.addEventListener('canplaythrough', function () { sfxEl[n] = a; }, { once: true }); a.src = src; } catch (e) {}
+          }
+        });
+      }
+      function sfxSynth(name, m) {
+        (SFX[name] || []).forEach(function (s) { tone(s[0], s[1], s[2], s[3] * m, s[4] || 0, s[5] || 0); });
+      }
+      function sfx(name, vol) {
+        if (typeof muted !== 'undefined' && muted) return;
+        sfxProbe();
+        var m = vol == null ? 1 : vol, v = SFX_WAV_VOL * (SFX_LOUD[name] || 1) * m * SM.seScale;
+        if (sfxRaw[name] && !sfxBuf[name]) {
+          var ctx0 = ac(), raw = sfxRaw[name]; sfxRaw[name] = null;
+          if (ctx0) { try { ctx0.decodeAudioData(raw, function (b) { sfxBuf[name] = b; }, function () {}); } catch (e) {} }
+        }
+        if (sfxBuf[name]) {
+          if (v <= 0.002) return;
+          var ctx = ac(); if (!ctx) return;
+          try { var src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = sfxBuf[name]; g.gain.value = Math.min(1, v); src.connect(g); g.connect(ctx.destination); src.start(); return; } catch (e) {}
+        }
+        if (sfxEl[name]) {
+          if (v <= 0.002) return;
+          try { var c = sfxEl[name].cloneNode(); c.volume = Math.min(1, v); var pr = c.play(); if (pr && pr.catch) pr.catch(function () {}); return; } catch (e) {}
+        }
+        sfxSynth(name, m);
+      }
+      sfxProbe();
+
+      function sndPlace() { sfx('place'); }
+      function sndRotate() { sfx('rotate'); }
+      function sndErase() { sfx('erase'); }
+      function sndToggle() { sfx('toggle'); }
+      function sndCoin() { sfx('coin'); }
+      function sndBuy() { sfx('buy'); }
       var chugAlt = false;
       function sndChug() {
         chugAlt = !chugAlt;
         // MP3走行音（TrainRun01〜04.mp3）が再生中のときは合成チャグ音を控えめにして馴染ませる
-        var v = (SM.runPlaying) ? 0.008 : 0.018;
-        tone(chugAlt ? 150 : 185, 0.07, 'triangle', v);
+        sfx(chugAlt ? 'chug1' : 'chug2', SM.runPlaying ? 0.45 : 1);
       }
 
       /* ---------- サウンドマネージャー内部状態 ---------- */
@@ -2739,7 +2823,7 @@
       function trainCapMsg() {
         if (garageCount() < GARAGE_MAX) toast('🚃 しゃこを つくると でんしゃが ふえるよ');
         else toast('🚃 でんしゃは ' + TRAIN_HARD_MAX + ' だいまでだよ');
-        tone(300, 0.1, 'sine', 0.1);
+        sfx('ng');
       }
       // スタンプは グリッドに スナップする 配置： {x,y} の 配列で もつ（車体の わりあい・スタンプの 中心）。
       // 顔の まどは 固定で スタンプ対象外。STAMP_HOME は 旧セーブ（スロットの 真偽値）からの 変換と デフォルト配置に つかう
@@ -3023,7 +3107,7 @@
           rebuildBldMap();
           addFloat(spot.x + (spot.w - 1) / 2, spot.y + (spot.h - 1) / 2, '🏠', '#4361ee');
         });
-        tone(392, 0.08, 'triangle', 0.08); tone(523, 0.1, 'triangle', 0.08, 0.1);
+        sfx('evict_move');
       }
       function findAutoSpot(kind) {
         var cand = [];
@@ -3526,7 +3610,7 @@
         if (!near.length) return;
         addFloat(ax + (w - 1) / 2, ay + (h - 1) / 2 - 0.6, '⚠️', '#e8a100');
         near.forEach(function (k) { var p = k.split(','), s = bSize(buildings[k]); addFloat(+p[0] + (s.w - 1) / 2, +p[1] + (s.h - 1) / 2 - 0.6, '⚠️', '#e8a100'); });
-        tone(440, 0.1, 'triangle', 0.08); tone(370, 0.14, 'triangle', 0.08, 0.12);
+        sfx('station_near');
       }
       function stationInfoAt(x, y) {
         var sk = stationKeyNear(x, y);
@@ -3595,7 +3679,7 @@
         addFloat(info.sx, info.sy, '💰+' + sGain + (info.houses ? ' 🏠×' + info.houses : ''), '#e8a100');
         bump('resMoney');
         sndCoin();
-        tone(523, 0.16, 'sine', 0.1); tone(784, 0.22, 'sine', 0.1, 0.14);
+        sfx('station_chime');
       }
       function updateTrain(tr, dt) {
         if (!tr.st || !running) return;
@@ -3844,7 +3928,7 @@
       // 復元して そのまま 遊べる 状態に する： つくるモードを 終わり、カメラ追従を 切り、画面を マップに もどし、じどうほぞんにも 書き込む
       function applyAndPlay(d, doneMsg) {
         if (buildMode) exitBuild();
-        if (!applySnapshotData(deepCopy(d))) { toast('もどせなかったよ'); tone(300, 0.12, 'sine', 0.1); return false; }
+        if (!applySnapshotData(deepCopy(d))) { toast('もどせなかったよ'); sfx('ng'); return false; }
         stopFollow();
         floats = [];
         traceActive = false; tracePath = null;
@@ -3960,7 +4044,7 @@
         document.getElementById('confirmText').innerHTML = msg;
         confirmCb = cb;
         confirmModal.hidden = false;
-        tone(600, 0.06, 'sine', 0.1);
+        sfx('tap');
       }
       document.getElementById('confirmYes').addEventListener('click', function () {
         confirmModal.hidden = true;
@@ -4024,7 +4108,7 @@
               persistSlots();
               renderSlots();
               toast('🗑️ きろくを けしたよ');
-              tone(500, 0.07, 'sine', 0.1);
+              sfx('back');
             });
           });
           acts.appendChild(rb); acts.appendChild(ob); acts.appendChild(db);
@@ -4069,7 +4153,7 @@
           sndBuy();
         } else {
           toast('ほぞんできなかったよ（いっぱいかも）');
-          tone(300, 0.12, 'sine', 0.1);
+          sfx('ng');
         }
       });
       document.getElementById('slotNameCancel').addEventListener('click', function () { slotNameModal.hidden = true; pendingSlotIdx = -1; });
@@ -4083,7 +4167,7 @@
         renderSlots();
         renderAutoRec();
         recordModal.hidden = false;
-        tone(700, 0.06, 'sine', 0.1);
+        sfx('tap');
       });
       document.getElementById('recordClose').addEventListener('click', function () { recordModal.hidden = true; });
       recordModal.addEventListener('click', function (e) { if (e.target === recordModal) recordModal.hidden = true; });
@@ -4104,7 +4188,7 @@
           setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
           toast('⬇️ ファイルに ほぞんしたよ');
           sndBuy();
-        } catch (e) { toast('ファイルに できなかったよ'); tone(300, 0.12, 'sine', 0.1); }
+        } catch (e) { toast('ファイルに できなかったよ'); sfx('ng'); }
       });
       var importFile = document.getElementById('importFile');
       document.getElementById('importBtn').addEventListener('click', function () { importFile.click(); });
@@ -4119,7 +4203,7 @@
           var d = parsed && parsed.data ? parsed.data : parsed;
           if (!validMapData(d)) {
             toast('この ファイルは もどせないよ');
-            tone(300, 0.12, 'sine', 0.1);
+            sfx('ng');
             return;
           }
           askConfirm('ファイルの きろくを もどす？<br />いまの マップは 上書きされるよ。<br />のこしたい ときは、先に きろくへ ほぞんしてね', function () {
@@ -4144,8 +4228,8 @@
           jsonArea.value = buildJsonText();
           setJsonDone('✅ 文字を だしたよ。「コピー」を おしてね');
           setTimeout(function () { try { jsonArea.focus(); jsonArea.select(); } catch (e) {} }, 30);
-          tone(700, 0.06, 'sine', 0.1);
-        } catch (e) { toast('文字を だせなかったよ'); tone(300, 0.12, 'sine', 0.1); }
+          sfx('tap');
+        } catch (e) { toast('文字を だせなかったよ'); sfx('ng'); }
       });
       document.getElementById('jsonCopyBtn').addEventListener('click', function () {
         try {
@@ -4171,14 +4255,14 @@
       });
       document.getElementById('jsonImportBtn').addEventListener('click', function () {
         var txt = (jsonArea.value || '').trim();
-        if (!txt) { setJsonDone(''); toast('まず 文字を はりつけてね'); tone(300, 0.12, 'sine', 0.1); try { jsonArea.focus(); } catch (e) {} return; }
+        if (!txt) { setJsonDone(''); toast('まず 文字を はりつけてね'); sfx('ng'); try { jsonArea.focus(); } catch (e) {} return; }
         var parsed = null;
         try { parsed = JSON.parse(txt); } catch (e) {}
         var d = parsed && parsed.data ? parsed.data : parsed;
         if (!validMapData(d)) {
           toast('この 文字は もどせないよ');
           setJsonDone('⚠️ もどせない 文字だよ。コピーした 文字を ぜんぶ はってね');
-          tone(300, 0.12, 'sine', 0.1);
+          sfx('ng');
           return;
         }
         askConfirm('はりつけた きろくを もどす？<br />いまの マップは 上書きされるよ。<br />のこしたい ときは、先に きろくへ ほぞんしてね', function () {
@@ -4263,7 +4347,7 @@
       document.getElementById('resCrew').addEventListener('click', function () {
         var c = crewCounts();
         toast(!c.all ? '🪓 なかまを おいてみよう' : c.idle ? '❓' + c.idle + 'にん とれない ところに いるよ' : '🪓🪵 ⛏️🪨 🪛🔩 はたらいてるよ');
-        tone(700, 0.05, 'sine', 0.08);
+        sfx('tap');
       });
       var toastTimer = null;
       function toast(msg) {
@@ -4343,7 +4427,7 @@
       // つくれなかった ときは、その ばしょに 「たりない もの ➜ かいけつボタン」 の 絵だけを だす（もじ なし・1つだけ）
       // anchor: {x, y}（マップの マス） か {el}（ボタン）
       function cantMsg(cost, anchor) {
-        tone(300, 0.12, 'sine', 0.1);
+        sfx('ng');
         var sl = cost ? shortList(cost) : [];
         if (!sl.length) return;
         if (!guideOn) { toast(sl.map(function (s) { return RES_INFO[s.r].icon; }).join('') + ' が たりないよ'); return; }
@@ -4410,7 +4494,7 @@
           if (ring) ring.setAttribute('stroke-dashoffset', (113.1 * (1 - clamp(have / hintState.need, 0, 1))).toFixed(1));
           if (have >= hintState.need) {
             el.innerHTML = '<div class="hb-need">' + ri.icon + '</div><div class="hb-ok">✅</div>';
-            tone(660, 0.1, 'triangle', 0.12); tone(990, 0.16, 'triangle', 0.12, 0.1);
+            sfx('hint_ok');
             hintState = null;
             setTimeout(closeHint, 1400);
             return;
@@ -4477,7 +4561,7 @@
         rr.appendChild(rgo); box.appendChild(rr);
         syncGuideToggle();
         document.getElementById('helpModal').hidden = false;
-        tone(700, 0.06, 'sine', 0.1);
+        sfx('tap');
       }
       function syncGuideToggle() {
         var b = document.getElementById('guideToggle');
@@ -4535,7 +4619,7 @@
       document.getElementById('helpModal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
       document.getElementById('guideToggle').addEventListener('click', function () {
         guideOn = !guideOn; syncGuideToggle(); saveSoon();
-        tone(guideOn ? 800 : 500, 0.07, 'sine', 0.1);
+        sfx(guideOn ? 'on' : 'off');
       });
       document.querySelectorAll('.help-btn').forEach(function (b) { b.addEventListener('click', openHelp); });
       /* ---------- 📊 まちの きろく（まちの かず・つみあげ きろく・スタンプ） ----------
@@ -4590,7 +4674,7 @@
         if (!got.length) return;
         try { localStorage.setItem(STAMP_KEY, JSON.stringify(st)); } catch (e) {}
         toast('🏅 ' + got[0][1] + ' ' + got[0][2] + '！' + (got.length > 1 ? ' ほか ' + (got.length - 1) + 'こ' : ''));
-        tone(784, 0.1, 'triangle', 0.1); tone(988, 0.1, 'triangle', 0.1, 0.1); tone(1319, 0.18, 'triangle', 0.1, 0.2);
+        sfx('stamp');
       }
       function markCar(k) { if (tut || demoMode) return; var sc = pstats.seenCar = pstats.seenCar || {}; if (!sc[k]) { sc[k] = 1; statsDirty = true; } }
       function statsFlush() { if (!statsDirty || demoMode) return; statsDirty = false; try { localStorage.setItem(STATS_KEY, JSON.stringify(pstats)); } catch (e) {} }
@@ -4703,7 +4787,7 @@
       function photoShoot() {
         if (!photoMode) return;
         var fl = document.getElementById('photoFlash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
-        try { tone(1400, 0.04, 'square', 0.12); tone(700, 0.07, 'square', 0.12, 0.05); } catch (e) {}
+        try { sfx('shutter'); } catch (e) {}
         var url; try { url = board.toDataURL('image/png'); } catch (e) { return; }
         var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
         var name = 'densha-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + '.png';
@@ -8540,7 +8624,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         if (messy || (blocked && tidy && !samePath(tidy, tp))) {
           pendingTrace = { orig: tp, tidy: tidy };
           document.getElementById('traceChoice').hidden = false;
-          tone(660, 0.07, 'sine', 0.1); tone(880, 0.07, 'sine', 0.1, 0.08);
+          sfx('trace_choice');
           return;
         }
         commitTrace(tp);
@@ -8552,7 +8636,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         if (!pt) return;
         if (which === 'keep') commitTrace(pt.orig);
         else if (which === 'tidy') commitTrace(pt.tidy);
-        else tone(400, 0.08, 'sine', 0.08);
+        else sfx('back');
         if (buildMode && gestureBefore) {
           if (mapState() !== gestureBefore) pushMapUndo(gestureBefore);
           gestureBefore = null;
@@ -8632,7 +8716,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         if (!linkFrom || linkFrom === sk) { linkFrom = sk; sndToggle(); toast('🚉 つぎの えきを タップしてね'); return; }
         var path = linkRoute(linkFrom, sk);
         linkFrom = null;
-        if (!path) { toast('つなげる みちが みつからないよ'); tone(300, 0.12, 'sine', 0.1); return; }
+        if (!path) { toast('つなげる みちが みつからないよ'); sfx('ng'); return; }
         if (path.length === 1) { toast('もう つながっているよ'); return; }
         commitTrace(path);
       }
@@ -8859,7 +8943,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           var kind = tool.slice(2);
           var bce = chooseFootprintEvict(kind, x, y, null), bfp = bce && bce.fp;
           if (!bfp) { showAdvice(x, y, placeAdvice(kind, x, y, null).text, 'ng'); return; }
-          if (kind === 'garage' && garageCount() >= GARAGE_MAX) { showAdvice(x, y, '🚃 しゃこは ' + GARAGE_MAX + 'つまでだよ', 'ng'); tone(300, 0.1, 'sine', 0.1); return; }
+          if (kind === 'garage' && garageCount() >= GARAGE_MAX) { showAdvice(x, y, '🚃 しゃこは ' + GARAGE_MAX + 'つまでだよ', 'ng'); sfx('ng'); return; }
           var badv = placeAdvice(kind, x, y, null);
           if (!canPay(COSTS[kind])) { cantMsg(COSTS[kind], { x: x, y: y }); return; }
           pay(COSTS[kind]); spendFloat(x, y, COSTS[kind]);
@@ -8897,7 +8981,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
             if (!isFreeGrass(x, y)) { toast('あいている くさはらに おいてね'); return; }
             if (!workerYieldAt(movingW.kind, x, y)) {
               toast((CREW_INFO[movingW.kind] || CREW_INFO.shovel).far);
-              tone(300, 0.12, 'sine', 0.1);
+              sfx('ng');
               return;
             }
             workers.push({ kind: movingW.kind, x: x, y: y, ph: movingW.ph });
@@ -8920,7 +9004,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           if (!isFreeGrass(x, y)) { toast('あいている くさはらに おいてね'); return; }
           if (!workerYieldAt(wk, x, y)) {
             toast((CREW_INFO[wk] || CREW_INFO.shovel).far);
-            tone(300, 0.12, 'sine', 0.1);
+            sfx('ng');
             return;
           }
           if (!canPay(COSTS[wk])) { cantMsg(COSTS[wk], { x: x, y: y }); return; }
@@ -8960,18 +9044,18 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
       function clearUndo() { mapUndoStack = []; mapRedoStack = []; syncUndoUI(); }
       function doUndo() {
         cancelMove();
-        if (!mapUndoStack.length) { tone(300, 0.08, 'sine', 0.08); return; }
+        if (!mapUndoStack.length) { sfx('ng'); return; }
         mapRedoStack.push(mapState());
         restoreMapState(mapUndoStack.pop());
-        tone(520, 0.07, 'triangle', 0.12); tone(390, 0.09, 'triangle', 0.1, 0.07);
+        sfx('undo');
         syncUndoUI();
       }
       function doRedo() {
         cancelMove();
-        if (!mapRedoStack.length) { tone(300, 0.08, 'sine', 0.08); return; }
+        if (!mapRedoStack.length) { sfx('ng'); return; }
         mapUndoStack.push(mapState());
         restoreMapState(mapRedoStack.pop());
-        tone(390, 0.07, 'triangle', 0.12); tone(520, 0.09, 'triangle', 0.1, 0.07);
+        sfx('redo');
         syncUndoUI();
       }
       function syncUndoUI() {
@@ -9102,10 +9186,10 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         el.querySelectorAll('.tr-b').forEach(function (b) {
           b.addEventListener('click', function () {
             var a = b.getAttribute('data-a');
-            if (a === 'cam') { if (followIdx === i) stopFollow(); else startFollow(i); syncCam(); tone(660, 0.05, 'sine', 0.08); return; }
+            if (a === 'cam') { if (followIdx === i) stopFollow(); else startFollow(i); syncCam(); sfx('tap'); return; }
             if (a === 'rev') { reverseTrain(i); return; }
             closeTrainRing();
-            if (a === 'close') { tone(500, 0.05, 'sine', 0.06); return; }
+            if (a === 'close') { sfx('back'); return; }
             if (a === 'sw') { startSwPlan(i); return; }
             if (a === 'store') { storeTrain(i); return; }
             selTrain = i;
@@ -9147,7 +9231,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         document.body.appendChild(bar);
         var br = board.getBoundingClientRect();
         bar.style.left = (br.left + br.width / 2) + 'px'; bar.style.top = (br.top + 12) + 'px';
-        tone(660, 0.06, 'sine', 0.1);
+        sfx('tap');
       }
       // まだ きめていない いちばん ちかい えらべる わかれみちへ（カメラも うごかす）。なければ false
       // この さきで ねもとから はいる（えらべる）わかれみちを とおる じゅんに。いきどまり・🔁えきで おりかえした あとも ふくむ
@@ -9175,7 +9259,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         swPlan = null; camGlide = null;
         var bar = document.getElementById('swPlanBar'); if (bar) bar.remove();
         if (trains[ti] && trains[ti].st && !buildMode && !document.getElementById('mapView').hidden) startFollow(ti);
-        if (finished) { toast('✅ みちが きまったよ'); tone(784, 0.08, 'sine', 0.12); tone(1047, 0.12, 'sine', 0.12, 0.09); }
+        if (finished) { toast('✅ みちが きまったよ'); sfx('route_done'); }
       }
       function swPlanTick() {
         if (!swPlan) return;
@@ -9215,7 +9299,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         if (!tr || !cell || cell.t !== 'p') return;
         tr.sw = tr.sw || {};
         if (trainSwitchOf(tr, k, cell) !== want) { tr.sw[k] = want; sndToggle(); notifySound('switch', { train: true }); var pp = k.split(','); showSwitchFx(+pp[0], +pp[1], guideIdx); saveSoon(); }
-        else tone(700, 0.05, 'sine', 0.06);
+        else sfx('tap');
         if (swPlan && swPlan.cur && swPlan.cur.k === k) {
           swPlan.done[k] = 1;
           setTimeout(function () { if (swPlan && !swPlanNext()) endSwPlan(true); }, 350);
@@ -9399,7 +9483,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         var tr = trains[tp.i];
         if (!tr) return;
         var c = cellAtScreen(tp.sx, tp.sy);
-        if (rails[key(c.x, c.y)] && placeTrainAt(tr, c.x, c.y, tp.ang)) { sndPlace(); tone(880, 0.08, 'sine', 0.1); }
+        if (rails[key(c.x, c.y)] && placeTrainAt(tr, c.x, c.y, tp.ang)) { sndPlace(); sfx('ok'); }
         else if (tp.saved && rails[key(tp.saved.x, tp.saved.y)]) { tr.st = tp.saved; tr.trail = tp.trail || []; toast('🛤️ せんろの うえに おいてね'); }
         else { tr.parked = true; tr.lastSt = null; }
         renderTrainDock();
@@ -9563,7 +9647,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
             trainPick.saved = ptr2.st; trainPick.trail = ptr2.trail;
             ptr2.st = null;
             if (followIdx === trainPick.i) stopFollow();
-            tone(660, 0.06, 'sine', 0.1);
+            sfx('tap');
           }
           return;
         }
@@ -9649,8 +9733,8 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
       }, { passive: false });
       function minZoom() { return COLS > 64 ? 0.16 : 0.26; }
       function setZoom(z) { cam.zoom = clamp(z, minZoom(), 2.2); }
-      document.getElementById('zoomIn').addEventListener('click', function () { setZoom(cam.zoom * 1.25); tone(700, 0.06, 'sine', 0.1); });
-      document.getElementById('zoomOut').addEventListener('click', function () { setZoom(cam.zoom / 1.25); tone(500, 0.06, 'sine', 0.1); });
+      document.getElementById('zoomIn').addEventListener('click', function () { setZoom(cam.zoom * 1.25); sfx('zoom_in'); });
+      document.getElementById('zoomOut').addEventListener('click', function () { setZoom(cam.zoom / 1.25); sfx('zoom_out'); });
 
       /* ---------- 透明な 十字キー（タップで すこし・長押しで れんぞく移動） ---------- */
       var dpadDir = null;
@@ -9671,7 +9755,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           nudgeCam(dx * 2, dy * 2);
           dpadDir = { x: dx, y: dy };
           b.classList.add('held');
-          tone(600, 0.05, 'sine', 0.06);
+          sfx('tap');
         });
         b.addEventListener('pointerup', release);
         b.addEventListener('pointercancel', release);
@@ -9697,7 +9781,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           try { hd.setPointerCapture(e.pointerId); } catch (err) {}
           var r = dp.getBoundingClientRect();
           drag = { id: e.pointerId, ox: e.clientX - r.left, oy: e.clientY - r.top };
-          hd.classList.add('held'); tone(600, 0.05, 'sine', 0.06);
+          hd.classList.add('held'); sfx('tap');
         });
         hd.addEventListener('pointermove', function (e) {
           if (!drag || e.pointerId !== drag.id) return;
@@ -9896,7 +9980,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           if (tool === 's' || tool === 'c' || tool === 'p' || tool === 'rot') { railMode = 'piece'; syncRailModeUI(); }
           if (tool === 'trace') { railMode = 'trace'; syncRailModeUI(); }
           document.querySelectorAll('.tbtn.tool').forEach(function (x) { x.classList.toggle('on', x === b); });
-          tone(600, 0.05, 'sine', 0.08);
+          sfx('tap');
         });
       });
       /* ---------- つくる モード（せんろ／たてもの／なかま） ---------- */
@@ -9933,7 +10017,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           if (railMode === 'trace') selectTool('trace');
           else if (tool === 'trace' || tool === 'e') selectTool('s');
           syncRailModeUI();
-          tone(620, 0.06, 'sine', 0.1);
+          sfx('tap');
           toast(railMode === 'trace' ? '👆 ゆびで なぞって かこう' : '🧩 ピースを 1つずつ おこう');
         });
       });
@@ -9991,7 +10075,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
       function setBuildPage(pg) {
         buildPage = ((pg % BUILD_PAGE_COUNT) + BUILD_PAGE_COUNT) % BUILD_PAGE_COUNT;
         applyBuildPage();
-        tone(600, 0.05, 'sine', 0.08);
+        sfx('tap');
       }
       document.getElementById('pagerPrev').addEventListener('click', function () { setBuildPage(buildPage - 1); });
       document.getElementById('pagerNext').addEventListener('click', function () { setBuildPage(buildPage + 1); });
@@ -10028,7 +10112,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         syncKeyHints();
         notifySound('build-enter', { mode: mode });
         toast('⏸ おやすみ中');
-        tone(660, 0.09, 'triangle', 0.15);
+        sfx('build_enter');
       }
       function exitBuild() {
         if (!buildMode) return;
@@ -10090,14 +10174,14 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         b.addEventListener('click', function () {
           speedIdx = +b.getAttribute('data-speed');
           document.querySelectorAll('.tbtn.speed').forEach(function (x) { x.classList.toggle('on', x === b); });
-          tone(500 + speedIdx * 200, 0.07, 'sine', 0.1);
+          sfx('speed' + speedIdx);
         });
       });
       document.getElementById('soundBtn').addEventListener('click', function () {
         muted = !muted;
         document.getElementById('soundIcon').textContent = muted ? '🔇' : '🔊';
         notifySound('mute', { muted: muted });
-        if (!muted) tone(700, 0.07, 'sine', 0.12);
+        if (!muted) sfx('tap');
       });
       var mapModal = document.getElementById('mapModal');
       document.getElementById('newMapBtn').addEventListener('click', function () { mapModal.hidden = false; });
@@ -10111,7 +10195,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
       /* あたらしい マップ・さいしょから の まえに、かならず「きろくに のこす？」を きく。
          のこす → あいている きろくに いまの まちを いれてから すすむ（いっぱいの ときは きろくの がめんを ひらいて とめる） */
       var saveFirstCb = null, saveFirstModal = document.getElementById('saveFirstModal');
-      function askSaveFirst(cb) { saveFirstCb = cb; saveFirstModal.hidden = false; tone(600, 0.06, 'sine', 0.1); }
+      function askSaveFirst(cb) { saveFirstCb = cb; saveFirstModal.hidden = false; sfx('tap'); }
       function saveFirstDone(go) { var cb = saveFirstCb; saveFirstCb = null; saveFirstModal.hidden = true; if (go && cb) cb(); }
       document.getElementById('saveFirstYes').addEventListener('click', function () {
         var idx = slots.indexOf(null);
@@ -10194,7 +10278,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         stationNameInput.placeholder = isSchool ? 'がっこうの なまえ' : 'えきの なまえ';
         stationNameInput.value = b.name || '';
         stationModal.hidden = false;
-        tone(700, 0.06, 'sine', 0.1);
+        sfx('tap');
         setTimeout(function () { try { stationNameInput.focus(); stationNameInput.select(); } catch (err) {} }, 60);
       }
       function closeStationName() { stationModal.hidden = true; editingStationKey = null; }
@@ -10204,7 +10288,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           if (v) { buildings[editingStationKey].name = v; addFloatAtKey(editingStationKey, (buildings[editingStationKey].kind === 'school' ? '🏫 ' : '🚉 ') + v); }
           else delete buildings[editingStationKey].name;
           saveSoon();
-          tone(880, 0.08, 'sine', 0.12);
+          sfx('ok');
         }
         closeStationName();
       });
@@ -10232,13 +10316,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
       function dispatchActive(bkey) { return dispatches.some(function (d) { return d.bkey === bkey; }); }
       function dispatchCount(f) { return dispatches.filter(f).length; }
       var DISPATCH_PER_KIND = 3, DISPATCH_PER_BLD = 2;
-      function sirenSound(kind) {
-        if (kind === 'hospital') { for (var i = 0; i < 2; i++) { tone(960, 0.42, 'triangle', 0.05, i * 0.9); tone(770, 0.42, 'triangle', 0.05, i * 0.9 + 0.45); } }
-        else {
-          tone(620, 0.7, 'triangle', 0.045, 0, 900); tone(900, 0.7, 'triangle', 0.045, 0.7, 620);
-          if (kind === 'fire') for (var j = 0; j < 4; j++) tone(1560, 0.07, 'square', 0.025, 1.5 + j * 0.22);
-        }
-      }
+      function sirenSound(kind) { sfx(kind === 'hospital' ? 'siren_hospital' : kind === 'fire' ? 'siren_fire' : 'siren_police'); }
       function startDispatch(bkey, auto) {
         var b = buildings[bkey];
         if (!b || !SERVICE[b.kind] || isUC(b) || (!auto && dispatchActive(bkey))) return false;
@@ -10349,7 +10427,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
       function afterPlaceRoadLink(k) {
         var b = buildings[k]; if (!b || !needsRoadLink(b.kind)) return;
         var r = layRoadLink(k), p = k.split(','), s = bSize(b), cx = +p[0] + (s.w - 1) / 2;
-        if (r === 'ok') { addFloat(cx, +p[1], '🛣️', '#6b7780'); tone(440, 0.06, 'triangle', 0.08); tone(587, 0.08, 'triangle', 0.08, 0.08); }
+        if (r === 'ok') { addFloat(cx, +p[1], '🛣️', '#6b7780'); sfx('road_link'); }
         else if (r === 'far' && (SERVICE[b.kind] || b.kind === 'busstop')) showAdvice(cx, +p[1], '🛣️ どうろが ちかくに ないよ', 'warn', 3200);
       }
       // ときどき（あとから みちが ちかくに きた ときも つなぐ）
@@ -10911,7 +10989,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         if (trainPlaceIdx === i) trainPlaceIdx = -1;
         renderTrainDock();
         toast(garageKeys().length ? '🏠 しゃこで やすむよ' : '🏠 しまったよ');
-        tone(660, 0.07, 'triangle', 0.12); tone(440, 0.1, 'triangle', 0.1, 0.08);
+        sfx('train_store');
         saveSoon();
       }
       function startFollow(i) {
@@ -10974,9 +11052,9 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
             // おやすみ中の でんしゃ： タップ → せんろを タップして おく（もういちど タップで やめる）
             if (tr.parked) {
               stopFollow();
-              if (trainPlaceIdx === i) { trainPlaceIdx = -1; tone(500, 0.06, 'sine', 0.1); }
-              else if (!Object.keys(rails).length) { trainPlaceIdx = -1; toast('🛤️ さきに せんろを つくろう'); tone(300, 0.12, 'sine', 0.1); }
-              else { trainPlaceIdx = i; toast('🛤️ せんろを タップしてね'); tone(760, 0.07, 'sine', 0.12); }
+              if (trainPlaceIdx === i) { trainPlaceIdx = -1; sfx('back'); }
+              else if (!Object.keys(rails).length) { trainPlaceIdx = -1; toast('🛤️ さきに せんろを つくろう'); sfx('ng'); }
+              else { trainPlaceIdx = i; toast('🛤️ せんろを タップしてね'); sfx('pick'); }
               renderTrainDock();
               return;
             }
@@ -11018,7 +11096,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           teTab = tab;
           document.getElementById('teSky').classList.toggle('dim', tab !== 'parts');
           if (tab !== 'parts') returnStampHold();
-          tone(620, 0.05, 'sine', 0.08);
+          sfx('tap');
         });
       });
       // プレビューを ステージに あわせて 680:400 で いっぱいに（CSS だけだと たかさが きまらない ことが あったので JS で）
@@ -11091,7 +11169,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         b.addEventListener('click', function () {
           curTrain().color = col;
           syncColorRow(); syncShapeRow(); drawPreview(); renderTrainList();
-          tone(660, 0.07, 'sine', 0.12);
+          sfx('tap');
           saveSoon();
         });
         colorRow.appendChild(b);
@@ -11128,7 +11206,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           returnStampHold();
           curTrain().shape = sh.id;
           syncShapeRow(); syncStampMode(); drawPreview(); renderTrainDock();
-          tone(620, 0.06, 'sine', 0.1);
+          sfx('tap');
           saveSoon();
         });
         shapeRow.appendChild(b);
@@ -11168,7 +11246,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           var tr = curTrain(); if (!tr) return;
           tr.winShape = normWinShape(b.getAttribute('data-win'));
           syncWinCarsRow(); drawPreview(); renderTrainDock(); renderTrainList();
-          tone(620, 0.06, 'sine', 0.1);
+          sfx('tap');
           saveSoon();
         });
       });
@@ -11177,7 +11255,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           var tr = curTrain(); if (!tr) return;
           tr.cars = normCars(b.getAttribute('data-cars'));
           syncWinCarsRow();
-          tone(520 + tr.cars * 80, 0.07, 'triangle', 0.12);
+          sfx('cars');
           saveSoon();
         });
       });
@@ -11199,7 +11277,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           tr.stripe.color = col;
           if (tr.stripe.n === 0) tr.stripe.n = 1;
           syncStripeRow(); drawPreview(); renderTrainDock();
-          tone(660, 0.07, 'sine', 0.12);
+          sfx('tap');
           saveSoon();
         });
         stripeColorRow.appendChild(b);
@@ -11210,7 +11288,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           tr.stripe = normalizeStripe(tr.stripe);
           tr.stripe.n = +b.getAttribute('data-n');
           syncStripeRow(); drawPreview(); renderTrainDock();
-          tone(620, 0.06, 'sine', 0.1);
+          sfx('tap');
           saveSoon();
         });
       });
@@ -11221,7 +11299,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           tr.stripe.shape = b.getAttribute('data-shape');
           if (tr.stripe.n === 0) tr.stripe.n = 1;
           syncStripeRow(); drawPreview(); renderTrainDock();
-          tone(620, 0.06, 'sine', 0.1);
+          sfx('tap');
           saveSoon();
         });
       });
@@ -11232,7 +11310,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           tr.stripe.w = +b.getAttribute('data-w');
           if (tr.stripe.n === 0) tr.stripe.n = 1;
           syncStripeRow(); drawPreview(); renderTrainDock();
-          tone(620, 0.06, 'sine', 0.1);
+          sfx('tap');
           saveSoon();
         });
       });
@@ -11266,7 +11344,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           returnStampHold();
           stampMode = b.getAttribute('data-smode');
           syncStampMode();
-          tone(600, 0.05, 'sine', 0.08);
+          sfx('tap');
           drawPreview();
         });
       });
@@ -11343,13 +11421,13 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           returnStampHold();
           stampTool = b.getAttribute('data-stamp-tool');
           document.querySelectorAll('#stampRow .stamp-tool').forEach(function (x) { x.classList.toggle('on', x === b); });
-          tone(600, 0.05, 'sine', 0.08);
+          sfx('tap');
           drawPreview();
         });
       });
       preview.addEventListener('pointerdown', function (e) {
         var tr = curTrain(); if (!tr) return;
-        if (typeof teTab === 'string' && teTab !== 'parts') { tone(500, 0.04, 'sine', 0.05); return; }
+        if (typeof teTab === 'string' && teTab !== 'parts') { sfx('back'); return; }
         var rect = preview.getBoundingClientRect();
         var px = (e.clientX - rect.left) * preview.width / rect.width;
         var py = (e.clientY - rect.top) * preview.height / rect.height;
@@ -11359,15 +11437,15 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           var spT = snapStampPos(fx, fy);
           if (stampPosOK(tr, stampHeld.type, spT.x, spT.y)) {
             commitStampHold(spT.x, spT.y);
-            tone(760, 0.07, 'sine', 0.12);
+            sfx('pick');
             drawPreview(); renderTrainDock(); saveSoon();
           } else if (stampHeld.origPos && Math.hypot((fx - stampHeld.origPos.x) * PV.w, (fy - stampHeld.origPos.y) * PV.h) < 56) {
             returnStampHold();
-            tone(500, 0.06, 'sine', 0.1);
+            sfx('back');
             drawPreview(); renderTrainDock();
           } else {
             toast('そこには おけないよ');
-            tone(300, 0.09, 'sine', 0.1);
+            sfx('ng');
           }
           return;
         }
@@ -11389,7 +11467,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
             stampDrag = { id: e.pointerId, sx: px, sy: py, moved: false };
             stampGhost = { x: px, y: py };
             try { preview.setPointerCapture(e.pointerId); } catch (err) {}
-            tone(880, 0.06, 'sine', 0.12);
+            sfx('ok');
             drawPreview(); renderTrainDock();
           }
           return;
@@ -11397,19 +11475,19 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         // 🖊️ つける モードで おいてある スタンプを さわったら、うごかし方を おしえる（まちがえて もちあげない）
         if (hit) {
           toast('うごかす ときは ✋ うごかす を えらんでね');
-          tone(500, 0.06, 'sine', 0.1);
+          sfx('back');
           return;
         }
         // あたらしい スタンプ： タップした ばしょに おく（そのまま ドラッグでも うごかせる）
         if (['win', 'door', 'wheel', 'roof'].indexOf(stampTool) < 0) return;
         if (!tr.parts[stampTool]) tr.parts[stampTool] = [];
-        if (tr.parts[stampTool].length >= STAMP_MAX[stampTool]) { toast('いっぱいだよ'); tone(300, 0.1, 'sine', 0.1); return; }
+        if (tr.parts[stampTool].length >= STAMP_MAX[stampTool]) { toast('いっぱいだよ'); sfx('ng'); return; }
         stampHover = null;
         stampHeld = { type: stampTool, origPos: null, origIdx: -1 };
         stampDrag = { id: e.pointerId, sx: px, sy: py, moved: false };
         stampGhost = { x: px, y: py };
         try { preview.setPointerCapture(e.pointerId); } catch (err) {}
-        tone(700, 0.05, 'sine', 0.1);
+        sfx('tap');
         drawPreview();
       });
       preview.addEventListener('pointermove', function (e) {
@@ -11437,12 +11515,12 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           var spE = snapStampPos((stampGhost.x - PV.x) / PV.w, (stampGhost.y - PV.y) / PV.h);
           if (stampPosOK(tr, stampHeld.type, spE.x, spE.y)) {
             commitStampHold(spE.x, spE.y);
-            tone(760, 0.07, 'sine', 0.12);
+            sfx('pick');
             renderTrainDock(); saveSoon();
           } else {
             // おけない ばしょで はなしたら、もとの ばしょへ もどす（あたらしい スタンプは きえる）
             returnStampHold();
-            tone(400, 0.07, 'sine', 0.1);
+            sfx('back');
             toast('そこには おけないよ');
             renderTrainDock();
           }
@@ -11456,11 +11534,11 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           var spA = snapStampPos((stampGhost.x - PV.x) / PV.w, (stampGhost.y - PV.y) / PV.h);
           if (stampPosOK(tr, stampHeld.type, spA.x, spA.y)) {
             commitStampHold(spA.x, spA.y);
-            tone(760, 0.07, 'sine', 0.12);
+            sfx('pick');
             renderTrainDock(); saveSoon();
           } else {
             returnStampHold();
-            toast('そこには おけないよ'); tone(300, 0.09, 'sine', 0.1);
+            toast('そこには おけないよ'); sfx('ng');
           }
           drawPreview();
         }
@@ -11488,7 +11566,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           nm.className = 'tname';
           nm.textContent = (tr.name ? tr.name + ' ごう' : 'れっしゃ' + (i + 1) + 'ごう');
           row.setAttribute('role', 'button'); row.tabIndex = 0;
-          row.addEventListener('click', function () { returnStampHold(); selTrain = i; syncColorRow(); syncShapeRow(); syncStampMode(); drawPreview(); renderTrainList(); tone(600, 0.06, 'sine', 0.1); });
+          row.addEventListener('click', function () { returnStampHold(); selTrain = i; syncColorRow(); syncShapeRow(); syncStampMode(); drawPreview(); renderTrainList(); sfx('tap'); });
           row.appendChild(sw); row.appendChild(nm);
           list.appendChild(row);
         });
@@ -11503,7 +11581,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         el.innerHTML = '<span style="font-size:26px;vertical-align:middle">' + icon + '</span> ' + big + (small ? '<br><span style="font-size:13px;color:#475569">' + small + '</span>' : '');
         el.style.display = 'block'; el.style.left = Math.max(6, r.left) + 'px'; el.style.top = Math.max(6, r.top - el.offsetHeight - 10) + 'px';
         clearTimeout(buyGuideT); buyGuideT = setTimeout(function () { el.style.display = 'none'; }, 4500);
-        tone(300, 0.1, 'sine', 0.1);
+        sfx('ng');
       }
       document.getElementById('buyTrainBtn').addEventListener('click', function () {
         if (trains.length >= trainCap()) {
@@ -11715,7 +11793,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
       document.getElementById('openTrainLibBtn').addEventListener('click', function () {
         renderTrainLib();
         document.getElementById('trainLibModal').hidden = false;
-        tone(700, 0.06, 'sine', 0.1);
+        sfx('tap');
       });
       document.getElementById('trainLibClose').addEventListener('click', function () { document.getElementById('trainLibModal').hidden = true; });
       document.getElementById('trainLibModal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
@@ -11833,7 +11911,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
       document.getElementById('openFaceLibBtn').addEventListener('click', function () {
         renderFaceLib();
         document.getElementById('faceLibModal').hidden = false;
-        tone(700, 0.06, 'sine', 0.1);
+        sfx('tap');
       });
       document.getElementById('faceLibClose').addEventListener('click', function () { document.getElementById('faceLibModal').hidden = true; });
       document.getElementById('faceLibModal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
@@ -11976,7 +12054,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
             faceStamps[selStampIdx].c = col;
             penColor = col;
             penRow.querySelectorAll('.pbtn').forEach(function (x) { x.classList.toggle('on', x === b); });
-            tone(760, 0.06, 'sine', 0.1);
+            sfx('pick');
             renderFace();
             commitFace();
             return;
@@ -11996,7 +12074,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); });
       });
       document.querySelectorAll('.sbtn.stamp').forEach(function (b) {
-        b.addEventListener('click', function () { setMode('stamp:' + b.getAttribute('data-stamp')); tone(760, 0.06, 'sine', 0.1); });
+        b.addEventListener('click', function () { setMode('stamp:' + b.getAttribute('data-stamp')); sfx('pick'); });
       });
       document.getElementById('faceClearBtn').addEventListener('click', function () {
         pushUndo();
@@ -12012,7 +12090,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           faceStamps = pp[1]();
           selStampIdx = -1;
           renderFace();
-          tone(760, 0.07, 'sine', 0.12);
+          sfx('pick');
           commitFace();
         });
       });
@@ -12023,7 +12101,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         faceStamps = presetFaceStamps();
         selStampIdx = -1;
         renderFace();
-        tone(760, 0.07, 'sine', 0.12);
+        sfx('pick');
         commitFace();
       });
       document.getElementById('faceUndoBtn').addEventListener('click', function () {
@@ -12034,14 +12112,14 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         var img = new Image();
         img.onload = function () { pctx.clearRect(0, 0, 360, 360); pctx.drawImage(img, 0, 0); renderFace(); commitFace(); };
         img.src = prev.p;
-        tone(500, 0.07, 'sine', 0.1);
+        sfx('back');
       });
       function scaleSelStamp(f) {
         if (selStampIdx < 0 || !faceStamps[selStampIdx]) return;
         pushUndo();
         var st = faceStamps[selStampIdx];
         st.s = clamp(Math.round(st.s * f * 100) / 100, 0.35, 3);
-        tone(f > 1 ? 880 : 620, 0.06, 'sine', 0.1);
+        sfx(f > 1 ? 'up' : 'down');
         renderFace();
         commitFace();
       }
@@ -12252,7 +12330,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           pushUndo();
           faceStamps.push({ kind: drawMode.slice(6), x: clamp(p.x, -20, 380), y: clamp(p.y, -20, 380), s: 1 });
           selStampIdx = faceStamps.length - 1;
-          tone(880, 0.07, 'sine', 0.12);
+          sfx('ok');
           setMode('move');
           renderFace();
           commitFace();
@@ -12264,7 +12342,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
             pushUndo();
             selStampIdx = idx;
             dragStamp = { idx: idx, dx: faceStamps[idx].x - p.x, dy: faceStamps[idx].y - p.y };
-            tone(700, 0.05, 'sine', 0.08);
+            sfx('tap');
             // えらんだ スタンプの いまの いろを パレットに しめす（タップで かえられる）
             var sc = faceStamps[idx].c || stampDefaultColor(faceStamps[idx].kind);
             penRow.querySelectorAll('.pbtn').forEach(function (x, xi) { x.classList.toggle('on', PEN_COLORS[xi] === sc); });
@@ -12670,7 +12748,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           notifySound('grow-start', { kind: kind });
           rebuildBldMap();
           addFloat(fp.x + (fp.w - 1) / 2, fp.y + (fp.h - 1) / 2, '🚧', '#ff8a3d');
-          tone(330, 0.08, 'square', 0.04); tone(392, 0.08, 'square', 0.04, 0.1);
+          sfx('grow_start');
           return true;
         }
         return false;
@@ -12741,7 +12819,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
             notifySound('grow-complete', { kind: b.kind });
             var p = k.split(','), s = bSize(b), pop = POP[b.kind] || 0;
             addFloat(+p[0] + (s.w - 1) / 2, +p[1] + (s.h - 1) / 2, '🎉' + (pop ? ' 👥+' + pop : ''), '#4361ee');
-            tone(523, 0.1, 'triangle', 0.1); tone(659, 0.1, 'triangle', 0.1, 0.1); tone(784, 0.16, 'triangle', 0.1, 0.2);
+            sfx('grow_done');
             changed = true;
           } else sites++;
         }
@@ -12763,7 +12841,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         growTick = GROW_EVERY - 3; // すぐに はじまる
         syncGrowBtn();
         toast(autoGrow ? '🏗️ えきの まわりに まちが できていくよ' : '🏗️ まちは このまま');
-        tone(autoGrow ? 700 : 450, 0.08, 'sine', 0.12);
+        sfx(autoGrow ? 'on' : 'off');
         saveSoon();
       });
       // こうじげんば： じめん → きそ → あしばの 中で 下から だんだん できあがる（2マス以上は クレーンつき）
@@ -12920,7 +12998,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           setTimeout(function () { pill.classList.remove('tut-glow'); }, 3200);
           (function (rr) { el.querySelector('button').addEventListener('click', function () { closeLowRes(); guideAction(rr); }); })(r);
           document.body.appendChild(el);
-          tone(660, 0.06, 'sine', 0.06);
+          sfx('tap');
           lowResTimer = setTimeout(closeLowRes, 6000);
           return;
         }
@@ -13057,17 +13135,17 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           syncTurnBtn();
           el.querySelector('.ic-btns').classList.add('four');
           turnBtn.addEventListener('click', function () {
-            if (!listEl.hidden) { listEl.hidden = true; turnBtn.classList.remove('open'); placeInspect(); tone(520, 0.05, 'sine', 0.06); return; }
+            if (!listEl.hidden) { listEl.hidden = true; turnBtn.classList.remove('open'); placeInspect(); sfx('back'); return; }
             renderTurnList(listEl, syncTurnBtn);
             listEl.hidden = false; turnBtn.classList.add('open');
             placeInspect();
-            tone(784, 0.06, 'sine', 0.08);
+            sfx('pick');
           });
         } else turnBtn.style.display = 'none';
         el.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
         document.body.appendChild(el);
         placeInspect();
-        tone(880, 0.06, 'sine', 0.08);
+        sfx('ok');
       }
       // でんしゃの えを ならべる。タップで 🔁（この えきで おりかえす）／もう いちど タップで はずす
       function renderTurnList(listEl, onChange) {
@@ -13090,7 +13168,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
             if (at >= 0) list.splice(at, 1); else list.push(tr.tid);
             if (list.length) sb.turnFor = list; else delete sb.turnFor;
             sync(); onChange();
-            tone(at >= 0 ? 520 : 784, 0.07, 'sine', 0.1);
+            sfx(at >= 0 ? 'off' : 'on');
             saveSoon();
           });
           listEl.appendChild(b);
@@ -13119,7 +13197,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         else { enterBuild('crew'); selectTool('w:move'); }
         gestureBefore = mapState();
         placeAt(r.x, r.y, false);
-        tone(660, 0.06, 'sine', 0.08);
+        sfx('tap');
       }
       function inspectErase() {
         var ob = inspectObj; if (!ob) return;
@@ -13127,7 +13205,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         if (!inspectSure || now - inspectSure > 3000) {
           inspectSure = now;
           btn.classList.add('sure'); btn.querySelector('.il').textContent = 'ほんとに？';
-          tone(520, 0.08, 'triangle', 0.08);
+          sfx('sure');
           setTimeout(function () { if (inspectSure === now && btn.isConnected) { inspectSure = 0; btn.classList.remove('sure'); btn.querySelector('.il').textContent = 'けす'; } }, 3000);
           return;
         }
@@ -13213,7 +13291,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
           b.addEventListener('click', function () {
             autoRecSet.min = m;
             try { localStorage.setItem(AUTOREC_SET_KEY, JSON.stringify(autoRecSet)); } catch (e) {}
-            renderAutoRec(); tone(700, 0.05, 'sine', 0.08);
+            renderAutoRec(); sfx('tap');
           });
           int.appendChild(b);
         });
@@ -13441,7 +13519,7 @@ var DESIGN_ANIM = null; // {t: ミリびょう, move: はしっている, work: 
         var ok = document.createElement('div'); ok.id = 'tutOk'; ok.textContent = '✅';
         document.body.appendChild(ok);
         setTimeout(function () { ok.remove(); }, 1150);
-        tone(784, 0.1, 'triangle', 0.1); tone(1046, 0.16, 'triangle', 0.1, 0.1);
+        sfx('tut_ok');
       }
       function cellToClient(cx, cy) {
         var r = board.getBoundingClientRect(), ts = TILE * cam.zoom, sc = r.width / (viewW || r.width);

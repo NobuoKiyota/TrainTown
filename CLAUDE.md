@@ -235,6 +235,8 @@
 
 ## 7.5 並行作業の分担（Claude Code と Antigravity）
 
+- **2026-12-04〜 音も Claude Code の担当**（ユーザーが決めた）。下の「Antigravity 担当」の きまりは きろくとして のこす（つなぎめの なまえ・引数は そのまま つかう）。`sound` ブランチは つかわない。
+- 効果音の さしかえ（2026-12-04〜）: 仮の合成音（`tone()`）は ぜんぶ なまえつきの `sfx('なまえ')` に した（43しゅ、`SFX`＝`/*SFX-BEGIN*/`〜 の レシピ）。`SE/wav/なまえ.wav` が あれば それを（http は WebAudio、file:// は Audio）、なければ 合成音を ならす。仮の wav は `node docs/render_sfx.js` で レシピから つくった もの（合成音の 5ばいで かき、ゲームは 0.2 で ならす。`SFX_WAV_VOL`、なまえごとの 倍率 `SFX_LOUD`）。同じ なまえの wav に おきかえる だけで 音が かわる。一覧と 鳴る ところは `SE/wav/README.md`。新しい 音は `SFX` に 1行＋`sfx()`＋render。ゲームの 中で `tone()` を ちょくせつ よばない。
 - 音（効果音・BGM・環境音）は Antigravity 担当。作業してよい場所は次の3つだけ:
   1. `index.html` の `<script id="sound-module">`（HTMLコメント「SOUND MODULE」で囲まれた区画）
   2. `SE/` フォルダ（効果音）
