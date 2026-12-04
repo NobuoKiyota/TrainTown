@@ -1,8 +1,8 @@
-// index.html の SFX（かりの 合成音の レシピ）から SE/wav/なまえ.wav を つくる。node docs/render_sfx.js
+// js/sound.js の SFX（かりの 合成音の レシピ）から SE/wav/なまえ.wav を つくる。node docs/render_sfx.js
 // すでに ある wav は うわがき しない（さしかえた 音を まもる）。ぜんぶ つくりなおす ときは --force、1つだけは なまえを つける。
 // ゲームは wav を 0.2 の 音量で ならす ので、ここでは 合成音の 5ばいの 大きさで かく（おなじ 大きさに きこえる）。
 const fs = require('fs'), path = require('path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'sound.js'), 'utf8');
 const m = src.match(/\/\*SFX-BEGIN\*\/([\s\S]*?)\/\*SFX-END\*\//);
 const SFX = JSON.parse(m[1]);
 const RATE = 22050, GAIN = 5, OUT = path.join(__dirname, '..', 'SE', 'wav');

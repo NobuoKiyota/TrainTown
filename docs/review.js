@@ -1,7 +1,7 @@
 // たてものの とうろく かくにん（レビュー用）。node docs/review.js → docs/review.html（ひとつで ひらける）
 // index.html の ひょう（パレット・ねだん・おおきさ・しゅうにゅう・LODいろ）と designs.js を くらべて、ぬけを しるしで しめす。
 const fs = require('fs');
-const idx = fs.readFileSync('index.html', 'utf8');
+const idx = fs.readFileSync('index.html', 'utf8') + fs.readdirSync('js').filter(f => f.endsWith('.js')).map(f => fs.readFileSync('js/' + f, 'utf8')).join('\n');
 const ds = fs.readFileSync('designs.js', 'utf8');
 const D = JSON.parse(ds.slice(ds.indexOf('{'), ds.lastIndexOf('}') + 1)).buildings;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
